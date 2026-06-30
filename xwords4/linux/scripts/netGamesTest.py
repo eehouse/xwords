@@ -326,9 +326,9 @@ class Device():
     def sendChat(self):
         success = False
         if random.randint(0, 99) < self.args.CHAT_PCT:
-            gid = self._pickGid()
-            if gid:
-                response = self._sendWaitReply('sendChat', gid=gid,
+            game = random.choice(self._allGames())
+            if not isinstance(game, SoloGameInfo):
+                response = self._sendWaitReply('sendChat', gid=game.gid,
                                                msg=Device.nextChatMsg(self.hostName))
                 success = response.get('success', False)
         return success
@@ -860,7 +860,7 @@ class Device():
     @staticmethod
     def nextChatMsg(sender):
         Device._nextChatID += 1
-        return 'chat msg {}: Hi, this is {}'.format(Device._nextChatID, sender)
+        return f'chat msg {Device._nextChatID}: Hi, this is {sender}'
 
 def openOnExit(args):
     devs = Device.getAll()
@@ -968,7 +968,7 @@ def mkParser():
     parser.add_argument('--status-steps', dest = 'STATUS_STEPS', type = int, default = 20,
                         help = 'how many steps between status dumps (matters only if not --debug)')
 
-    parser.add_argument('--chat-pct', dest = 'CHAT_PCT', type = int, default = 0,
+    parser.add_argument('--chat-pct', dest = 'CHAT_PCT', type = int, default = 5,
                         help = 'odds of sending a chat message')
 
     parser.add_argument('--app-new', dest = 'APP_NEW', default = './obj_linux_memdbg/xwords',
