@@ -71,8 +71,6 @@ ifdef UNICODE
 	CFLAGS += -std=gnu99
 endif
 
-SVN_REV ?= "$(shell ../scripts/gitversion.sh)"
-SVNDEF = -D'SVN_REV=$(SVN_REV)'
 USE_SQLITE = 1
 
 ifdef CURSES_ONLY
@@ -89,7 +87,7 @@ DO_CURSES =
 DO_GTK =
 endif
 
-DEFINES += $(DO_CURSES) $(DO_GTK) $(SVNDEF)
+DEFINES += $(DO_CURSES) $(DO_GTK)
 
 ifdef LIB_NO_UI
 TARGET=$(BUILD_PLAT_DIR)/libxwords.so.0

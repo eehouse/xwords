@@ -1023,7 +1023,7 @@ usage( char* appName, char* msg )
                  (rec->hasArg ? param : "") );
         fprintf( stderr, "  %-*s # %s\n", maxWidth, buf, rec->hint );
     }
-    fprintf( stderr, "\n(revision: %s)\n", SVN_REV);
+    fprintf( stderr, "\n(revision: %s)\n", GITREV);
     exit(1);
 } /* usage */
 
