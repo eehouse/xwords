@@ -2,17 +2,21 @@
 
 import argparse, datetime, glob, json, os, random, shutil, signal, \
     socket, struct, subprocess, sys, tempfile, threading, time
+from pathlib import Path
 
 g_ROOT_NAMES = ['Brynn', 'Ariela', 'Kati', 'Eric']
 g_INVITE_HOWS = (('OutOfApp', 1), ('Internal', 1), ('KnownPlayer', 1))
 g_REMATCH_PCTS = (('Standalone', 10), ('Host', 10), ('Guest', 10))
 # These must correspond to what the linux app is looking for in roFromStr()
 g_ROS = ['same', 'low_score_first', 'high_score_first', 'juggle',]
-gErr = 0
+gErr = None
 gGamesMade = 0
 g_LOGFILE = None
 
 gIsTermux = bool(os.environ.get('TERMUX_VERSION'))
+gDevCount = 0
+gEvent = threading.Event()
+gLock = threading.RLock()
 
 def log(args, msg):
     now = datetime.datetime.strftime(datetime.datetime.now(), '%X.%f')
@@ -234,7 +238,6 @@ class GameStatus():
 class Device():
     _devs = {}
     _logdir = None
-    _nSteps = 0
     _nextChatID = 0
     _kps = {}
     _stats = None
@@ -244,6 +247,10 @@ class Device():
         Device._logdir = logdir
 
     def __init__(self, args, hostName):
+        with gLock:
+            global gDevCount
+            gDevCount += 1
+
         self.args = args
         self.app = None
         self.endTime = None
@@ -256,11 +263,36 @@ class Device():
         self.script = '{}/{}.sh'.format(Device._logdir, hostName)
         self.dbName = '{}/{}.db'.format(Device._logdir, hostName)
         self.logfile = '{}/{}_log.txt'.format(Device._logdir, hostName)
-        self.cmdSocketName = '{}/{}.sock'.format(Device._logdir, hostName)
+        self.cmdSocketName = f'{Device._logdir}/{hostName}.sock'
         self._keyCur = 10000 * (1 + g_NAMES.index(hostName))
 
     def init(self):
         self._checkScript()
+
+    def start(self):
+        threading.Thread(target = self.run).start()
+
+    def run(self):
+        # print(f'{self}.run() called')
+        # Setup device
+        self.init()
+        self.launchIfNot()
+        time.sleep(1)
+        if self.args.WITH_MQTT: self.setDevID()
+        self.makeHostGames()
+        self.quit()
+
+        # Now run until all games are done
+        while not gErr and not self.finished():
+            self.step()
+
+        self.quit()
+
+        with gLock:
+            global gDevCount
+            gDevCount -= 1
+        gEvent.set()
+        # print(f'{self}.run() DONE')
 
     def _getApp(self):
         # first time?
@@ -296,13 +328,13 @@ class Device():
         with open( self.logfile, 'a' ) as logfile:
             subprocess.run(args, env=env, stdout = subprocess.DEVNULL,
                            stderr = logfile, universal_newlines = True)
-        self._log('_launchProc() (in thread): subprocess FINISHED')
+        # self._log('_launchProc() (in thread): subprocess FINISHED')
         os.unlink(self.cmdSocketName)
         self.endTime = None
 
     def launchIfNot(self):
         if not self.endTime:
-            self.watcher = threading.Thread(target = Device.runnerStub, args=(self,))
+            self.watcher = threading.Thread(target = self._launchProc)
             self.watcher.isDaemon = True
             self.watcher.start()
 
@@ -380,9 +412,11 @@ class Device():
         self.launchIfNot()
 
         client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        # print('connecting to: {}'.format(self.cmdSocketName))
-
-        client.connect(self.cmdSocketName)
+        while True:
+            try:
+                client.connect(self.cmdSocketName)
+                break
+            except: time.sleep(0.2)
 
         key = self._nextKey()
         params = [{'cmd': cmd, 'key': key, 'args': {**kwargs}}]
@@ -446,7 +480,7 @@ class Device():
     # This is the heart of things. Do something as long as we have a
     # game that needs to run.
     def step(self):
-        # self._log('step() called for {}'.format(self))
+        # self._log(f'step() called for {self}')
         stepped = False
         for game in self.hostedGames:
             if isinstance(game, HostGameInfo) and game.needsInvite:
@@ -582,20 +616,20 @@ class Device():
         if not ro: ro = random.choice(g_ROS)
         return ro
 
-    # Return true only if all games I host are finished on all games.
+    # Return true only if all games I host are finished on all devices.
     # But: what about games I don't host? For now,  let's make it all
     # games!
     def finished(self):
         allGames = self._allGames()
-        result = 0 < len(allGames)
+        isFinished = 0 < len(allGames)
         for game in allGames:
-            if not result: break
+            if not isFinished: break
             peers = Device.devsWith(game.gid)
             for dev in peers:
-                result = dev.gameOver(game.gid)
-                if not result: break
-        # if result: self._log('finished() => {}'.format(result))
-        return result
+                isFinished = dev.gameOver(game.gid)
+                if not isFinished: break
+        # if isFinished: self._log('finished() => {}'.format(isFinished))
+        return isFinished
 
     def gameOver(self, gid):
         result = False
@@ -760,22 +794,19 @@ class Device():
 
     @staticmethod
     def printStatus(statusSteps, noPrint):
-        Device._nSteps += 1
-        noPrint or print('.', end='', flush=True)
-        if 0 == Device._nSteps % statusSteps:
-            GameStatus.makeAll()
+        GameStatus.makeAll()
 
-            lines = [GameStatus.line(ii) for ii in range(GameStatus.numLines())]
-            now = datetime.datetime.now()
-            if lines == GameStatus._prevLines:
-                since = str(now - GameStatus._lastChange).split('.')[0]
-                noPrint or print(' no change in {}'.format(since))
-            else:
-                if not noPrint:
-                    print(' ' + GameStatus.summary())
-                    for line in lines: print(line)
-                GameStatus._prevLines = lines
-                GameStatus._lastChange = now
+        lines = [GameStatus.line(ii) for ii in range(GameStatus.numLines())]
+        now = datetime.datetime.now()
+        if lines == GameStatus._prevLines:
+            since = str(now - GameStatus._lastChange).split('.')[0]
+            noPrint or print(f'No change in {since}s')
+        else:
+            if not noPrint:
+                print(GameStatus.summary())
+                for line in lines: print(line)
+            GameStatus._prevLines = lines
+            GameStatus._lastChange = now
         return GameStatus._lastChange
 
     @staticmethod
@@ -854,10 +885,6 @@ class Device():
         return result
 
     @staticmethod
-    def runnerStub(self):
-        self._launchProc()
-
-    @staticmethod
     def nextChatMsg(sender):
         Device._nextChatID += 1
         return f'chat msg {Device._nextChatID}: Hi, this is {sender}'
@@ -877,67 +904,6 @@ def countCores(args):
     if args.CORE_PAT:
         count = len( glob.glob(args.CORE_PAT) )
     return count
-
-def printKPs():
-    kps = Device._kps
-    print('Known players: {}'.format(kps))
-
-def printStats():
-    for dev in Device.getAll():
-        print('stats for {}: {}'.format(dev.hostName, dev.stats()))
-
-def mainLoop(args, devs):
-    startCount = len(devs)
-    nCores = countCores(args)
-
-    startTime = datetime.datetime.now()
-    nextStallCheck = startTime + datetime.timedelta(seconds = 20)
-
-    global gErr
-    while 0 < len(devs):
-        if 0 != gErr:
-            print('gErr set; exiting loop')
-            break
-        elif nCores < countCores(args):
-            print('core file count increased; exiting')
-            gErr = 1
-            break
-
-        dev = random.choice(devs)
-        dev.step()
-        if dev.finished():
-            dev.quit()
-            devs.remove(dev)
-            log(args, 'removed dev for {}; {} devs left'.format(dev.hostName, len(devs)))
-
-        now = datetime.datetime.now()
-        if devs and now > nextStallCheck:
-            nextStallCheck = now + datetime.timedelta(seconds = 10)
-            allStalled = True
-            for dev in devs:
-                if not dev.stalled():
-                    allStalled = False
-                    break
-            if allStalled:
-                log(args, 'exiting mainLoop with {} left (of {}) because all stalled' \
-                    .format(len(devs), startCount))
-                gErr = 1
-                break
-
-        lastChange = Device.printStatus(args.STATUS_STEPS, args.VERBOSE)
-        if now - lastChange > datetime.timedelta(seconds=args.NO_CHANGE_SECS):
-            print('exiting mainLoop because no change in {} seconds' \
-                .format(args.NO_CHANGE_SECS))
-            gErr = 1
-            break
-
-    # list info about any remaining games
-    Device.printLiveGames()
-
-    # kill anybody left alive
-    for dev in devs:
-        print('stopping {}'.format(dev.hostName))
-        dev.quit()
 
 # We will build one Device for each player in the set of games, and
 # prime each with enough information that when we start running them
@@ -1128,22 +1094,29 @@ def assignDefaults(args):
     assert args.BOARD_SIZE_MIN >= 11
     assert args.BOARD_SIZE_MAX <= 23
 
-def termHandler(signum, frame):
+def setErr(msg):
     global gErr
-    print('termHandler() called')
-    gErr = 1
+    gErr = msg
+    gEvent.set()
+
+def termHandler(signum, frame):
+    setErr('termHandler() called')
 
 def printError(msg): print( 'ERROR: {}'.format(msg))
 
 def initLogs(args):
     scriptName = os.path.splitext(os.path.basename(sys.argv[0]))[0]
     statedir = scriptName + '_state'
-    if not args.REUSE_DBS and os.path.exists(statedir):
-        tmpdir = tempfile.gettempdir()
-        shutil.move(statedir, '{}/{}_{}'.format(tmpdir, statedir, os.getpid()))
-    if not os.path.exists(statedir): os.mkdir(statedir)
+    dir = Path(statedir)
+    for file in dir.glob('*.sock'):
+        file.unlink(missing_ok=True)
 
-    logfilepath = '{}/{}_logs.txt'.format(statedir, scriptName)
+    if not args.REUSE_DBS and dir.exists():
+        tmpdir = tempfile.gettempdir()
+        shutil.move(statedir, f'{tmpdir}/{statedir}_{os.getpid()}')
+    dir.mkdir(exist_ok=True)
+
+    logfilepath = f'{statedir}/{scriptName}_logs.txt'
     global g_LOGFILE
     g_LOGFILE = open(logfilepath, 'w')
 
@@ -1155,6 +1128,7 @@ def main():
 
     args = parseArgs()
     statedir = initLogs(args)
+    nCores = countCores(args)
 
     if args.SEED: random.seed(args.SEED)
     # Hack: old files confuse things. Remove is simple fix good for now
@@ -1163,22 +1137,27 @@ def main():
         try: rmtree('{}/xw_sms'.format(tmpdir))
         except: None
 
-    Device.setup(statedir)       # deletes old logdif
-    devs = build_devs(args)
-    for dev in devs:
-        dev.init()
-        dev.launchIfNot()
-    time.sleep(1)
-    for dev in devs:
-        if args.WITH_MQTT: dev.setDevID()
-    for dev in devs:
-        dev.makeHostGames()
-        dev.quit()
-    mainLoop(args, devs)
+    Device.setup(statedir)
+    for dev in build_devs(args):
+        dev.start()
+    print(f'Started {gDevCount} device threads...')
 
-    printKPs()
-    printStats()
+    while not gErr:
+        setCalled = gEvent.wait(10)
+        if setCalled: gEvent.clear()
+        with gLock:
+            if 0 == gDevCount: break
+            # print(f'main thread done waiting; gDevCount: {gDevCount}')
+            # print(f'gDevCount: {gDevCount}')
+        lastChange = Device.printStatus(args.STATUS_STEPS, args.VERBOSE)
+        if datetime.datetime.now() - lastChange > datetime.timedelta(seconds=args.NO_CHANGE_SECS):
+             setErr(f'exiting because no change in {args.NO_CHANGE_SECS} seconds')
+        elif not nCores == countCores(args):
+            setErr('core file count increased; exiting')
 
+    print(f'Known players: {Device._kps}')
+    for dev in Device.getAll():
+        print(f'stats for {dev.hostName}: {dev.stats()}')
 
     elapsed = str(datetime.datetime.now() - startTime).split('.')[0]
     print('played {} games in {}'.format(gGamesMade, elapsed))
