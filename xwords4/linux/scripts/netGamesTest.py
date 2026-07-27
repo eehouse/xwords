@@ -173,10 +173,11 @@ class GameStatus():
         for dev in Device.getAll():
             for game in dev._allGames():
                 gid = game.gid
-                assert 8 == len(gid)
-                isSolo = isinstance(game, SoloGameInfo)
-                if not gid in statuses: statuses[gid] = GameStatus(gid)
-                statuses[gid].harvest(dev, isSolo)
+                if gid:
+                    assert 8 == len(gid) # here
+                    isSolo = isinstance(game, SoloGameInfo)
+                    if not gid in statuses: statuses[gid] = GameStatus(gid)
+                    statuses[gid].harvest(dev, isSolo)
 
         for status in statuses.values():
             status.sortPlayers()
@@ -315,22 +316,22 @@ class Device():
 
     # called by thread proc
     def _launchProc(self):
-        assert not self.endTime
-        self.endTime = datetime.datetime.now() + \
-            datetime.timedelta(seconds = self.args.MIN_APP_LIFE)
-        args = [ self.script, '--close-stdin', '--skip-user-errors' ]
-        if not self.args.USE_GTK: args.append('--curses')
-        if not self.args.NO_SKIP_CLEANUP: args.append('--skip-cleanup')
+        if not self.endTime:
+            self.endTime = datetime.datetime.now() + \
+                datetime.timedelta(seconds = self.args.MIN_APP_LIFE)
+            args = [ self.script, '--close-stdin', '--skip-user-errors' ]
+            if not self.args.USE_GTK: args.append('--curses')
+            if not self.args.NO_SKIP_CLEANUP: args.append('--skip-cleanup')
 
-        env = os.environ.copy()
-        env['APP'] = self._getApp()
+            env = os.environ.copy()
+            env['APP'] = self._getApp()
 
-        with open( self.logfile, 'a' ) as logfile:
-            subprocess.run(args, env=env, stdout = subprocess.DEVNULL,
-                           stderr = logfile, universal_newlines = True)
-        # self._log('_launchProc() (in thread): subprocess FINISHED')
-        os.unlink(self.cmdSocketName)
-        self.endTime = None
+            with open( self.logfile, 'a' ) as logfile:
+                subprocess.run(args, env=env, stdout = subprocess.DEVNULL,
+                               stderr = logfile, universal_newlines = True)
+            # self._log('_launchProc() (in thread): subprocess FINISHED')
+            os.unlink(self.cmdSocketName)
+            self.endTime = None
 
     def launchIfNot(self):
         if not self.endTime:
@@ -563,16 +564,19 @@ class Device():
         nPlayersT = 1 + len(game.guestNames)
         gotAll = True
         for name in game.guestNames:
-            invitee = Device.getForPlayer(name)
+            gotOne = False
+            addr = self._mkAddr(self)
+            if addr:
+                invitee = Device.getForPlayer(name)
 
-            invitee.launchIfNot()
-            response = invitee._sendWaitReply('inviteRcvd', gid=game.gid,
-                                              nPlayersT=nPlayersT,
-                                              dict = game.wordlist,
-                                              addr = self._mkAddr(self))
-            if response['success']:
-                invitee.expectInvite(game.gid, game.rematchLevel)
-            else: gotAll = False
+                invitee.launchIfNot()
+                response = invitee._sendWaitReply('inviteRcvd', gid=game.gid,
+                                                  nPlayersT = nPlayersT,
+                                                  dict = game.wordlist, addr = addr)
+                if response['success']:
+                    invitee.expectInvite(game.gid, game.rematchLevel)
+                    gotOne = True
+            if not gotOne: gotAll = False
 
         game.needsInvite = not gotAll
 
@@ -585,15 +589,17 @@ class Device():
             guestDevs.append(guestDev)
 
             addr = self._mkAddr(guestDev, useRandomDevID)
-            remotes.append({'addr': addr})
+            if addr: remotes.append({'addr': addr})
+            else: break
 
-        response = self._sendWaitReply('invite', gid=game.gid,
-                                       remotes=remotes)
-
-        if response['success']:
-            for guestDev in guestDevs:
-                guestDev.expectInvite(game.gid, game.rematchLevel)
-            game.needsInvite = useRandomDevID
+        if len(remotes) == len(game.guestNames):
+            response = self._sendWaitReply('invite', gid=game.gid,
+                                           remotes=remotes)
+            if response['success']:
+                for guestDev in guestDevs:
+                    guestDev.expectInvite(game.gid, game.rematchLevel)
+                game.needsInvite = useRandomDevID
+        else: print(f'unable to invite {game}')
 
     def inviteKP(self, game):
         response = self._sendWaitReply('invite', gid=game.gid,
@@ -1153,15 +1159,18 @@ def main():
     while not gErr:
         setCalled = gEvent.wait(1)
 
-        if setCalled: gEvent.clear()
-        with gLock:
-            if 0 == gDevCount: break
-
         counter += 1
         print('.', end='', flush=True)
         if 0 != counter % 10:
             continue
         print(' ', end='')
+
+        if setCalled: gEvent.clear()
+        with gLock:
+            if 0 == gDevCount:
+                print('All devices finished successfully')
+                break
+
         lastChange = Device.printStatus(args.STATUS_STEPS, args.VERBOSE)
         if datetime.datetime.now() - lastChange > datetime.timedelta(seconds=args.NO_CHANGE_SECS):
              setErr(f'exiting because no change in {args.NO_CHANGE_SECS} seconds')
