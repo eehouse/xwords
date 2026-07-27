@@ -1149,13 +1149,19 @@ def main():
         dev.start()
     print(f'Started {gDevCount} device threads...')
 
+    counter = 0
     while not gErr:
-        setCalled = gEvent.wait(10)
+        setCalled = gEvent.wait(1)
+
         if setCalled: gEvent.clear()
         with gLock:
             if 0 == gDevCount: break
-            # print(f'main thread done waiting; gDevCount: {gDevCount}')
-            # print(f'gDevCount: {gDevCount}')
+
+        counter += 1
+        print('.', end='', flush=True)
+        if 0 != counter % 10:
+            continue
+        print(' ', end='')
         lastChange = Device.printStatus(args.STATUS_STEPS, args.VERBOSE)
         if datetime.datetime.now() - lastChange > datetime.timedelta(seconds=args.NO_CHANGE_SECS):
              setErr(f'exiting because no change in {args.NO_CHANGE_SECS} seconds')
