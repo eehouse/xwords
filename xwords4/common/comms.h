@@ -128,8 +128,8 @@ void comms_saveSucceeded( CommsCtxt* comms, XWEnv xwe, XP_U16 saveToken );
 
 XP_Bool addrFromStream( CommsAddrRec* addr, XWStreamCtxt* stream );
 void addrToStream( XWStreamCtxt* stream, const CommsAddrRec* addr );
-void comms_invite( CommsCtxt* comms, XWEnv xwe, const NetLaunchInfo* nli,
-                   const CommsAddrRec* destAddr, XP_Bool sendNow );
+void comms_sendInvite( CommsCtxt* comms, XWEnv xwe, const NetLaunchInfo* nli,
+                       const CommsAddrRec* destAddr, XP_Bool sendNow );
 void comms_getInvited( RELCONST CommsCtxt* comms, XP_U16* nInvites );
 typedef struct _InviteeNames {
     XP_UCHAR name[4][32];
@@ -137,7 +137,7 @@ typedef struct _InviteeNames {
 } InviteeNames;
 void comms_inviteeNames( CommsCtxt* comms, XWEnv xwe, InviteeNames* names );
 
-void comms_enqueue( CommsCtxt* comms, XWEnv xwe, XWStreamCtxt* stream );
+void comms_sendMsg( CommsCtxt* comms, XWEnv xwe, XWStreamCtxt* stream );
 XP_S16 comms_resendAll( CommsCtxt* comms, XWEnv xwe, CommsConnType filter,
                         XP_Bool force );
 

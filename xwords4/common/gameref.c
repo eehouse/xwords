@@ -986,7 +986,7 @@ gr_makeRematch( DUTIL_GR_XWE, const XP_UCHAR* newName, RematchOrder ro,
                     }
                     NetLaunchInfo nli = makeSelfNLI( newGd, newName, nPlayersH, ii+1 );
                     LOGNLI( &nli );
-                    comms_invite( newGd->comms, xwe, &nli, &guestAddr, XP_TRUE );
+                    comms_sendInvite( newGd->comms, xwe, &nli, &guestAddr, XP_TRUE );
                 }
             }
             ctrl_disposeRematchInfo( gd->ctrlr, rip );
@@ -1072,7 +1072,7 @@ gr_invite( DUTIL_GR_XWE, const NetLaunchInfo* nli,
            const CommsAddrRec* destAddr, XP_Bool sendNow )
 {
     GR_HEADER_WITH(COMMS);
-    comms_invite( gd->comms,xwe, nli, destAddr, sendNow );
+    comms_sendInvite( gd->comms,xwe, nli, destAddr, sendNow );
     GR_HEADER_END();
 }
 

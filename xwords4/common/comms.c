@@ -36,6 +36,7 @@
 #include "nli.h"
 #include "dllist.h"
 #include "utilsp.h"
+#include "timers.h"
 
 #define HEARTBEAT_NONE 0
 
@@ -1825,15 +1826,41 @@ pickChannel( const CommsCtxt* comms, XWEnv xwe, const NetLaunchInfo* nli,
     return result;
 }
 
-/* PENDING: This method needs to be replaced by comms_enqueueInvite(), and
-   like comms_enqueue() be called, then a save done, and then the send
-   triggered.
-*/
-void
-comms_invite( CommsCtxt* comms, XWEnv xwe, const NetLaunchInfo* nli,
-              const CommsAddrRec* destAddr, XP_Bool sendNow )
+typedef struct _SaveSendData {
+    CommsCtxt* comms;
+    XP_Bool sendNow;
+} SaveSendData;
+
+static void
+saveAndSendProc( XW_DUtilCtxt* dutil, XWEnv xwe, void* closure,
+                 TimerKey XP_UNUSED(key), XP_Bool fired )
 {
-    COMMS_LOGFF("(sendNow=%s)", boolToStr(sendNow));
+    SaveSendData* ssd = (SaveSendData*)closure;
+    CommsCtxt* comms = ssd->comms;
+    if ( fired ) {
+        GameRef gr = (*comms->utilp)->gr;
+        gr_save( dutil, gr, xwe );
+        if ( ssd->sendNow ) {
+            comms_resendAll( comms, xwe, COMMS_CONN_NONE, XP_TRUE );
+        }
+    }
+    XP_FREEP( comms->mpool, &closure );
+}
+
+static void
+setSaveAndSend( CommsCtxt* comms, XWEnv xwe, XP_Bool sendNow )
+{
+    SaveSendData* ssd = XP_CALLOC( comms->mpool, sizeof(*ssd) );
+    ssd->comms = comms;
+    ssd->sendNow = sendNow;
+    tmr_setIdle( comms->dutil, xwe, saveAndSendProc, (void*)ssd );
+}
+
+void
+comms_sendInvite( CommsCtxt* comms, XWEnv xwe, const NetLaunchInfo* nli,
+                  const CommsAddrRec* destAddr, XP_Bool sendNow )
+{
+    XP_LOGFF("(sendNow=%s)", boolToStr(sendNow));
     LOGNLI(nli);
     logAddrComms( comms, destAddr, __func__ );
     XP_PlayerAddr forceChannel = pickChannel( comms, xwe, nli, destAddr );
@@ -1864,9 +1891,7 @@ comms_invite( CommsCtxt* comms, XWEnv xwe, const NetLaunchInfo* nli,
                    followed by opening the game, which results in comms_resendAll()
                    getting called leading to a second send immediately after this. So
                    let Android drop it. Linux, though, needs it for now. */
-                if ( sendNow ) {
-                    sendMsg( comms, xwe, elem, COMMS_CONN_NONE );
-                }
+                setSaveAndSend( comms, xwe, sendNow );
             }
         }
     } else {
@@ -1952,7 +1977,7 @@ comms_inviteeNames( CommsCtxt* comms, XWEnv xwe,
 /* Send a message using the sequentially next MsgID.  Save the message so
  * resend can work. */
 void
-comms_enqueue( CommsCtxt* comms, XWEnv xwe, XWStreamCtxt* stream )
+comms_sendMsg( CommsCtxt* comms, XWEnv xwe, XWStreamCtxt* stream )
 {
     if ( 0 == strm_getSize(stream) ) {
         COMMS_LOGFF( "dropping 0-len message" );
@@ -1974,6 +1999,7 @@ comms_enqueue( CommsCtxt* comms, XWEnv xwe, XWStreamCtxt* stream )
         elem = makeElemWithID( comms, xwe, msgID, rec, channelNo, stream );
         if ( NULL != elem ) {
             addToQueue( comms, elem );
+            setSaveAndSend( comms, xwe, XP_TRUE );
         }
     }
 } /* comms_enqueue */
