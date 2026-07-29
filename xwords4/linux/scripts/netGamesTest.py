@@ -6,7 +6,7 @@ from pathlib import Path
 
 g_ROOT_NAMES = ['Brynn', 'Ariela', 'Kati', 'Eric']
 g_INVITE_HOWS = (('OutOfApp', 1), ('Internal', 1), ('KnownPlayer', 1))
-g_REMATCH_PCTS = (('Standalone', 10), ('Host', 10), ('Guest', 10))
+g_REMATCH_PCTS = (('Standalone', 100), ('Host', 100), ('Guest', 100))
 # These must correspond to what the linux app is looking for in roFromStr()
 g_ROS = ['same', 'low_score_first', 'high_score_first', 'juggle',]
 gErr = None
