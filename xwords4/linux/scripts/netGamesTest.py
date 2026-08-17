@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import argparse, datetime, glob, json, os, random, shutil, signal, \
+import argparse, datetime, glob, json, os, random, re, shutil, signal, \
     socket, struct, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
@@ -599,7 +599,7 @@ class Device():
                 for guestDev in guestDevs:
                     guestDev.expectInvite(game.gid, game.rematchLevel)
                 game.needsInvite = useRandomDevID
-        else: print(f'unable to invite {game}')
+        else: self._log(f'inviteInApp(): unable to invite for game {game}')
 
     def inviteKP(self, game):
         response = self._sendWaitReply('invite', gid=game.gid,
@@ -911,11 +911,15 @@ def openOnExit(args):
         subprocess.Popen([str(arg) for arg in appargs], stdout = subprocess.DEVNULL,
                          stderr = subprocess.DEVNULL, universal_newlines = True)
 
-
 def countCores(args):
     count = 0
     if args.CORE_PAT:
         count = len( glob.glob(args.CORE_PAT) )
+    elif args.CORECTL_PAT:
+        output = subprocess.check_output(
+            ["coredumpctl", "list", "--no-legend", "-q"], text=True
+        )
+        count = sum(1 for line in output.splitlines() if re.search(args.CORECTL_PAT, line))
     return count
 
 # We will build one Device for each player in the set of games, and
@@ -1067,6 +1071,10 @@ def mkParser():
     parser.add_argument('--core-pat', dest = 'CORE_PAT', default = os.environ.get(envpat),
                         help = "pattern for core files that should stop the script " \
                         + "(default from env {})".format(envpat) )
+    envpat = 'DISCON_CORECTLPAT'
+    parser.add_argument('--corectl-pat', dest = 'CORECTL_PAT', default = os.environ.get(envpat),
+                        help = "pattern for coredumpctl files that should stop the script " \
+                        + f"(default from env {envpat})")
 
     parser.add_argument('--with-valgrind', dest = 'VALGRIND', default = False,
                         action = 'store_true')
@@ -1159,6 +1167,11 @@ def main():
     while not gErr:
         setCalled = gEvent.wait(1)
 
+        if not nCores == countCores(args):
+            print('core file count increased; SHOULD BE exiting')
+            setErr('core file count increased; exiting')
+            break
+
         counter += 1
         print('.', end='', flush=True)
         if 0 != counter % 10:
@@ -1173,9 +1186,7 @@ def main():
 
         lastChange = Device.printStatus(args.STATUS_STEPS, args.VERBOSE)
         if datetime.datetime.now() - lastChange > datetime.timedelta(seconds=args.NO_CHANGE_SECS):
-             setErr(f'exiting because no change in {args.NO_CHANGE_SECS} seconds')
-        elif not nCores == countCores(args):
-            setErr('core file count increased; exiting')
+            setErr(f'exiting because no change in {args.NO_CHANGE_SECS} seconds')
 
     print(f'Known players: {Device._kps}')
     for dev in Device.getAll():
@@ -1188,7 +1199,9 @@ def main():
 
     if args.OPEN_ON_EXIT: openOnExit(args)
 
-    exit(gErr)
+    if gErr: code = 1
+    else: code = 0
+    exit(code)
 
 ##############################################################################
 if __name__ == '__main__':
