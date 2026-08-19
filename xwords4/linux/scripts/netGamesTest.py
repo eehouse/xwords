@@ -140,6 +140,7 @@ class GameStatus():
     _prevLines = []
     _lastChange = datetime.datetime.now()
     _tileCount = 0
+    lastPrinted = {}
 
     def __init__(self, gid):
         self.gid = gid
@@ -163,6 +164,12 @@ class GameStatus():
             assert len(orderedPlayers) == len(self.players)
             self.players = orderedPlayers
             self.hostName = game.getDevice().hostName
+
+    @staticmethod
+    def noteLastPrinted():
+        for gid in sorted(GameStatus._statuses.keys()):
+            status = GameStatus._statuses[gid]
+            GameStatus.lastPrinted[gid] = status.allOver
 
     # Build a gid->status map for each game, querying each device in
     # the game for details
@@ -209,7 +216,7 @@ class GameStatus():
             line = ''
             if indx == 0:
                 line = gid
-            elif indx <= len(status.players) and not status.allOver:
+            elif indx <= len(status.players) and not GameStatus.lastPrinted.get(gid, False):
                 player = status.players[indx-1]
                 if status.isSolo: hostMarker = 's'
                 elif status.hostName == player: hostMarker = '*'
@@ -810,6 +817,7 @@ class Device():
         GameStatus.makeAll()
 
         lines = [GameStatus.line(ii) for ii in range(GameStatus.numLines())]
+        GameStatus.noteLastPrinted()
         now = datetime.datetime.now()
         if lines == GameStatus._prevLines:
             since = str(now - GameStatus._lastChange).split('.')[0]
