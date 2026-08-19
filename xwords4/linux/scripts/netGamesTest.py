@@ -12,6 +12,7 @@ g_ROS = ['same', 'low_score_first', 'high_score_first', 'juggle',]
 gErr = None
 gGamesMade = 0
 g_LOGFILE = None
+SHOW_PARENT = True
 
 gIsTermux = bool(os.environ.get('TERMUX_VERSION'))
 gDevCount = 0
@@ -149,6 +150,8 @@ class GameStatus():
         self.hostPlayerName = None
         self.hostName = None
         self.isSolo = False
+        parent = Device.getHostGame(gid).parent
+        self.parentGid = parent and parent.gid or ' ' * 8
 
     def harvest(self, dev, isSolo):
         # Sending lots of bogus invitations gets duplicates here
@@ -204,35 +207,43 @@ class GameStatus():
         for status in GameStatus._statuses.values():
             nPlayers = len(status.players)
             if nPlayers > maxPlayers: maxPlayers = nPlayers
-        return maxPlayers + 1
+        maxPlayers += 1
+        if SHOW_PARENT: maxPlayers += 1
+        return maxPlayers
 
     # For all games, print the proper line of status for that game in
     # exactly 8 chars
     @staticmethod
-    def line(indx):
+    def line(lineNo):
         results = []
         for gid in sorted(GameStatus._statuses.keys()):
             status = GameStatus._statuses[gid]
             line = ''
-            if indx == 0:
+
+            if lineNo == 0:
                 line = gid
-            elif indx <= len(status.players) and not GameStatus.lastPrinted.get(gid, False):
-                player = status.players[indx-1]
-                if status.isSolo: hostMarker = 's'
-                elif status.hostName == player: hostMarker = '*'
-                else: hostMarker = ' '
-                initial = GameStatus._abbrev(player)
-                dev = Device._devs.get(player)
-                gameState = dev.gameFor(gid).state
-                if gameState:
-                    if gameState.get('gameOver', False):
-                        initial = initial.lower()
-                        arg3 = gameState.get('nPending', 0)
-                    else:
-                        arg3 = gameState.get('nTiles')
-                        if arg3 > 0: GameStatus._tileCount += arg3
-                    arg3 = 0 <= arg3 and '{: 3}'.format(arg3) or '-'.rjust(3)
-                    line = '{}{:3}{}'.format(hostMarker, initial, arg3)
+            elif lineNo == 1 and SHOW_PARENT:
+                line = status.parentGid
+            else:
+                playerIndex = lineNo - 1
+                if SHOW_PARENT: playerIndex -= 1
+                if playerIndex < len(status.players) and not GameStatus.lastPrinted.get(gid, False):
+                    player = status.players[playerIndex]
+                    if status.isSolo: hostMarker = 's'
+                    elif status.hostName == player: hostMarker = '*'
+                    else: hostMarker = ' '
+                    initial = GameStatus._abbrev(player)
+                    dev = Device._devs.get(player)
+                    gameState = dev.gameFor(gid).state
+                    if gameState:
+                        if gameState.get('gameOver', False):
+                            initial = initial.lower()
+                            arg3 = gameState.get('nPending', 0)
+                        else:
+                            arg3 = gameState.get('nTiles')
+                            if arg3 > 0: GameStatus._tileCount += arg3
+                        arg3 = 0 <= arg3 and '{: 3}'.format(arg3) or '-'.rjust(3)
+                        line = '{}{:3}{}'.format(hostMarker, initial, arg3)
             results.append(line.center(len(gid)))
 
         return ' '.join(results)
