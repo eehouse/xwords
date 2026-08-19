@@ -15,6 +15,9 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
+# Let's just disable this on Linux. Too much trouble.
+NO_BLUETOOTH=1
+
 ifdef TERMUX_VERSION
 	CURSES_ONLY=1
 	NO_BLUETOOTH=1

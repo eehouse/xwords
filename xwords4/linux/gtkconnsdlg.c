@@ -137,6 +137,7 @@ handle_ok( GtkWidget* XP_UNUSED(widget), gpointer closure )
     gtk_main_quit();
 } /* handle_ok */
 
+#ifdef XWFEATURE_BLUETOOTH
 static void
 handle_scan( GtkWidget* XP_UNUSED(widget), gpointer closure )
 {
@@ -151,6 +152,7 @@ handle_scan( GtkWidget* XP_UNUSED(widget), gpointer closure )
     }
     lbt_freeScan( state->params, devNames );
 }
+#endif
 
 static void
 handle_cancel( GtkWidget* XP_UNUSED(widget), void* closure )
@@ -233,6 +235,7 @@ makeRelayPage( GtkConnsState* state, PageData* data )
 } /* makeRelayPage */
 #endif
 
+#ifdef XWFEATURE_BLUETOOTH
 static GtkWidget*
 makeBTPage( GtkConnsState* state, PageData* data )
 {
@@ -253,6 +256,7 @@ makeBTPage( GtkConnsState* state, PageData* data )
 
     return vbox;
 } /* makeBTPage */
+#endif
 
 #ifdef XWFEATURE_DIRECTIP
 static GtkWidget*
