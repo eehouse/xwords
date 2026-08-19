@@ -1646,7 +1646,8 @@ gmgr_getForGID( XW_DUtilCtxt* duc, XWEnv xwe, XP_U32 gameID,
         }
     }
     *nRefs = fgs.nFound;
-    XP_LOGFF( "(%X) => " GR_FMT ", count=%d", gameID, refs[0], *nRefs );
+    XP_LOGFF( "(%X) => " GR_FMT ", count=%d", gameID,
+              fgs.nFound? refs[0] : 0, fgs.nFound );
 }
 
 GameData*

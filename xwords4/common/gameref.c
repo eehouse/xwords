@@ -545,14 +545,16 @@ unrefDicts( XWEnv xwe, GameData* gd )
 
 static void
 initClientProc( XW_DUtilCtxt* duc, XWEnv xwe, void* closure,
-               TimerKey XP_UNUSED(key), XP_Bool fired )
+                TimerKey XP_UNUSED(key), XP_Bool fired )
 {
     if ( fired ) {
-        GameData* gd = (GameData*)closure;
+        GameRef gr = (GameRef)closure;
+        GR_HEADER_WITH(COMMS);
         if ( !!gd->ctrlr ) {
             ctrl_initClientConnection( gd->ctrlr, xwe );
             summarize( duc, xwe, gd );
         }
+        GR_HEADER_END();
     }
 }
 
@@ -565,7 +567,7 @@ finishSetup( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd )
 
     if ( gd->gi.deviceRole == ROLE_ISGUEST
          && !ctrl_getGameIsConnected( gd->ctrlr ) ) {
-        tmr_setIdle( duc, xwe, initClientProc, gd );
+        tmr_setIdle( duc, xwe, initClientProc, (void*)gd->gr );
     }
 }
 
