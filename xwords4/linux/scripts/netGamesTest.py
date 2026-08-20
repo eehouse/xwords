@@ -169,8 +169,29 @@ class GameStatus():
             self.hostName = game.getDevice().hostName
 
     @staticmethod
+    def _addGid(gid, results):
+        if not gid in results:
+            parent = Device.getHostGame(gid).parent
+            if parent:
+                GameStatus._addGid(parent.gid, results)
+                index = results.index(parent.gid)
+                results.insert(index+1, gid)
+            else:
+                results.append(gid)
+
+    @staticmethod
+    def gidsByAncestry():
+        """Return a list of gids where each gid is always followed by
+        its (rematch) children
+
+        """
+        result = []
+        for gid in GameStatus._statuses.keys(): GameStatus._addGid(gid, result)
+        return result
+
+    @staticmethod
     def noteLastPrinted():
-        for gid in sorted(GameStatus._statuses.keys()):
+        for gid in GameStatus._statuses.keys():
             status = GameStatus._statuses[gid]
             GameStatus.lastPrinted[gid] = status.allOver
 
@@ -214,9 +235,9 @@ class GameStatus():
     # For all games, print the proper line of status for that game in
     # exactly 8 chars
     @staticmethod
-    def line(lineNo):
+    def line(lineNo, gids):
         results = []
-        for gid in sorted(GameStatus._statuses.keys()):
+        for gid in gids:
             status = GameStatus._statuses[gid]
             line = ''
 
@@ -827,7 +848,8 @@ class Device():
     def printStatus(statusSteps, noPrint):
         GameStatus.makeAll()
 
-        lines = [GameStatus.line(ii) for ii in range(GameStatus.numLines())]
+        gids = GameStatus.gidsByAncestry()
+        lines = [GameStatus.line(ii, gids) for ii in range(GameStatus.numLines())]
         GameStatus.noteLastPrinted()
         now = datetime.datetime.now()
         if lines == GameStatus._prevLines:
