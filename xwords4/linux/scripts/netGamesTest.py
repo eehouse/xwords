@@ -150,7 +150,8 @@ class GameStatus():
         self.hostPlayerName = None
         self.hostName = None
         self.isSolo = False
-        parent = Device.getHostGame(gid).parent
+        game = Device.getHostGame(gid) or Device.getSoloGame(gid)
+        parent = game.parent
         self.parentGid = parent and parent.gid or ' ' * 8
 
     def harvest(self, dev, isSolo):
@@ -171,7 +172,8 @@ class GameStatus():
     @staticmethod
     def _addGid(gid, results):
         if not gid in results:
-            parent = Device.getHostGame(gid).parent
+            game = Device.getHostGame(gid) or Device.getSoloGame(gid)
+            parent = game.parent
             if parent:
                 GameStatus._addGid(parent.gid, results)
                 index = results.index(parent.gid)
@@ -913,6 +915,14 @@ class Device():
         for dev in devs:
             game = dev.gameFor(gid)
             if isinstance(game, HostGameInfo):
+                return game
+        return None
+
+    @staticmethod
+    def getSoloGame(gid):
+        for dev in Device.devsWith(gid):
+            game = dev.gameFor(gid)
+            if isinstance(game, SoloGameInfo):
                 return game
         return None
 
