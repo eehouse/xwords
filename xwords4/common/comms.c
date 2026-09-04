@@ -213,8 +213,6 @@ static XP_Bool augmentAddrIntrnl( CommsCtxt* comms, CommsAddrRec* dest,
 static XP_Bool channelToAddress( const CommsCtxt* comms, XP_PlayerAddr channelNo,
                                  const CommsAddrRec** addr );
 static AddressRecord* getRecordFor( const CommsCtxt* comms, XP_PlayerAddr channelNo );
-static XP_S16 sendMsg( const CommsCtxt* comms, XWEnv xwe, MsgQueueElem* elem,
-                       CommsConnType filter );
 static MsgQueueElem* addToQueue( CommsCtxt* comms, MsgQueueElem* newElem );
 static XP_Bool elems_same( const MsgQueueElem* e1, const MsgQueueElem* e2 ) ;
 static void freeElem( MPFORMAL MsgQueueElem* elem );
@@ -1828,6 +1826,7 @@ pickChannel( const CommsCtxt* comms, XWEnv xwe, const NetLaunchInfo* nli,
 
 typedef struct _SaveSendData {
     CommsCtxt* comms;
+    CommsConnType filter;
     XP_Bool sendNow;
 } SaveSendData;
 
@@ -1848,11 +1847,12 @@ saveAndSendProc( XW_DUtilCtxt* dutil, XWEnv xwe, void* closure,
 }
 
 static void
-setSaveAndSend( CommsCtxt* comms, XWEnv xwe, XP_Bool sendNow )
+setSaveAndSend( CommsCtxt* comms, XWEnv xwe, XP_Bool sendNow, CommsConnType filter )
 {
     SaveSendData* ssd = XP_CALLOC( comms->mpool, sizeof(*ssd) );
     ssd->comms = comms;
     ssd->sendNow = sendNow;
+    ssd->filter = filter;
     tmr_setIdle( comms->dutil, xwe, saveAndSendProc, (void*)ssd );
 }
 
@@ -1891,7 +1891,7 @@ comms_sendInvite( CommsCtxt* comms, XWEnv xwe, const NetLaunchInfo* nli,
                    followed by opening the game, which results in comms_resendAll()
                    getting called leading to a second send immediately after this. So
                    let Android drop it. Linux, though, needs it for now. */
-                setSaveAndSend( comms, xwe, sendNow );
+                setSaveAndSend( comms, xwe, sendNow, COMMS_CONN_NONE );
             }
         }
     } else {
@@ -1999,7 +1999,9 @@ comms_sendMsg( CommsCtxt* comms, XWEnv xwe, XWStreamCtxt* stream )
         elem = makeElemWithID( comms, xwe, msgID, rec, channelNo, stream );
         if ( NULL != elem ) {
             addToQueue( comms, elem );
-            setSaveAndSend( comms, xwe, XP_TRUE );
+            setSaveAndSend( comms, xwe, XP_TRUE, COMMS_CONN_NONE );
+        } else {
+            XP_ASSERT(0);
         }
     }
 } /* comms_enqueue */
@@ -2210,190 +2212,6 @@ removeFromQueue( CommsCtxt* comms, XP_PlayerAddr channelNo, MsgID msgID )
     printQueue( comms );
 #endif
 } /* removeFromQueue */
-
-#ifdef DEBUG
-typedef struct _CheckPrevState {
-    const CommsCtxt* comms;
-    const MsgQueueElem* elem;
-    int count;
-} CheckPrevState;
-
-static ForEachAct
-checkPrevProc( MsgQueueElem* elem, void* closure )
-{
-    CheckPrevState* cpsp = (CheckPrevState*)closure;
-    if ( elem != cpsp->elem
-         && (cpsp->elem->channelNo & CHANNEL_MASK) == (elem->channelNo & CHANNEL_MASK) ) {
-        if ( 0 == cpsp->elem->msgID || elem->msgID < cpsp->elem->msgID ) {
-            ++cpsp->count;
-            XP_LOGFFV( "found one! their id: %d; my id: %d", elem->msgID,
-                       cpsp->elem->msgID );
-        }
-    }
-    return FEA_OK;
-}
-
-static void
-checkForPrev( const CommsCtxt* comms, MsgQueueElem* elem, CommsConnType typ )
-{
-    if ( COMMS_CONN_MQTT == typ ) {
-        CheckPrevState cps = { .comms = comms,
-                               .elem = elem,
-        };
-        forEachElem( (CommsCtxt*)comms, checkPrevProc, &cps );
-    }
-}
-#else
-# define checkForPrev( comms, elem, typ )
-#endif
-
-static XP_S16
-sendMsg( const CommsCtxt* comms, XWEnv xwe, MsgQueueElem* elem,
-         const CommsConnType filter )
-{
-    GameRef gr = (*comms->utilp)->gr;
-    XP_ASSERT( gr );
-    XP_S16 result = -1;
-    XP_PlayerAddr channelNo = elem->channelNo;
-    CNO_FMT( cbuf, channelNo );
-
-    XP_Bool isInvite = IS_INVITE(elem);
-    COMMS_LOGFF( TAGFMT() "sending message on %s: id: %d; len: %d; sum: %s; isInvite: %s",
-                 TAGPRMS, cbuf, elem->msgID, elem->smp.len, elem->sb.buf,
-                 boolToStr(isInvite) );
-
-    const CommsAddrRec* addrP = NULL;
-    if ( comms->isServer ) {
-        (void)channelToAddress( comms, channelNo, &addrP );
-    } else {
-        /* guest has only one peer, but old code might save several */
-        if ( !!comms->recs ) {
-            XP_ASSERT( !comms->recs->next ); // firing during upgrade test
-            addrP = &comms->recs->addr;
-        }
-    }
-    if ( QUASHED(comms) ) {
-        // COMMS_LOGFF( "not sending; comms is quashed" );
-    } else if ( NULL == addrP ) {
-        COMMS_LOGFF( TAGFMT() "no addr for channel %x; dropping!'", TAGPRMS, channelNo );
-        // XP_ASSERT(0);           /* firing */
-    } else {
-        CommsAddrRec addr = *addrP;
-        if ( addr_hasType( &comms->selfAddr, COMMS_CONN_NFC ) ) {
-            addr_addType( &addr, COMMS_CONN_NFC );
-        }
-
-        CommsConnType typ;
-        for ( XP_U32 st = 0; addr_iter( &addr, &typ, &st ); ) {
-            XP_S16 nSent = -1;
-            if ( comms_getAddrDisabled( comms, typ, XP_TRUE ) ) {
-                COMMS_LOGFF( "dropping message because %s disabled",
-                             ConnType2Str( typ ) );
-            } else if ( COMMS_CONN_NONE != filter && filter != typ ) {
-                /* dropping it. But don't log, as it happens a lot with acks */
-            } else {
-                if ( !isInvite && !addr_hasType( &comms->selfAddr, typ ) ) {
-                    COMMS_LOGFF( "self addr doesn't have msg type %s", ConnType2Str(typ) );
-                    /* PENDING: fix this */
-                    // XP_ASSERT( 0 ); <-- happens a lot
-                }
-                COMMS_LOGFF( TAGFMT() "sending msg with sum %s using typ %s", TAGPRMS,
-                             elem->sb.buf, ConnType2Str(typ) );
-                switch ( typ ) {
-#ifdef XWFEATURE_RELAY
-                case COMMS_CONN_RELAY: {
-                    XWHostID destID = getDestID( comms, xwe, channelNo );
-                    if ( HOST_ID_NONE == destID ) {
-                        COMMS_LOGFF( TAGFMT() "skipping message via relay: no destID yet", TAGPRMS );
-                    } else if ( haveRelayID( comms ) && sendNoConn( comms, xwe, elem, destID ) ) {
-                        /* do nothing */
-                        nSent = elem->smp.len;
-                    } else if ( comms->rr.relayState >= COMMS_RELAYSTATE_CONNECTED ) {
-                        XP_UCHAR msgNo[16];
-                        formatMsgNo( comms, elem, msgNo, sizeof(msgNo) );
-                        if ( send_via_relay( comms, xwe, XWRELAY_MSG_TORELAY, destID,
-                                             elem->smp.buf, elem->smp.len, msgNo ) ) {
-                            nSent = elem->smp.len;
-                        }
-                    } else {
-                        COMMS_LOGFF( "skipping message: not connected to relay" );
-                    }
-                    break;
-                }
-#endif
-#if defined XWFEATURE_IP_DIRECT
-                case COMMS_CONN_BT:
-                case COMMS_CONN_IP_DIRECT:
-                    nSent = send_via_ip( comms, BTIPMSG_DATA, channelNo, 
-                                         elem->smp.buf, elem->smp.len );
-                    break;
-#endif
-                default:
-                    XP_ASSERT( addr_hasType( &addr, typ ) );
-
-                    /* A more general check that the address type has the settings
-                       it needs would be better here.... */
-                    if ( typ == COMMS_CONN_MQTT && 0 == addr.u.mqtt.devID ) {
-                        COMMS_LOGFF( "not sending: MQTT address NULL" );
-                        // XP_ASSERT(0);
-                        continue;
-                    }
-
-                    if ( isInvite ) {
-                        NetLaunchInfo nli;
-                        XP_MEMCPY( &nli, elem->smp.buf, sizeof(nli) );
-                        XP_ASSERT( 0 != elem->smp.createdStamp );
-                        nSent = dvc_sendInvite( comms->dutil, xwe, &nli,
-                                                elem->smp.createdStamp,
-                                                &addr, typ );
-                    } else {
-                        SendMsgsPacket* head = NULL;
-                        if ( COMMS_CONN_MQTT == typ ) {
-                            AddressRecord* rec = getRecordFor( comms, channelNo);
-                            head = &rec->_msgQueueHead->smp;
-#ifdef DEBUG
-                            /* Make sure our message is in there!!! */
-                            XP_Bool found = XP_FALSE;
-                            for ( SendMsgsPacket* tmp = head; !found && !!tmp; tmp = tmp->next ) {
-                                found = tmp == &elem->smp;
-                            }
-                            XP_ASSERT( found );
-#endif
-                        } else {
-                            XP_ASSERT( !elem->smp.next );
-                        }
-                        if ( !head ) {
-                            head = &elem->smp;
-                        }
-                        XP_ASSERT( !!head );
-                        logAddrComms( comms, &addr, __func__ );
-                        XP_ASSERT( 0 != elem->smp.createdStamp );
-                        nSent = dvc_sendMsgs( comms->dutil, xwe, head,
-                                              comms->streamVersion,
-                                              &addr, typ, gr );
-                        checkForPrev( comms, elem, typ );
-                    }
-                    break;
-
-                } /* switch */
-            }
-            if ( nSent > result ) {
-                result = nSent;
-            }
-        } /* for */
-    
-        if ( result == elem->smp.len ) {
-#ifdef DEBUG
-            ++elem->sendCount;
-#endif
-            COMMS_LOGFF( "elem's sendCount since load: %d", elem->sendCount );
-        }
-        CNO_FMT( cbuf1, elem->channelNo );
-        COMMS_LOGFF( "(%s; msgID=" XP_LD ", len=%d, sum=%s)=>%d", cbuf1, elem->msgID,
-                     elem->smp.len, elem->sb.buf, result );
-    }
-    return result;
-} /* sendMsg */
 
 #ifdef XWFEATURE_RELAY
 static void
@@ -3487,10 +3305,8 @@ sendEmptyMsg( CommsCtxt* comms, XWEnv xwe, AddressRecord* rec,
     MsgQueueElem* elem = makeElemWithID( comms, xwe, 0 /* msgID */, 
                                          rec, rec? rec->channelNo : 0, NULL );
     XP_ASSERT( !!elem );
-    elem = addToQueue( comms, elem );
-    if ( !!elem ) {
-        sendMsg( comms, xwe, elem, filter );
-    }
+    addToQueue( comms, elem );
+    setSaveAndSend( comms, xwe, XP_TRUE, filter );
 } /* sendEmptyMsg */
 
 #ifdef RELAY_HEARTBEAT
