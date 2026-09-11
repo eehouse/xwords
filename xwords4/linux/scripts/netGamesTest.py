@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 
-import argparse, datetime, glob, json, os, random, re, shutil, signal, \
+import argparse, glob, json, os, random, re, shutil, signal, \
     socket, struct, subprocess, sys, tempfile, threading, time
+from datetime import datetime
+from datetime import timedelta as timedelta
 from pathlib import Path
+import paho.mqtt.client as mqtt
 
 g_ROOT_NAMES = ['Brynn', 'Ariela', 'Kati', 'Eric']
 g_INVITE_HOWS = (('OutOfApp', 1), ('Internal', 1), ('KnownPlayer', 1))
@@ -19,8 +22,18 @@ gDevCount = 0
 gEvent = threading.Event()
 gLock = threading.RLock()
 
+# MQTT connection test stuff
+gMQTTConnState = dict(
+    canWork = True,
+    client = None,
+    connLock = threading.RLock(),
+    lastSend = None,
+    # topic needs to match what's in /etc/mosquitto/acl_file
+    topic = f'{os.path.splitext(os.path.basename(sys.argv[0]))[0]}/connTest',
+)
+
 def log(args, msg):
-    now = datetime.datetime.strftime(datetime.datetime.now(), '%X.%f')
+    now = datetime.strftime(datetime.now(), '%X.%f')
     msg = '{} {}'.format(now, msg)
     if args.VERBOSE:
         print(msg)
@@ -139,7 +152,7 @@ class HostGameInfo(GameInfo):
 class GameStatus():
     _statuses = None
     _prevLines = []
-    _lastChange = datetime.datetime.now()
+    _lastChange = datetime.now()
     _tileCount = 0
     lastPrinted = {}
 
@@ -219,7 +232,7 @@ class GameStatus():
 
     @staticmethod
     def summary():
-        now = datetime.datetime.strftime(datetime.datetime.now(), '%H:%M:%S')
+        now = datetime.strftime(datetime.now(), '%H:%M:%S')
         count = sum([1 for one in GameStatus._statuses.values() if one.allOver])
         return '{}; {} tiles; {} games; {} finished' \
             .format(now, GameStatus._tileCount, len(GameStatus._statuses), count)
@@ -358,8 +371,8 @@ class Device():
     # called by thread proc
     def _launchProc(self):
         if not self.endTime:
-            self.endTime = datetime.datetime.now() + \
-                datetime.timedelta(seconds = self.args.MIN_APP_LIFE)
+            self.endTime = datetime.now() + \
+                timedelta(seconds = self.args.MIN_APP_LIFE)
             args = [ self.script, '--close-stdin', '--skip-user-errors' ]
             if not self.args.USE_GTK: args.append('--curses')
             if not self.args.NO_SKIP_CLEANUP: args.append('--skip-cleanup')
@@ -538,7 +551,7 @@ class Device():
         if not stepped:
             if not self.endTime:
                 self.launchIfNot()
-            elif datetime.datetime.now() > self.endTime:
+            elif datetime.now() > self.endTime:
                 self.rematchOrQuit()
             elif self.needsConvert and self.sendConvert():
                 pass
@@ -853,7 +866,7 @@ class Device():
         gids = GameStatus.gidsByAncestry()
         lines = [GameStatus.line(ii, gids) for ii in range(GameStatus.numLines())]
         GameStatus.noteLastPrinted()
-        now = datetime.datetime.now()
+        now = datetime.now()
         if lines == GameStatus._prevLines:
             since = str(now - GameStatus._lastChange).split('.')[0]
             noPrint or print(f'No change in {since}s')
@@ -1100,7 +1113,7 @@ def mkParser():
     parser.add_argument('--with-mqtt', dest = 'WITH_MQTT', default = not gIsTermux, action = 'store_true')
     parser.add_argument('--without-mqtt', dest = 'WITH_MQTT', action = 'store_false')
     parser.add_argument('--mqtt-port', dest = 'MQTT_PORT', default = 1883 )
-    parser.add_argument('--mqtt-host', dest = 'MQTT_HOST' )
+    parser.add_argument('--mqtt-host', dest = 'MQTT_HOST', default = os.environ.get('MQTT_HOST'))
 
     parser.add_argument('--force-tray', dest = 'TRAY_SIZE', default = 0, type = int,
                         help = 'Always this many tiles per tray')
@@ -1194,8 +1207,67 @@ def initLogs(args):
 
     return statedir
 
+def on_connect(client, userdata, flags, rc):
+    res = client.subscribe(gMQTTConnState['topic'])
+
+def on_disconnect(client, userdata, rc):
+    args = userdata
+    log(args, f"Unexpected disconnect! Return code: {rc}")
+    assert client == gMQTTConnState['client']
+    gMQTTConnState['client'] = None
+
+# def on_subscribe(client, userdata, mid, granted_qos):
+#     print('on_subscribe()')
+
+def on_message(client, userdata, message):
+    payload = json.loads(message.payload)
+    with gMQTTConnState['connLock']:
+        gMQTTConnState['lastSend'] = datetime.fromisoformat(payload['ts'])
+
+def tryConnMQTT(args):
+    if gMQTTConnState['client']: return                    # we're good
+    if not gMQTTConnState['canWork']: return
+
+    err = None
+    username = os.environ.get('MQTT_USER')
+    password = os.environ.get('MQTT_PASS')
+    if not username:
+        err = 'mqtt username not set'
+    elif not password:
+        err = 'mqtt password not set'
+    elif not args.MQTT_HOST:
+        err = 'MQTT_HOST unset'
+    if err:
+        print(f'*** {err}; not testing for connection ***')
+        gMQTTConnState['canWork'] = False
+        return
+
+    try:
+        client = mqtt.Client(userdata=args)
+
+        client.username_pw_set(username=username, password=password)
+        client.on_connect = on_connect
+        client.on_disconnect = on_disconnect
+        # client.on_subscribe = on_subscribe
+        client.on_message = on_message
+
+        client.connect(args.MQTT_HOST)
+
+        client.loop_start()
+
+        gMQTTConnState['client'] = client
+    except Exception as ex:
+        log(args, f'tryConnMQTT(): exception: {ex}')
+
+def checkMQTTConn():
+    if client := gMQTTConnState.get('client'):
+        payload = { 'ts': datetime.now().isoformat() }
+        outload = json.dumps(payload)
+        client.publish(gMQTTConnState['topic'], payload=outload,
+                       qos=0, retain=False)
+
 def main():
-    startTime = datetime.datetime.now()
+    startTime = datetime.now()
     signal.signal(signal.SIGINT, termHandler)
 
     args = parseArgs()
@@ -1217,6 +1289,11 @@ def main():
     counter = 0
     while not gErr:
         setCalled = gEvent.wait(1)
+        now = datetime.now()
+
+        if counter % 5 == 0:        # try every five seconds
+            tryConnMQTT(args)
+            checkMQTTConn()
 
         if not nCores == countCores(args):
             print('core file count increased; SHOULD BE exiting')
@@ -1224,7 +1301,13 @@ def main():
             break
 
         counter += 1
-        print('.', end='', flush=True)
+        connChar = '.'
+        with gMQTTConnState['connLock']:
+            if lastSend := gMQTTConnState.get('lastSend'):
+                diff = now - lastSend
+                if diff > timedelta(seconds=10): connChar = '-'
+                else: connChar = '+'
+        print(connChar, end='', flush=True)
         if 0 != counter % 10:
             continue
         print(' ', end='')
@@ -1236,15 +1319,15 @@ def main():
                 break
 
         lastChange = Device.printStatus(args.STATUS_STEPS, args.VERBOSE)
-        if datetime.datetime.now() - lastChange > datetime.timedelta(seconds=args.NO_CHANGE_SECS):
+        if now - lastChange > timedelta(seconds=args.NO_CHANGE_SECS):
             setErr(f'exiting because no change in {args.NO_CHANGE_SECS} seconds')
 
     print(f'Known players: {Device._kps}')
     for dev in Device.getAll():
         print(f'stats for {dev.hostName}: {dev.stats()}')
 
-    elapsed = str(datetime.datetime.now() - startTime).split('.')[0]
-    print('played {} games in {}'.format(gGamesMade, elapsed))
+    elapsed = str(datetime.now() - startTime).split('.')[0]
+    print(f'played {gGamesMade} games in {elapsed}')
 
     if g_LOGFILE: g_LOGFILE.close()
 
