@@ -66,7 +66,7 @@ struct GameData {
     PlayerDicts playerDicts;
 
     GameChangeEvtData* gcedp;
-    TimerKey saveTimerKey;
+    TimerKey saveIdleKey;
     TimerKey drawTimerKey;
     MPSLOT
 };
@@ -104,8 +104,8 @@ static void loadData( XW_DUtilCtxt* duc, XWEnv xwe,
 static void setGIImpl( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd,
                        const CurGameInfo* gip );
 
-static void setSaveTimer(XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd,
-                         GameRef gr);
+static void setSaveIdle( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd,
+                         GameRef gr );
 static void thumbChanged( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd );
 static void unrefDicts( XWEnv xwe, GameData* gd );
 static void summarize( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd );
@@ -165,7 +165,7 @@ static XW_UtilCtxt* makeDummyUtil( XW_DUtilCtxt* duc, GameData* gd );
 } /* LOG_RETURN_VOID() */
 
 #define GR_HEADER_END_SAVE()                    \
-    setSaveTimer(duc, xwe, gd, gr);             \
+    setSaveIdle(duc, xwe, gd, gr);              \
     GR_HEADER_END()                             \
 
 static void
@@ -329,7 +329,7 @@ loadToLevel( DUTIL_GR_XWE, NeedsLevel target,
                     }
                     if ( !!gd->model ) {
                         summarize( duc, xwe, gd );
-                        setSaveTimer( duc, xwe, gd, gr );
+                        setSaveIdle( duc, xwe, gd, gr );
                     }
                 }
             }
@@ -358,8 +358,8 @@ typedef struct _SaveTimerData {
 } SaveTimerData;
 
 static void
-saveTimerProc( XW_DUtilCtxt* duc, XWEnv xwe, void* closure,
-               TimerKey XP_UNUSED(key), XP_Bool fired )
+saveIdleProc( XW_DUtilCtxt* duc, XWEnv xwe, void* closure,
+              TimerKey XP_UNUSED(key), XP_Bool fired )
 {
     SaveTimerData* std = (SaveTimerData*)closure;
     GameData* gd = std->gd;
@@ -370,21 +370,19 @@ saveTimerProc( XW_DUtilCtxt* duc, XWEnv xwe, void* closure,
 
         gr_save( duc, std->gr, xwe );
     }
-    std->gd->saveTimerKey = 0;
+    std->gd->saveIdleKey = 0;
     XP_FREE( duc->mpool, closure );
 }
 
 static void
-setSaveTimer( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd, GameRef gr )
+setSaveIdle( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd, GameRef gr )
 {
-    if ( !gd->saveTimerKey ) {
+    if ( !gd->saveIdleKey ) {
         XP_LOGFF( "setting timer");
-        XP_U32 inWhenMS = 2 * 1000;
         SaveTimerData* std = XP_CALLOC( duc->mpool, sizeof(*std) );
         std->gr = gr;
         std->gd = gd;
-        gd->saveTimerKey = tmr_set( duc, xwe, inWhenMS,
-                                    saveTimerProc, std );
+        gd->saveIdleKey = tmr_setIdle( duc, xwe, saveIdleProc, std );
     }
 }
 

@@ -29,7 +29,7 @@ gMQTTConnState = dict(
     connLock = threading.RLock(),
     lastSend = None,
     # topic needs to match what's in /etc/mosquitto/acl_file
-    topic = f'{os.path.splitext(os.path.basename(sys.argv[0]))[0]}/connTest',
+    topic = f'{os.path.splitext(os.path.basename(sys.argv[0]))[0]}/connTest/{os.getpid()}',
 )
 
 def log(args, msg):
@@ -1208,7 +1208,9 @@ def initLogs(args):
     return statedir
 
 def on_connect(client, userdata, flags, rc):
-    res = client.subscribe(gMQTTConnState['topic'])
+    topic = gMQTTConnState['topic']
+    # print(f'subscribing to {topic}')
+    res = client.subscribe(topic)
 
 def on_disconnect(client, userdata, rc):
     args = userdata

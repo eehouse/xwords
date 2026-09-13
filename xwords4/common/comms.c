@@ -2243,7 +2243,13 @@ comms_resendAll( CommsCtxt* comms, XWEnv xwe, CommsConnType filter, XP_Bool forc
             const SendMsgsPacket* const head = &elem->smp;
             if ( !!head ) {
                 CommsConnType typ;
+#ifdef DEBUG
+                int nAddrs = 0;
+#endif
                 for ( XP_U32 st = 0; addr_iter( &rec->addr, &typ, &st ); ) {
+#ifdef DEBUG
+                    ++nAddrs;
+#endif
                     if ( COMMS_CONN_NONE == filter || typ == filter ) {
                         if ( IS_INVITE(elem) ) {
                             NetLaunchInfo nli;
@@ -2263,6 +2269,11 @@ comms_resendAll( CommsCtxt* comms, XWEnv xwe, CommsConnType filter, XP_Bool forc
                         }
                     }
                 }
+#ifdef DEBUG
+                if ( !nAddrs ) {
+                    COMMS_LOGFF( "no addrs to send to" );
+                }
+#endif
             }
         }
 

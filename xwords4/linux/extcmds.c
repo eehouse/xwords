@@ -135,23 +135,27 @@ inviteFromArgs( CmdWrapper* wr, cJSON* args )
                                     &destAddrs[ii], NULL );
             checkAddr( wr->params, &destAddrs[ii] );
         } else {
+            int nAddrs = 0;
             cJSON* addr = cJSON_GetObjectItem( item, "addr" );
             XP_ASSERT( !!addr );
             cJSON* tmp = cJSON_GetObjectItem( addr, "mqtt" );
-            if ( !!tmp ) {
+            if ( !!tmp && tmp->valuestring ) {
                 XP_LOGFF( "parsing mqtt: %s", tmp->valuestring );
                 addr_addType( &destAddrs[ii], COMMS_CONN_MQTT );
                 success =
                     strToMQTTCDevID( tmp->valuestring, &destAddrs[ii].u.mqtt.devID );
                 XP_ASSERT( success );
+                ++nAddrs;
             }
             tmp = cJSON_GetObjectItem( addr, "sms" );
-            if ( !!tmp ) {
+            if ( !!tmp && tmp->valuestring ) {
                 XP_LOGFF( "parsing sms: %s", tmp->valuestring );
                 addr_addType( &destAddrs[ii], COMMS_CONN_SMS );
                 XP_STRCAT( destAddrs[ii].u.sms.phone, tmp->valuestring );
                 destAddrs[ii].u.sms.port = 1;
+                ++nAddrs;
             }
+            success = 0 < nAddrs;
         }
     }
 
