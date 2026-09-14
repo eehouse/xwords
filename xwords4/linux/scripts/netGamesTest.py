@@ -34,7 +34,7 @@ gMQTTConnState = dict(
 
 def log(args, msg):
     now = datetime.strftime(datetime.now(), '%X.%f')
-    msg = '{} {}'.format(now, msg)
+    msg = f'{now} {msg}'
     if args.VERBOSE:
         print(msg)
     global g_LOGFILE
@@ -76,7 +76,7 @@ def pick_ndevs(args):
 def makeNames(nDevs):
     names = g_ROOT_NAMES[:nDevs]
     for ii in range(len(names), nDevs):
-        newName = '{}{:02}'.format(g_ROOT_NAMES[ii%len(g_ROOT_NAMES)], ii//len(g_ROOT_NAMES))
+        newName = f'{g_ROOT_NAMES[ii%len(g_ROOT_NAMES)]}{ii//len(g_ROOT_NAMES):02}'
         names += [newName]
     return names
 
@@ -110,9 +110,9 @@ class GameInfo():
     def getDevice(self): return self.device
 
     def __str__(self):
-        result = 'gid: {}'.format(self.gid)
-        if self.parent: result += ', {{{}}}'.format(self.parent)
-        if self.rematchOrder: result += ', ro: {}'.format(self.rematchOrder)
+        result = f'gid: {self.gid}'
+        if self.parent: result += f', {{{self.parent}}}'
+        if self.rematchOrder: result += f', ro: {self.rematchOrder}'
         return result
 
 class GuestGameInfo(GameInfo):
@@ -143,10 +143,10 @@ class HostGameInfo(GameInfo):
     def setOrder(self, orderedPlayers): self.orderedPlayers = orderedPlayers
 
     def __str__(self):
-        result = 'gid: {}'.format(self.gid)
-        if self.parent: result += ', {{{}}}'.format(self.parent)
-        if self.rematchOrder: result += ', ro: {}'.format(self.rematchOrder)
-        result += ', guests: {}'.format(self.guestNames)
+        result = f'gid: {self.gid}'
+        if self.parent: result += f', {{{self.parent}}}'
+        if self.rematchOrder: result += f', ro: {self.rematchOrder}'
+        result += f', guests: {self.guestNames}'
         return result
 
 class GameStatus():
@@ -234,8 +234,9 @@ class GameStatus():
     def summary():
         now = datetime.strftime(datetime.now(), '%H:%M:%S')
         count = sum([1 for one in GameStatus._statuses.values() if one.allOver])
-        return '{}; {} tiles; {} games; {} finished' \
-            .format(now, GameStatus._tileCount, len(GameStatus._statuses), count)
+        return (f'{now}; {GameStatus._tileCount} tiles; '
+                f'{len(GameStatus._statuses)} games; {count} finished'
+                )
 
     @staticmethod
     def numLines():
@@ -278,8 +279,8 @@ class GameStatus():
                         else:
                             arg3 = gameState.get('nTiles')
                             if arg3 > 0: GameStatus._tileCount += arg3
-                        arg3 = 0 <= arg3 and '{: 3}'.format(arg3) or '-'.rjust(3)
-                        line = '{}{:3}{}'.format(hostMarker, initial, arg3)
+                        arg3 = 0 <= arg3 and f'{arg3: 3}' or '-'.rjust(3)
+                        line = f'{hostMarker}{initial:3}{arg3}'
             results.append(line.center(len(gid)))
 
         return ' '.join(results)
@@ -311,13 +312,13 @@ class Device():
         self.endTime = None
         self.needsConvert = False
         self.mqttDevID = None
-        self.smsNumber = args.WITH_SMS and '{}_phone'.format(hostName) or None
+        self.smsNumber = args.WITH_SMS and f'{hostName}_phone' or None
         self.hostName = hostName
         self.hostedGames = []       # array of HostGameInfo for each game I host
         self.guestGames = []
-        self.script = '{}/{}.sh'.format(Device._logdir, hostName)
-        self.dbName = '{}/{}.db'.format(Device._logdir, hostName)
-        self.logfile = '{}/{}_log.txt'.format(Device._logdir, hostName)
+        self.script = f'{Device._logdir}/{hostName}.sh'
+        self.dbName = f'{Device._logdir}/{hostName}.db'
+        self.logfile = f'{Device._logdir}/{hostName}_log.txt'
         self.cmdSocketName = f'{Device._logdir}/{hostName}.sock'
         self._keyCur = 10000 * (1 + g_NAMES.index(hostName))
 
@@ -453,7 +454,7 @@ class Device():
                     if val:
                         if not key in addr: addr[key] = val
                         elif addr[key] != val:
-                            self._log('checkKPs(): key: {}; {} != {}'.format(key, addr[key], val))
+                            self._log(f'checkKPs(): key: {key}; {addr[key]} != {val}')
                             assert False
 
     def _pickGid(self):
@@ -492,7 +493,7 @@ class Device():
             response = buf.decode()
             # self._log('_sendWaitReply({}): recv => str: {}'.format(cmd, response))
             response = json.loads(response)
-            self._log('_sendWaitReply({}, {}): recv => {}'.format(cmd, kwargs, response))
+            self._log(f'_sendWaitReply({cmd}, {kwargs}): recv => {response}')
             assert 1 == len(response)
             response = response[0]
             assert response.get('key', 0) == key
@@ -578,8 +579,8 @@ class Device():
         if newGid:
             guests = Device.playersIn(gid)
             guests.remove(self.hostName)
-            self._log('rematch: new host: {}; new guest[s]: {}, gid: {}' \
-                      .format(self.hostName, guests, newGid))
+            self._log(f'rematch: new host: {self.hostName}; '
+                      f'new guest[s]: {guests}, gid: {newGid}')
 
             rematchLevel = game.rematchLevel - 1
             assert rematchLevel >= 0 # fired
@@ -609,7 +610,7 @@ class Device():
         elif how == 'KnownPlayer':
             self.inviteKP(game)
         else:
-            print('unexpected how: {}'.format(how))
+            print(f'unexpected how: {how}')
 
     def inviteOutOfApp(self, game):
         # For each invitee, we need to make sure it exists, launch it,
@@ -667,10 +668,10 @@ class Device():
         addr = {}
         if self.args.WITH_MQTT:
             if useRandomDevID:
-                mqttAddr = '{:016X}'.format(random.randint(1, 0x7FFFFFF))
+                mqttAddr = f'{random.randint(1, 0x7FFFFFF):016X}'
             else:
                 mqttAddr = dev.mqttDevID
-            addr['mqtt'] = mqttAddr
+            if mqttAddr: addr['mqtt'] = mqttAddr
         if self.args.WITH_SMS: addr['sms'] = dev.smsNumber
         return addr
 
@@ -837,7 +838,7 @@ class Device():
             scriptArgs += [ '--skip-mqtt-add' ]
 
         if self.args.WITH_SMS:
-            datadir = '{}/.smsdata'.format(tempfile.gettempdir())
+            datadir = f'{tempfile.gettempdir()}/.smsdata'
             try: os.mkdir(datadir)
             except: None
             scriptArgs += [ '--sms-number', self.smsNumber ]
@@ -855,7 +856,7 @@ class Device():
 
         with open( self.script, 'w' ) as fil:
             fil.write('#!/bin/bash\n' )
-            fil.write('APP="${{APP:-{}}}"\n'.format(self.args.APP_NEW))
+            fil.write(f'APP="${{APP:-{self.args.APP_NEW}}}"\n')
             fil.write(' '.join([str(arg) for arg in scriptArgs]) + '\n')
         os.chmod(self.script, 0o755)
 
@@ -896,8 +897,8 @@ class Device():
         for dev in Device.getAll():
             for game in dev._allGames():
                 if not game.gameOver() and not isinstance(game, GuestGameInfo):
-                    left.append('game: {{{}}}'.format(game))
-        print('{} games left: ...'.format(len(left)))
+                    left.append(f'game: {{{game}}}')
+        print(f'{len(left)} games left: ...')
         print('\n'.join(left))
 
     @staticmethod
@@ -951,14 +952,14 @@ class Device():
             Device.deviceFor(self.args, guest)    # in case this device never hosts
 
     def _log(self, msg):
-        log(self.args, '{}: {}'.format(self.hostName, msg))
+        log(self.args, f'{self.hostName}: {msg}')
 
     def __str__(self):
-        result = 'host: {}, devID: {}, with {} games: ' \
-            .format(self.hostName, self.mqttDevID,
-                    len(self.hostedGames)+len(self.guestGames))
-        result += '{' + ', '.join(['{}'.format(game) for game in self._allGames()]) + '}'
-        result += ' running={}'.format(self.endTime is not None)
+        result = ( f'host: {self.hostName}, devID: {self.mqttDevID}, '
+                   f'with {len(self.hostedGames)+len(self.guestGames)} games: '
+                  )
+        result += '{' + ', '.join([f'{game}' for game in self._allGames()]) + '}'
+        result += f' running={self.endTime is not None}'
         return result
 
     @staticmethod
@@ -1125,16 +1126,16 @@ def mkParser():
     parser.add_argument('--rematch-level', dest = 'REMATCH_LEVEL', type = int, default = 0,
                         help = 'rematch games down to this ancestry/depth')
     parser.add_argument('--rematch-order', dest = 'REMATCH_ORDER', type = str, default = None,
-                        help = 'order rematched games one of these ways: {}'.format(g_ROS))
+                        help = f'order rematched games one of these ways: {g_ROS}')
     dflt = ':'.join([str(tpl[1]) for tpl in g_REMATCH_PCTS])
-    vals = ':'.join(['<{}>'.format(tpl[0]) for tpl in g_REMATCH_PCTS])
+    vals = ':'.join([f'<{tpl[0]}>' for tpl in g_REMATCH_PCTS])
     parser.add_argument('--rematch-pcts', dest = 'REMATCH_PCTS', default = dflt,
-                        help = 'what percent of games will rematch at game end (fmt {})'.format(vals))
+                        help = f'what percent of games will rematch at game end (fmt {vals})')
 
     envpat = 'DISCON_COREPAT'
     parser.add_argument('--core-pat', dest = 'CORE_PAT', default = os.environ.get(envpat),
                         help = "pattern for core files that should stop the script " \
-                        + "(default from env {})".format(envpat) )
+                        + f'(default from env {envpat})' )
     envpat = 'DISCON_CORECTLPAT'
     parser.add_argument('--corectl-pat', dest = 'CORECTL_PAT', default = os.environ.get(envpat),
                         help = "pattern for coredumpctl files that should stop the script " \
@@ -1165,7 +1166,7 @@ def verifyApp(path):
     if not os.path.exists(path):
         app = os.path.basename(path)
         for dir in DIRS:
-            path = './{}/{}'.format(dir, app)
+            path = f'./{dir}/{app}'
             if os.path.exists(path): break
     return path
 
@@ -1187,7 +1188,7 @@ def setErr(msg):
 def termHandler(signum, frame):
     setErr('termHandler() called')
 
-def printError(msg): print( 'ERROR: {}'.format(msg))
+def printError(msg): print(f'ERROR: {msg}')
 
 def initLogs(args):
     scriptName = os.path.splitext(os.path.basename(sys.argv[0]))[0]
@@ -1280,7 +1281,7 @@ def main():
     # Hack: old files confuse things. Remove is simple fix good for now
     if args.WITH_SMS:
         tmpdir = tempfile.gettempdir()
-        try: rmtree('{}/xw_sms'.format(tmpdir))
+        try: rmtree(f'{tmpdir}/xw_sms')
         except: None
 
     Device.setup(statedir)
