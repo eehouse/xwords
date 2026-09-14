@@ -207,6 +207,7 @@ loadCommsOnce( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd )
                     XW_UtilCtxt** utilp = &gd->util;
                     gd->comms = comms_make( xwe, utilp, gi->deviceRole != ROLE_ISGUEST,
                                             &selfAddr, hostAddr, gi->forceChannel );
+                    setSaveIdle( duc, xwe, gd, gd->gr );
                 }
             } else {
                 XP_ASSERT( !gd->comms );
@@ -378,7 +379,7 @@ static void
 setSaveIdle( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd, GameRef gr )
 {
     if ( !gd->saveIdleKey ) {
-        XP_LOGFF( "setting timer");
+        XP_LOGFF( "%X: setting timer", gd->gi.gameID );
         SaveTimerData* std = XP_CALLOC( duc->mpool, sizeof(*std) );
         std->gr = gr;
         std->gd = gd;
