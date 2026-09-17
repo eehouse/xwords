@@ -1780,10 +1780,19 @@ newGameWrapper( void* closure, CurGameInfo* gi, XP_U32* newGameIDP )
     return XP_TRUE;
 }
 
+static gint
+quit_idle( gpointer data )
+{
+    GtkAppGlobals* apg = (GtkAppGlobals*)data;
+    handle_quit_button( NULL, apg );
+    return 0;
+}
+
 static void
 quitWrapper( void* closure )
 {
-    handle_quit_button( NULL, closure );
+    GtkAppGlobals* apg = (GtkAppGlobals*)closure;
+    (void)g_idle_add( quit_idle, apg );
 }
 
 static XP_Bool

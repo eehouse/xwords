@@ -818,6 +818,7 @@ comms_makeFromStream( XWEnv xwe, XWStreamCtxt* stream,
     if ( !strm_gotU32( stream, &comms->connID ) ) {
         GOTO_FAIL();
     }
+    XP_ASSERT( 0 == comms->connID || comms->connID == util_getGI(*utilp)->gameID );
     XP_ASSERT( comms->streamVersion == 0 );
     if ( version >= STREAM_VERS_MSGSTREAMVERS ) {
         if (!strm_gotU16( stream, &comms->streamVersion ) ) {

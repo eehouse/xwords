@@ -917,7 +917,7 @@ linux_dutil_loadPtr( XW_DUtilCtxt* duc, XWEnv XP_UNUSED(xwe),
         *lenp = 0;              /* doesn't exist */
     }
 
-    XP_LOGFF( "(key=%s) => len: %d", key, *lenp );
+    // XP_LOGFF( "(key=%s) => len: %d", key, *lenp );
 }
 
 static void

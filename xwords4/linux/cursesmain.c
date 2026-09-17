@@ -280,12 +280,21 @@ handleQuit( void* closure, int XP_UNUSED(key) )
     return XP_TRUE;
 } /* handleQuit */
 
+static gint
+quitIdle( gpointer data )
+{
+    CursesAppGlobals* globals = (CursesAppGlobals*)data;
+    handleQuit( globals, 0 );
+    return 0;
+}
+
 static void
 invokeQuit( void* data )
 {
+    LOG_FUNC();
     LaunchParams* params = (LaunchParams*)data;
-    CursesAppGlobals* globals = (CursesAppGlobals*)params->cag;
-    handleQuit( globals, 0 );
+    CursesAppGlobals* aGlobals = (CursesAppGlobals*)params->cag;
+    ADD_ONETIME_IDLE( quitIdle, aGlobals );
 }
 
 static void
