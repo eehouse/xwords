@@ -23,6 +23,7 @@
 #include <sys/stat.h>
 #include <locale.h>
 #include <string.h>
+#include <sys/prctl.h>
 
 #include <netdb.h>		/* gethostbyname */
 #include <errno.h>
@@ -2682,6 +2683,11 @@ int
 main( int argc, char** argv )
 {
     XP_LOGFF( "%s starting; ptr size: %zu", argv[0], sizeof(argv) );
+
+    /* Make it possible for gdb to attach to this process */
+    if ( 0 != prctl(PR_SET_PTRACER, PR_SET_PTRACER_ANY, 0, 0, 0) ) {
+        XP_ASSERT(0);
+    }
 
     setlocale( LC_ALL, "" );
 
