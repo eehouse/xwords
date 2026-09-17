@@ -412,7 +412,8 @@ comms_make( XWEnv XP_UNUSED_DBG(xwe), XW_UtilCtxt** utilp, XP_Bool isServer,
     comms->dutil = util_getDevUtilCtxt( *utilp );
 #ifdef DEBUG
     comms->tag = mpool_getTag(mpool);
-    COMMS_LOGFF( TAGFMT(isServer=%d; forceChannel=%d), TAGPRMS, isServer, forceChannel );
+    COMMS_LOGFF( TAGFMT(isServer=%s; forceChannel=%d), TAGPRMS,
+                 boolToStr(isServer), forceChannel );
 #endif
     MPASSIGN(comms->mpool, mpool);
 
@@ -1011,7 +1012,7 @@ comms_makeFromStream( XWEnv xwe, XWStreamCtxt* stream,
  fail:
     comms_destroyp( &comms, xwe );
  done:
-    LOG_RETURNF( "%p", comms );
+    LOG_RETURNF( "%p (gameID=%X)", comms, util_getGI(*comms->utilp)->gameID );
     return comms;
 } /* comms_makeFromStream */
 
@@ -1200,6 +1201,7 @@ elemToStream( MsgQueueElem* elem, void* closure )
 void
 comms_writeToStream( CommsCtxt* comms, XWStreamCtxt* stream, XP_U16 saveToken )
 {
+    XP_LOGFF( "gameID: %X", util_getGI(*comms->utilp)->gameID );
     XP_U16 nAddrRecs;
     AddressRecord* rec;
 
@@ -2908,7 +2910,7 @@ validateChannelMessage( CommsCtxt* comms, XWEnv xwe,
             COMMS_LOGFFV( TAGFMT() "expected %d AND got %d", TAGPRMS,
                          msgID, msgID );
         } else {
-            COMMS_LOGFF( TAGFMT() "expected %d, got %d", TAGPRMS,
+            COMMS_LOGFF( TAGFMT() "expected %d BUT got %d", TAGPRMS,
                          rec->lastMsgRcd + 1, msgID );
             /* I'm having a problem here because on MQTT an ACK will often
                bring along old un-acked messages that here trigger more
