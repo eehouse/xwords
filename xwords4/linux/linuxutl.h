@@ -61,4 +61,6 @@ void formatSeconds( int unixSeconds, gchar* buf, int bufLen );
 
 const char* get_tmp_dir();
 
+void bt_init( const char* argv0 );
+
 #endif

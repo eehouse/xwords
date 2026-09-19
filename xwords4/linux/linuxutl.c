@@ -27,6 +27,7 @@
 #if defined DEBUG && defined LINUX_BACKTRACE
 # include <execinfo.h>          /* for backtrace */
 #endif
+#include <backtrace.h>
 
 #include "movestak.h"
 #include "linuxutl.h"
@@ -92,22 +93,57 @@ linux_debugff( const char* func, const char* file, int line,
     g_free( header );
 }
 
-void
-linux_backtrace( void )
+# if defined DEBUG && defined XP_BACKTRACE
+static struct backtrace_state* sState = NULL;
+
+static void
+errorProc( void* XP_UNUSED(data), const char *msg, int errnum )
 {
-#if defined DEBUG && defined LINUX_BACKTRACE
-    void* buffer[128];
-    int nFound = backtrace( buffer, VSIZE(buffer) );
-    XP_ASSERT( nFound < VSIZE(buffer) );
-    char** traces = backtrace_symbols( buffer, nFound );
-    
-    XP_U16 ii;
-    for ( ii = 0; ii < nFound; ++ii ) {
-        XP_LOGF( "trace[%.2d]: %s", ii, traces[ii] );
-    }
-    free( traces );
-#endif
+    fprintf(stderr, "libbacktrace error: %s (errno: %d)\n", msg, errnum);
 }
+
+void
+bt_init( const char* argv0 )
+{
+    sState = backtrace_create_state( argv0, 1, errorProc, NULL );
+}
+
+typedef struct _BTState {
+    const char* msg;
+    int counter;
+} BTState;
+
+static int
+onLineProc( void* data, uintptr_t XP_UNUSED(pc),
+            const char* filename, int lineno, const char* func )
+{
+    BTState* bts = (BTState*)data;
+    if ( !func ) {
+        func = "???";
+    }
+    XP_LOGF("[%.2d] %s() at %s:%d (%s)", bts->counter, func,
+            filename ? filename : "???", lineno, bts->msg );
+    ++bts->counter;
+    /* 0 means keep going, but anything but 0 or 1 will crash the library */
+    return 0 == strcmp("main", func) ? 1 : 0;
+}
+
+void
+linux_backtrace( const char* fmt, ... )
+{
+    XP_ASSERT( !!sState );
+
+    va_list ap;
+    va_start( ap, fmt );
+    char buf[64];
+    int len = vsnprintf( buf, sizeof(buf), fmt, ap );
+    XP_ASSERT( len < sizeof(buf) );
+    va_end( ap );
+
+    BTState bts = { .msg = buf, };
+    backtrace_full( sState, 1 /*skip this func*/, onLineProc, errorProc, &bts );
+}
+# endif
 #endif
 
 #ifndef MEM_DEBUG

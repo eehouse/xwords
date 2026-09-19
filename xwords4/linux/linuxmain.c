@@ -2691,6 +2691,8 @@ main( int argc, char** argv )
 
     setlocale( LC_ALL, "" );
 
+    bt_init( argv[0] );
+
     testDLL();
     // mtx_crashToTest();
     // return 0;

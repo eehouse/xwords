@@ -404,6 +404,7 @@ comms_make( XWEnv XP_UNUSED_DBG(xwe), XW_UtilCtxt** utilp, XP_Bool isServer,
 #endif
             XP_U16 forceChannel )
 {
+    XP_BACKTRACE( "gid: %X", util_getGI(*utilp)->gameID );
 #ifdef MEM_DEBUG
     MemPoolCtx* mpool = util_getMemPool( *utilp, xwe );
 #endif

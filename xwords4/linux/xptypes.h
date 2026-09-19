@@ -139,11 +139,13 @@ void linux_lowerstr( XP_UCHAR* str );
 
 #ifdef DEBUG
 # define XP_ASSERT(B) do { if (!(B)) { XP_LOGFF( "firing assert"); } assert(B); } while (0)
-void linux_backtrace( void );
-# define XP_BACKTRACE linux_backtrace
+# ifdef XP_BACKTRACE
+#  undef XP_BACKTRACE
+void linux_backtrace( const char* fmt, ... );
+#  define XP_BACKTRACE linux_backtrace
+# endif
 #else
 # define XP_ASSERT(b)
-# define XP_BACKTRACE
 #endif
 
 #define DGRAM_TYPE SOCK_DGRAM
