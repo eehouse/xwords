@@ -228,7 +228,10 @@ stack_copy( const StackCtxt* stack )
 
     newStack = stack_make( MPPARM(stack->mpool) stack->nPlayers,
                            stack->inDuplicateMode );
-    XP_Bool success = stack_loadFromStream( newStack, stream );
+#ifdef DEBUG
+    XP_Bool success =
+#endif
+        stack_loadFromStream( newStack, stream );
     XP_ASSERT( success );
     stack_setBitsPerTile( newStack, stack->bitsPerTile );
     strm_destroy( stream );

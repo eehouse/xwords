@@ -61,6 +61,10 @@ void formatSeconds( int unixSeconds, gchar* buf, int bufLen );
 
 const char* get_tmp_dir();
 
+# if defined DEBUG && defined XP_BACKTRACE
 void bt_init( const char* argv0 );
+# else
+#  define bt_init(...)
+# endif
 
 #endif

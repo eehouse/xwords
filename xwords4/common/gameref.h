@@ -228,6 +228,8 @@ void gr_parsePendingPackets( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
 
 # ifdef DEBUG
 XWStreamCtxt* gr_getStats( DUTIL_GR_XWE );
+# else
+#  define gr_getStats(...)
 # endif
 
 

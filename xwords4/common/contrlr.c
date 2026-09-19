@@ -1705,7 +1705,7 @@ mkCtrlrStream0( const CtrlrCtxt* ctrlr )
 }
 
 static XWStreamCtxt*
-mkCtrlrStream( const CtrlrCtxt* ctrlr, XP_U8 version )
+mkCtrlrStream( const CtrlrCtxt* XP_UNUSED_DBG(ctrlr), XP_U8 version )
 {
     XWStreamCtxt* stream =
         strm_make_raw( MPPARM_NOCOMMA(ctrlr->mpool) );
@@ -1713,7 +1713,6 @@ mkCtrlrStream( const CtrlrCtxt* ctrlr, XP_U8 version )
     strm_setVersion( stream, version );
     return stream;
 } /* mkCtrlrStream */
-
 
 static void
 setOrReplace( XWStreamCtxt** loc, XWStreamCtxt* stream )

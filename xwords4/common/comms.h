@@ -208,6 +208,7 @@ void logTypeSet( ConnTypeSetBits conTypes, XP_UCHAR buf[], XP_U16 bufLen );
 # else
 #  define comms_setAddrDisabled( comms, typ, send, enabled )
 #  define comms_getAddrDisabled( comms, typ, send ) XP_FALSE
+#  define logAddr(...)
 # endif
 
 EXTERN_C_END

@@ -363,8 +363,7 @@ saveIdleProc( XW_DUtilCtxt* duc, XWEnv xwe, void* closure,
               TimerKey XP_UNUSED(key), XP_Bool fired )
 {
     SaveTimerData* std = (SaveTimerData*)closure;
-    GameData* gd = std->gd;
-    XP_ASSERT( std->gr == gd->gr );
+    XP_ASSERT( std->gr == std->gd->gr );
     if ( fired ) {
         XP_LOGFF( "calling gr_save()");
         SaveTimerData* std = (SaveTimerData*)closure;
@@ -685,8 +684,7 @@ loadDataFromStream( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd,
 static void
 loadData( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd, XWStreamCtxt* stream )
 {
-    const CurGameInfo* gi = &gd->gi;
-    XP_ASSERT( gi_isValid(gi) );
+    XP_ASSERT( gi_isValid(&gd->gi) );
     XP_ASSERT( START_OF_STREAM == strm_getPos( stream, POS_READ ) );
     XP_U8 strVersion = strm_getU8( stream );
     XP_LOGFF( "strVersion: 0x%X", strVersion );
@@ -1184,9 +1182,11 @@ gr_onMessageReceived( DUTIL_GR_XWE, const CommsAddrRec* from,
     if ( success ) {
         XP_Bool haveCtrlr = !!gd->ctrlr;
         if ( !haveCtrlr ) {
+#ifdef DEBUG
             GameData* gd2 = loadToLevel( duc, gr, xwe, MODEL, &haveCtrlr, NULL );
             XP_ASSERT( gd2 == gd );
             XP_ASSERT( !!gd2->ctrlr );
+#endif
         }
         if ( haveCtrlr ) {
             XP_Bool needsChatNotify = XP_FALSE;;

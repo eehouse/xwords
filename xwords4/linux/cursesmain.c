@@ -1476,7 +1476,7 @@ onGameChangedCurses( CommonAppGlobals* cag, GameRef XP_UNUSED(gr),
 
 void
 onGroupChangedCurses( LaunchParams* params, GroupRef XP_UNUSED(grp),
-                      GroupChangeEvents gces )
+                      GroupChangeEvents XP_UNUSED_DBG(gces) )
 {
     XP_LOGFF( "(gces: 0X%x)", gces );
     CursesAppGlobals* aGlobals = (CursesAppGlobals*)params->cag;

@@ -122,11 +122,13 @@ phoneCompProc( const void* dl1, const void* dl2,
 }
 
 static void
-disposeFromPhoneEntry( void* elem, void* closure )
+disposeFromPhoneEntry( void* elem, void* XP_UNUSED_DBG(closure) )
 {
     FromPhoneRec* rec = (FromPhoneRec*)elem;
-    MsgChunker* state = (MsgChunker*)closure;
     if ( !!rec ) {
+#ifdef DEBUG
+        MsgChunker* state = (MsgChunker*)closure;
+#endif
         for ( int jj = 0; jj < rec->nMsgIDs; ++jj ) {
             MsgIDRec* mir = &rec->msgIDRecs[jj];
             for ( int kk = 0; kk < mir->count; ++kk ) {
@@ -241,8 +243,10 @@ headerFromStream( XWStreamCtxt* stream, CHUNK_CMD* cmd, XP_U16* port, XP_U32* ga
     return success;
 }
 
+#ifdef DEBUG
 static void
-checkResult( MsgChunker* state, XWEnv xwe, const XP_UCHAR* toPhone, const ChunkMsgArray* result )
+checkResult( MsgChunker* state, XWEnv xwe, const XP_UCHAR* toPhone,
+             const ChunkMsgArray* result )
 {
     if ( !!result ) {
         const ToPhoneEntry* entry = getForPhone( state, xwe, toPhone, XP_FALSE );
@@ -255,6 +259,9 @@ checkResult( MsgChunker* state, XWEnv xwe, const XP_UCHAR* toPhone, const ChunkM
         }
     }
 }
+#else
+# define checkResult(...)
+#endif
 
 /* Maintain a list of pending messages per phone number. When called and it's
  * been at least some amount of time since we last added something, or at
@@ -781,7 +788,8 @@ restorePartials( MsgChunker* state, XWEnv xwe )
 
 static ChunkMsgArray*
 completeMsgs( MsgChunker* state, XWEnv xwe, ChunkMsgArray* arr,
-              const XP_UCHAR* fromPhone, XP_U16 wantPort, int msgID )
+              const XP_UCHAR* fromPhone, XP_U16 XP_UNUSED_DBG(wantPort),
+              int msgID )
 {
     int fromPhoneIndex, msgIDIndex;
     MsgIDRec* rec = getMsgIDRec( state, xwe, fromPhone, msgID, XP_FALSE,

@@ -165,8 +165,10 @@ model_makeFromStream( XWEnv xwe, XWStreamCtxt* stream,
         }
     }
 #endif
-
-    XP_Bool success = stack_loadFromStream( vol->stack, stream );
+#ifdef DEBUG
+    XP_Bool success =
+#endif
+        stack_loadFromStream( vol->stack, stream );
     XP_ASSERT( success );
 
     if ( flags & HAVE_CHAT_BIT ) {
@@ -2577,7 +2579,7 @@ printMovePost( ModelCtxt* model, XWEnv xwe, XP_U16 XP_UNUSED(moveN),
 } /* printMovePost */
 
 static void
-copyStack( const ModelCtxt* model, StackCtxt* destStack,
+copyStack( const ModelCtxt* XP_UNUSED_DBG(model), StackCtxt* destStack,
            const StackCtxt* srcStack )
 {
     XWStreamCtxt* stream =
@@ -2585,7 +2587,10 @@ copyStack( const ModelCtxt* model, StackCtxt* destStack,
 
     strm_setVersion( stream, stack_getVersion(srcStack) );
     stack_writeToStream( srcStack, stream );
-    XP_Bool success = stack_loadFromStream( destStack, stream );
+#ifdef DEBUG
+    XP_Bool success =
+#endif
+        stack_loadFromStream( destStack, stream );
     XP_ASSERT( success );
     XP_ASSERT( stack_getVersion(destStack) == stack_getVersion( srcStack ) );
 

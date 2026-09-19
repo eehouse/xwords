@@ -547,9 +547,9 @@ stringFromStreamHereImpl( XWStreamCtxt* stream, XP_UCHAR* buf, XP_U16 buflen
 #endif
                           )
 {
+#ifdef DEBUG
     XP_USE(func);
     XP_USE(line);
-#ifdef DEBUG
     XP_Bool success =
 #endif
         gotStringFromStreamHere( stream, buf, buflen );

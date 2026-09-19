@@ -67,13 +67,17 @@ void
 cws_delwin( CursesAppGlobals* aGlobals, WINDOW** winp )
 {
     if ( !!*winp ) {
+#ifdef DEBUG
         bool found = false;
+#endif
         CurWinStack* ws = getStack( aGlobals );
         for ( GSList* iter = ws->wins; !!iter; iter = iter->next ) {
             CWSElem* elem = (CWSElem*)iter->data;
             if ( *winp == elem->win ) {
                 ws->wins = g_slist_remove( ws->wins, elem );
+#ifdef DEBUG
                 found = true;
+#endif
                 break;
             }
         }

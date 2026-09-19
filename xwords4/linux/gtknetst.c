@@ -47,7 +47,9 @@ makeForAddr( NetStateState* nss, int index )
     GtkWidget* label = gtk_label_new(name);
     gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
 
-    XWStreamCtxt* stream = gr_getStats( nss->dutil, nss->gr, NULL_XWE );
+    XWStreamCtxt* stream;
+#ifdef DEBUG
+    stream = gr_getStats( nss->dutil, nss->gr, NULL_XWE );
     if ( !!stream ) {
         XP_UCHAR* str = strFromStream( stream );
         GtkWidget* stats = gtk_label_new(str);
@@ -55,6 +57,7 @@ makeForAddr( NetStateState* nss, int index )
         free( str );
         strm_destroy( stream );
     }
+#endif
 
     stream = gr_getPendingPacketsFor( nss->dutil, nss->gr,
                                       NULL_XWE, addr, NULL, NULL );

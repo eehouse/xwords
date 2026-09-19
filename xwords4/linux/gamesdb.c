@@ -942,7 +942,8 @@ execNoResult( sqlite3* pDb, const gchar* query, bool errOk )
 }
 
 static void
-assertPrintResult( sqlite3* pDb, int result, const char* query, int expect )
+assertPrintResult( sqlite3* pDb, int result, const char* XP_UNUSED_DBG(query),
+                   int expect )
 {
     int code = sqlite3_errcode( pDb );
     if ( code != result ) {

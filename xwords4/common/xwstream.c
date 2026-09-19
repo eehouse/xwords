@@ -162,10 +162,9 @@ XP_U32
 strm_getBits( XWStreamCtxt* stream, XP_U16 nBits )
 {
     XP_U32 result = 0;
-#ifdef DEBUG
     XP_Bool success =
-#endif
         nBits == 0 || strm_gotBits( stream, nBits, &result );
+    XP_USE(success);
     XP_ASSERT(success);
     return result;
 } /* strm_getBits */
@@ -193,7 +192,7 @@ strm_gotBits( XWStreamCtxt* stream, XP_U16 nBits, XP_U32* bits )
 }
 
 static XP_Bool
-strm_gotU32VLImpl( XWStreamCtxt* stream, XP_U32* val, XP_Bool log )
+strm_gotU32VLImpl( XWStreamCtxt* stream, XP_U32* val, XP_Bool XP_UNUSED_DBG(log) )
 {
     XP_Bool success = XP_FALSE;
     XP_U32 result = 0;
@@ -408,7 +407,8 @@ strm_putBits( XWStreamCtxt* stream, XP_U16 nBits, XP_U32 data )
 /* Variable-length format: each 7 bits goes in a byte, with the 8th bit
  * reserved for signaling whether there's another byte to come. */
 void
-strm_putU32VLImpl( XWStreamCtxt* stream, const XP_U32 data, XP_Bool logged )
+strm_putU32VLImpl( XWStreamCtxt* stream, const XP_U32 data,
+                   XP_Bool XP_UNUSED_DBG(logged) )
 {
 #ifdef DEBUG
     XWStreamPos startPos = logged? strm_getPos( stream, POS_WRITE ) : 0;

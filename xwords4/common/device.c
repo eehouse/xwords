@@ -80,7 +80,7 @@ static void sendCJsonViaMQTTP( XW_DUtilCtxt* dutil, XWEnv xwe, const XP_UCHAR* t
 static void mqttInit( XW_DUtilCtxt* dutil, XWEnv xwe );
 
 XWStreamCtxt*
-dvc_makeStream( XW_DUtilCtxt* dutil )
+dvc_makeStream( XW_DUtilCtxt* XP_UNUSED_DBG(dutil) )
 {
     XWStreamCtxt* stream = strm_make_raw( MPPARM_NOCOMMA(dutil->mpool) );
     return stream;
@@ -1625,7 +1625,10 @@ dvc_parseUrl( XW_DUtilCtxt* duc, XWEnv xwe, const XP_UCHAR* buf, XP_U16 len,
     if ( good ) {
         NetLaunchInfo nli;
         if ( nli_fromInviteData( duc, stream, &nli ) ) {
-            GameRef gr = gmgr_addForInvite( duc, xwe, GROUP_DEFAULT, &nli );
+#ifdef DEBUG
+            GameRef gr =
+#endif
+                gmgr_addForInvite( duc, xwe, GROUP_DEFAULT, &nli );
             XP_LOGFF( "created " GR_FMT " for:", gr );
             LOGNLI( &nli );
         } else {
@@ -2265,7 +2268,10 @@ dvc_formatUrl( XP_UCHAR buf[], XP_U16 bufLen,
     if ( !prefix ) {
         prefix = "/andd/";
     }
-    XP_U16 len = XP_SNPRINTF( buf, bufLen-1, "https://%s%s", host, prefix );
+#ifdef DEBUG
+    XP_U16 len =
+#endif
+        XP_SNPRINTF( buf, bufLen-1, "https://%s%s", host, prefix );
     XP_ASSERT( len < bufLen );
 }
 

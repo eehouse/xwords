@@ -274,7 +274,6 @@ static void logAddrComms( const CommsCtxt* comms, const CommsAddrRec* addr,
 # define ASSERT_ADDR_OK(addr)
 # define assertQueueOk(comms)
 # define printQueue( comms )
-# define logAddr( comms, addr, caller)
 # define listRecs( comms, caller )
 # define logAddrComms(comms, addr, caller)
 #endif  /* def DEBUG */
@@ -1170,7 +1169,9 @@ elemToStream( MsgQueueElem* elem, void* closure )
         XP_LOGFF( "skipping apparent ACK elem" );
     } else {
         E2SData* e2sp = (E2SData*)closure;
+#ifdef DEBUG
         CommsCtxt* comms = e2sp->comms;
+#endif
 
         ++e2sp->queueLen;
 
@@ -1604,7 +1605,9 @@ makeElemWithID( const CommsCtxt* comms, XWEnv xwe, MsgID msgID, AddressRecord* r
             strm_putU32VL( hdrStream, msgID );
         }
         if ( 0 != (flags & TIMESTAMP_BIT) ) {
+#ifdef DEBUG
             XWStreamPos pos = strm_getPos( hdrStream, POS_WRITE );
+#endif
             strm_putU32( hdrStream, newElem->smp.createdStamp );
             XP_LOGFF( "TIMESTAMP: wrote gameAge: %d (at %x)", newElem->smp.createdStamp, pos );
         }
@@ -3010,7 +3013,9 @@ parseSmallHeader( CommsCtxt* comms, XWStreamCtxt* msgStream,
                 stuff->msgID = strm_getU32VL( hdrStream );
             }
             if ( 0 != (stuff->flags & TIMESTAMP_BIT) ) {
+#ifdef DEBUG
                 XWStreamPos pos = strm_getPos( hdrStream, POS_READ );
+#endif
                 stuff->msgAge = strm_getU32( hdrStream );
                 XP_LOGFF( "TIMESTAMP: read gameAge: %d (at %x)", stuff->msgAge, pos );
             }
@@ -3126,9 +3131,11 @@ comms_checkIncomingStream( CommsCtxt* comms, XWEnv xwe, XWStreamCtxt* stream,
             messageValid = messageValid && (NULL != rec)
                 && (0 == rec->lastMsgRcd || rec->lastMsgRcd <= stuff.msgID);
             if ( messageValid ) {
+#ifdef DEBUG
                 XP_U32 now = dutil_getCurSeconds( comms->dutil, xwe );
                 CNO_FMT( cbuf, stuff.channelNo );
                 XP_U32 diff = stuff.msgAge == 0 ? 0 : now - stuff.msgAge;
+#endif
                 COMMS_LOGFF( TAGFMT() "TIMESTAMP: got %s; msgID=%d; len=%d "
                              "(took %ds to receive)", TAGPRMS, cbuf,
                              stuff.msgID, streamSize, diff );
