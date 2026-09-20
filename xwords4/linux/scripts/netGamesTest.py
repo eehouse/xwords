@@ -307,6 +307,7 @@ class Device():
             global gDevCount
             gDevCount += 1
 
+        self.launchLock = threading.Lock()
         self.args = args
         self.app = None
         self.endTime = None
@@ -322,16 +323,13 @@ class Device():
         self.cmdSocketName = f'{Device._logdir}/{hostName}.sock'
         self._keyCur = 10000 * (1 + g_NAMES.index(hostName))
 
-    def init(self):
-        self._checkScript()
-
     def start(self):
         threading.Thread(target = self.run).start()
 
     def run(self):
         # print(f'{self}.run() called')
         # Setup device
-        self.init()
+        self._checkScript()
         self.launchIfNot()
         time.sleep(1)
         if self.args.WITH_MQTT: self.setDevID()
@@ -371,31 +369,35 @@ class Device():
 
     # called by thread proc
     def _launchProc(self):
-        if not self.endTime:
-            self.endTime = datetime.now() + \
-                timedelta(seconds = self.args.MIN_APP_LIFE)
-            args = [ self.script, '--close-stdin', '--skip-user-errors' ]
-            if not self.args.USE_GTK: args.append('--curses')
-            if not self.args.NO_SKIP_CLEANUP: args.append('--skip-cleanup')
+        assert not self.endTime
+        self.endTime = datetime.now() + \
+            timedelta(seconds = self.args.MIN_APP_LIFE)
+        args = [ self.script, '--close-stdin', '--skip-user-errors' ]
+        if not self.args.USE_GTK: args.append('--curses')
+        if not self.args.NO_SKIP_CLEANUP: args.append('--skip-cleanup')
 
-            env = os.environ.copy()
-            env['APP'] = self._getApp()
+        env = os.environ.copy()
+        env['APP'] = self._getApp()
 
-            with open( self.logfile, 'a' ) as logfile:
-                subprocess.run(args, env=env, stdout = subprocess.DEVNULL,
-                               stderr = logfile, universal_newlines = True)
-            # self._log('_launchProc() (in thread): subprocess FINISHED')
-            os.unlink(self.cmdSocketName)
-            self.endTime = None
+        with open( self.logfile, 'a' ) as logfile:
+            subprocess.run(args, env=env, stdout = subprocess.DEVNULL,
+                           stderr = logfile, universal_newlines = True)
+        # self._log('_launchProc() (in thread): subprocess FINISHED')
+        os.unlink(self.cmdSocketName)
+        self.endTime = None
 
     def launchIfNot(self):
-        if not self.endTime:
-            self.watcher = threading.Thread(target = self._launchProc)
-            self.watcher.isDaemon = True
-            self.watcher.start()
+        with self.launchLock:
+            if not self.endTime:
+                self.watcher = threading.Thread(target = self._launchProc)
+                self.watcher.isDaemon = True
+                self.watcher.start()
 
-            while not self.endTime or not os.path.exists(self.cmdSocketName):
-                time.sleep(0.2)
+                counter = 0
+                while not self.endTime or not os.path.exists(self.cmdSocketName):
+                    time.sleep(0.2)
+                    counter += 1
+                    if 0 == counter % 100: print(f'{self} hung?')
 
     def moveOne(self):
         moved = False
