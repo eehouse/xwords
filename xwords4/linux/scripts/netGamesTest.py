@@ -322,14 +322,16 @@ class Device():
         self.logfile = f'{Device._logdir}/{hostName}_log.txt'
         self.cmdSocketName = f'{Device._logdir}/{hostName}.sock'
         self._keyCur = 10000 * (1 + g_NAMES.index(hostName))
+        self._checkScript()
+        self.thread = None
 
     def start(self):
-        threading.Thread(target = self.run).start()
+        self.thread = threading.Thread(target = self.run)
+        self.thread.start()
 
     def run(self):
         # print(f'{self}.run() called')
         # Setup device
-        self._checkScript()
         self.launchIfNot()
         time.sleep(1)
         if self.args.WITH_MQTT: self.setDevID()
