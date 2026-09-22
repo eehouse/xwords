@@ -27,7 +27,9 @@
 #if defined DEBUG && defined LINUX_BACKTRACE
 # include <execinfo.h>          /* for backtrace */
 #endif
-#include <backtrace.h>
+#ifdef HAVE_BACKTRACE
+# include <backtrace.h>
+#endif
 
 #include "movestak.h"
 #include "linuxutl.h"
@@ -93,7 +95,7 @@ linux_debugff( const char* func, const char* file, int line,
     g_free( header );
 }
 
-# if defined DEBUG && defined XP_BACKTRACE
+# if defined DEBUG && defined HAVE_BACKTRACE
 static struct backtrace_state* sState = NULL;
 
 static void
@@ -103,7 +105,7 @@ errorProc( void* XP_UNUSED(data), const char *msg, int errnum )
 }
 
 void
-bt_init( const char* argv0 )
+btr_init( const char* argv0 )
 {
     sState = backtrace_create_state( argv0, 1, errorProc, NULL );
 }

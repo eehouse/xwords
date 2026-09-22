@@ -21,6 +21,9 @@ NO_BLUETOOTH=1
 ifdef TERMUX_VERSION
 	CURSES_ONLY=1
 	NO_BLUETOOTH=1
+	CFLAGS += -DIS_TERMUX
+else
+	HAVE_BACKTRACE='TRUE'
 endif
 
 BUILD_DIR ?= .
@@ -33,7 +36,10 @@ DEFINES += -DDI_DEBUG
 CFLAGS += -g $(GPROFFLAG) -Wall -Wunused-parameter -Wcast-align -Werror -O0
 DEFINES += -DDEBUG_HASHING
 # DEFINES += -DSEQUENTIAL_GIDS
-CFLAGS += -DDEBUG_TS -DXP_BACKTRACE
+CFLAGS += -DDEBUG_TS
+ifeq ($(HAVE_BACKTRACE),TRUE)
+	 CFLAGS += -DHAVE_BACKTRACE
+endif
 # CFLAGS += -rdynamic <- clang on termux/android doesn't like this
 PLATFORM = obj_linux_memdbg
 else
@@ -263,7 +269,7 @@ OBJ = \
 	$(CURSES_OBJS) $(GTK_OBJS) $(MAIN_OBJS)
 
 LIBS = -lm -lpthread -luuid -lcurl $(GPROFFLAG)
-ifeq ($(MEMDEBUG),TRUE)
+ifeq ($(HAVE_BACKTRACE),TRUE)
 	LIBS += -lbacktrace
 endif
 ifdef USE_SQLITE

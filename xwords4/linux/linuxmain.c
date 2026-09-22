@@ -2685,13 +2685,15 @@ main( int argc, char** argv )
     XP_LOGFF( "%s starting; ptr size: %zu", argv[0], sizeof(argv) );
 
     /* Make it possible for gdb to attach to this process */
+#ifndef IS_TERMUX
     if ( 0 != prctl(PR_SET_PTRACER, PR_SET_PTRACER_ANY, 0, 0, 0) ) {
         XP_ASSERT(0);
     }
+#endif
 
     setlocale( LC_ALL, "" );
 
-    bt_init( argv[0] );
+    btr_init( argv[0] );
 
     testDLL();
     // mtx_crashToTest();
