@@ -23,7 +23,9 @@
 #include <sys/stat.h>
 #include <locale.h>
 #include <string.h>
-#include <sys/prctl.h>
+#ifndef IS_TERMUX
+# include <sys/prctl.h>
+#endif
 
 #include <netdb.h>		/* gethostbyname */
 #include <errno.h>
