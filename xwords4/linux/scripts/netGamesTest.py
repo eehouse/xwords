@@ -22,6 +22,8 @@ gDevCount = 0
 gEvent = threading.Event()
 gLock = threading.RLock()
 
+gTickCount = 0
+
 # MQTT connection test stuff
 gMQTTConnState = dict(
     canWork = True,
@@ -152,7 +154,7 @@ class HostGameInfo(GameInfo):
 class GameStatus():
     _statuses = None
     _prevLines = []
-    _lastChange = datetime.now()
+    _lastChange = gTickCount
     _tileCount = 0
     lastPrinted = {}
 
@@ -873,14 +875,14 @@ class Device():
         GameStatus.noteLastPrinted()
         now = datetime.now()
         if lines == GameStatus._prevLines:
-            since = str(now - GameStatus._lastChange).split('.')[0]
+            since = gTickCount - GameStatus._lastChange
             noPrint or print(f'No change in {since}s')
         else:
             if not noPrint:
                 print(GameStatus.summary())
                 for line in lines: print(line)
             GameStatus._prevLines = lines
-            GameStatus._lastChange = now
+            GameStatus._lastChange = gTickCount
         return GameStatus._lastChange
 
     @staticmethod
@@ -1293,12 +1295,11 @@ def main():
         dev.start()
     print(f'Started {gDevCount} device threads...')
 
-    counter = 0
+    global gTickCount
     while not gErr:
         setCalled = gEvent.wait(1)
-        now = datetime.now()
 
-        if counter % 5 == 0:        # try every five seconds
+        if gTickCount % 5 == 0:        # try every five seconds
             tryConnMQTT(args)
             checkMQTTConn()
 
@@ -1307,7 +1308,7 @@ def main():
             setErr('core file count increased; exiting')
             break
 
-        counter += 1
+        gTickCount += 1
         connChar = '.'
         with gMQTTConnState['connLock']:
             if lastSend := gMQTTConnState.get('lastSend'):
@@ -1315,7 +1316,7 @@ def main():
                 if diff > timedelta(seconds=10): connChar = '-'
                 else: connChar = '+'
         print(connChar, end='', flush=True)
-        if 0 != counter % 10:
+        if 0 != gTickCount % 10:
             continue
         print(' ', end='')
 
@@ -1326,7 +1327,7 @@ def main():
                 break
 
         lastChange = Device.printStatus(args.STATUS_STEPS, args.VERBOSE)
-        if now - lastChange > timedelta(seconds=args.NO_CHANGE_SECS):
+        if gTickCount - lastChange > args.NO_CHANGE_SECS:
             setErr(f'exiting because no change in {args.NO_CHANGE_SECS} seconds')
 
     print(f'Known players: {Device._kps}')
@@ -1334,7 +1335,7 @@ def main():
         print(f'stats for {dev.hostName}: {dev.stats()}')
 
     elapsed = str(datetime.now() - startTime).split('.')[0]
-    print(f'played {gGamesMade} games in {elapsed}')
+    print(f'played {gGamesMade} games in {elapsed} ({gTickCount} ticks)')
 
     if g_LOGFILE: g_LOGFILE.close()
 
