@@ -7,14 +7,15 @@ PARAMS=""
 DIR=$(dirname $0)
 
 usage() {
-    [ -s $1 ] || echo "Error: $1"
+    [ $# -eq 0 ] || echo "Error: $1"
 	echo "usage: $0 [--nloops <int>] [param-for-script]*"
+	echo "run netGamesTest.py <nloops> times with supplied args"
 	exit 1
 }
 
 while [ $# -gt 0 ]; do
 	case $1 in
-		--loops)
+		--nloops)
 			shift
 			NLOOPS=$1
 			;;
