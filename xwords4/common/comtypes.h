@@ -677,7 +677,7 @@ typedef struct _MutexState {
 #  define XP_UNUSED_KEYBOARD_NAV(x) UNUSED__ ## x __attribute__((unused))
 #endif
 
-#ifndef XP_BACKTRACE
+#ifndef HAVE_BACKTRACE
 # define XP_BACKTRACE(...)
 #endif
 

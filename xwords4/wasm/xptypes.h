@@ -92,7 +92,7 @@ extern void linux_debugff(const char* func, const char* file, const char* fmt, .
 #ifdef DEBUG
 # define XP_ASSERT(B) do { if (!(B)) { XP_LOGFF( "firing assert"); } assert(B); } while (0)
 void linux_backtrace( void );
-# define XP_BACKTRACE linux_backtrace
+# define XP_BACKTRACE wasm_backtrace
 #else
 # define XP_ASSERT(b)
 # define XP_BACKTRACE

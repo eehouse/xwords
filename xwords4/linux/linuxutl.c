@@ -95,7 +95,7 @@ linux_debugff( const char* func, const char* file, int line,
     g_free( header );
 }
 
-# if defined DEBUG && defined HAVE_BACKTRACE
+# ifdef HAVE_BACKTRACE
 static struct backtrace_state* sState = NULL;
 
 static void

@@ -139,7 +139,7 @@ void linux_lowerstr( XP_UCHAR* str );
 
 #ifdef DEBUG
 # define XP_ASSERT(B) do { if (!(B)) { XP_LOGFF( "firing assert"); } assert(B); } while (0)
-# ifdef XP_BACKTRACE
+# ifdef HAVE_BACKTRACE
 #  undef XP_BACKTRACE
 void linux_backtrace( const char* fmt, ... );
 #  define XP_BACKTRACE linux_backtrace

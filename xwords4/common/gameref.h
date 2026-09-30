@@ -37,10 +37,10 @@ const CurGameInfo* gr_getGI( DUTIL_GR_XWE );
 void gr_setGI( DUTIL_GR_XWE, const CurGameInfo* gip );
 void gr_setGameName( DUTIL_GR_XWE, const XP_UCHAR* newName );
 void gr_setCollapsed( DUTIL_GR_XWE, XP_Bool collapsed );
-XP_Bool gr_makeFromInvite( DUTIL_GR_XWE, const NetLaunchInfo* nli,
-                           const CommsAddrRec* selfAddr,
-                           XW_UtilCtxt* util, DrawCtx* draw,
-                           CommonPrefs* cp );
+/* XP_Bool gr_makeFromInvite( DUTIL_GR_XWE, const NetLaunchInfo* nli, */
+/*                            const CommsAddrRec* selfAddr, */
+/*                            XW_UtilCtxt* util, DrawCtx* draw, */
+/*                            CommonPrefs* cp ); */
 GameRef gr_makeRematch( DUTIL_GR_XWE, const XP_UCHAR* newName, RematchOrder ro,
                         XP_Bool archiveAfter, XP_Bool deleteAfter );
 #ifdef XWFEATURE_CHANGEDICT

@@ -23,7 +23,7 @@ ifdef TERMUX_VERSION
 	NO_BLUETOOTH=1
 	CFLAGS += -DIS_TERMUX
 else
-	HAVE_BACKTRACE='TRUE'
+	HAVE_BACKTRACE = TRUE
 endif
 
 BUILD_DIR ?= .
@@ -38,7 +38,7 @@ DEFINES += -DDEBUG_HASHING
 # DEFINES += -DSEQUENTIAL_GIDS
 CFLAGS += -DDEBUG_TS
 ifeq ($(HAVE_BACKTRACE),TRUE)
-	 CFLAGS += -DHAVE_BACKTRACE
+	CFLAGS += -DHAVE_BACKTRACE
 endif
 # CFLAGS += -rdynamic <- clang on termux/android doesn't like this
 PLATFORM = obj_linux_memdbg
