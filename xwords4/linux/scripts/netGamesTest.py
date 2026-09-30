@@ -64,16 +64,16 @@ def pickFromRatios(ratios, valsStr):
     return result
 
 def pick_ndevs(args):
-    RNUM = random.randint(0, 99)
-    if RNUM > 95 and args.MAXDEVS >= 4:
-        NDEVS = 4
-    elif RNUM > 90 and args.MAXDEVS >= 3:
-        NDEVS = 3
+    rNum = random.randint(0, 99)
+    maxDevs = min(args.MAXDEVS, args.NDEVS)
+    if rNum > 95 and maxDevs >= 4:
+        nDevs = 4
+    elif rNum > 90 and maxDevs >= 3:
+        nDevs = 3
     else:
-        NDEVS = 2
-    if NDEVS < args.MINDEVS:
-        NDEVS = args.MINDEVS
-    return NDEVS
+        nDevs = 2
+    nDevs = min(nDevs, args.MINDEVS)
+    return nDevs
 
 def makeNames(nDevs):
     names = g_ROOT_NAMES[:nDevs]
