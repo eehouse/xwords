@@ -1231,7 +1231,8 @@ def on_disconnect(client, userdata, rc):
 def on_message(client, userdata, message):
     payload = json.loads(message.payload)
     with gMQTTConnState['connLock']:
-        gMQTTConnState['lastSend'] = datetime.fromisoformat(payload['ts'])
+        # gMQTTConnState['lastSend'] = datetime.fromisoformat(payload['ts'])
+        gMQTTConnState['lastSend'] = payload['ts']
 
 def tryConnMQTT(args):
     if gMQTTConnState['client']: return                    # we're good
@@ -1270,7 +1271,7 @@ def tryConnMQTT(args):
 
 def checkMQTTConn():
     if client := gMQTTConnState.get('client'):
-        payload = { 'ts': datetime.now().isoformat() }
+        payload = { 'ts': gTickCount } # datetime.now().isoformat() }
         outload = json.dumps(payload)
         client.publish(gMQTTConnState['topic'], payload=outload,
                        qos=0, retain=False)
@@ -1312,8 +1313,9 @@ def main():
         connChar = '.'
         with gMQTTConnState['connLock']:
             if lastSend := gMQTTConnState.get('lastSend'):
-                diff = now - lastSend
-                if diff > timedelta(seconds=10): connChar = '-'
+                diff = gTickCount - lastSend # now!!
+                if diff > 10: #timedelta(seconds=10):
+                    connChar = '-'
                 else: connChar = '+'
         print(connChar, end='', flush=True)
         if 0 != gTickCount % 10:
