@@ -1789,11 +1789,19 @@ getForGameIDWrapper( void* closure, XP_U32 gameID )
     return cb_getForGameID( aGlobals->cbState, gameID );
 }
 
+static gint
+curses_quitIdle( gpointer data )
+{
+    CursesAppGlobals* aGlobals = (CursesAppGlobals*)data;
+    handleQuit( aGlobals, 0 );
+    return 0;                   /* don't run again */
+}
+
 static void
 quitWrapper( void* closure )
 {
     CursesAppGlobals* aGlobals = (CursesAppGlobals*)closure;
-    handleQuit( aGlobals, 0 );
+    ADD_ONETIME_IDLE( curses_quitIdle, aGlobals );
 }
 
 static XP_Bool

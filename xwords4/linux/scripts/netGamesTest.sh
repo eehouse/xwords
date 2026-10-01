@@ -33,4 +33,5 @@ while [ $COUNTER -lt $NLOOPS ]; do
 	$DIR/netGamesTest.py $PARAMS || break
 	COUNTER=$((COUNTER+1))
 	echo "Run $COUNTER of $NLOOPS successful"
+    echo ""
 done

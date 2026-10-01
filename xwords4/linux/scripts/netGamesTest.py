@@ -309,7 +309,7 @@ class Device():
             global gDevCount
             gDevCount += 1
 
-        self.launchLock = threading.Lock()
+        self.launchLock = threading.RLock()
         self.args = args
         self.app = None
         self.endTime = None
@@ -334,6 +334,7 @@ class Device():
     def run(self):
         # print(f'{self}.run() called')
         # Setup device
+        assert self.thread == threading.current_thread()
         self.launchIfNot()
         time.sleep(1)
         if self.args.WITH_MQTT: self.setDevID()
@@ -371,11 +372,11 @@ class Device():
 
     def stats(self): return self._stats
 
-    # called by thread proc
+    # called to launch app. Runs as long as app does
     def _launchProc(self):
         assert not self.endTime
-        self.endTime = datetime.now() + \
-            timedelta(seconds = self.args.MIN_APP_LIFE)
+        now = datetime.now()
+        self.endTime = now + timedelta(seconds = self.args.MIN_APP_LIFE)
         args = [ self.script, '--close-stdin', '--skip-user-errors' ]
         if not self.args.USE_GTK: args.append('--curses')
         if not self.args.NO_SKIP_CLEANUP: args.append('--skip-cleanup')
@@ -388,6 +389,8 @@ class Device():
                            stderr = logfile, universal_newlines = True)
         # self._log('_launchProc() (in thread): subprocess FINISHED')
         os.unlink(self.cmdSocketName)
+        self._log(f'app-watcher thread ran for {datetime.now() - now}')
+        # print(f'app-watcher thread ran for {datetime.now() - now}')
         self.endTime = None
 
     def launchIfNot(self):
@@ -487,7 +490,7 @@ class Device():
         client.sendall(payload)
 
         # # Receive a response from the server
-        # self._log('_sendWaitReply({}): calling recv()'.format(cmd))
+        # print(f'_sendWaitReply({cmd}): calling recv()')
         try:
             buf = bytes()
             bufLen = 4 * 1024
@@ -497,12 +500,12 @@ class Device():
                 buf += cur
                 if len(cur) < bufLen: break
             response = buf.decode()
-            # self._log('_sendWaitReply({}): recv => str: {}'.format(cmd, response))
+            # print(f'_sendWaitReply({cmd}): recv => {response}')
             response = json.loads(response)
             self._log(f'_sendWaitReply({cmd}, {kwargs}): recv => {response}')
             assert 1 == len(response)
             response = response[0]
-            assert response.get('key', 0) == key
+            assert response.get('key') == key
             assert response.get('cmd') == cmd
             response = response.get('response')
         except Exception as ex:
@@ -547,6 +550,7 @@ class Device():
     # This is the heart of things. Do something as long as we have a
     # game that needs to run.
     def step(self):
+        assert self.thread == threading.current_thread()
         # self._log(f'step() called for {self}')
         stepped = False
         for game in self.hostedGames:
@@ -732,6 +736,7 @@ class Device():
                 return game
 
     def rematchOrQuit(self):
+        assert self.thread == threading.current_thread()
         if self.endTime:
             gids = [game.gid for game in self._allGames() if not self.gameOver(game.gid)]
 
@@ -775,10 +780,14 @@ class Device():
                     game.rematchLevel = 0 # so won't be used again
 
             if not anyRematched:
-                response = self._sendWaitReply('quit')
-                self.watcher.join()
-                self.watcher = None
-                assert not self.endTime
+                assert self.thread == threading.current_thread()
+                # print('rematchOrQuit(): going for lock')
+                with self.launchLock:
+                    response = self._sendWaitReply('quit')
+                    if response.get('success'):
+                        self.watcher.join()
+                        self.watcher = None
+                        assert not self.endTime
 
     def sendConvert(self):
         response = self._sendWaitReply('convert', all=True)
@@ -787,6 +796,7 @@ class Device():
         return success
 
     def quit(self):
+        assert self.thread == threading.current_thread()
         if self.endTime:
             allGames = self._allGames()
             gids = [game.gid for game in allGames if not self.gameOver(game.gid)]
