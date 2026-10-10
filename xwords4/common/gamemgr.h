@@ -70,8 +70,8 @@ typedef enum {
 /* returns 0 if e.g. gi describes an impossible game */
 GameRef gmgr_newFor( XW_DUtilCtxt* dutil, XWEnv xwe, GroupRef grp,
                      const CurGameInfo* gi, const CommsAddrRec* invitee );
-GameRef gmgr_addForInvite( XW_DUtilCtxt* dutil, XWEnv xwe, GroupRef grp,
-                           const NetLaunchInfo* nli );
+void gmgr_addForInvite( XW_DUtilCtxt* dutil, XWEnv xwe, GroupRef grp,
+                        const NetLaunchInfo* nli );
 void gmgr_getForGID( XW_DUtilCtxt* dutil, XWEnv xwe, XP_U32 gameID,
                      GameRef refs[], XP_U16* nRefs );
 

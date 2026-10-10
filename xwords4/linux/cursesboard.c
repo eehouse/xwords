@@ -228,24 +228,6 @@ closeBoard( CursesBoardGlobals* bGlobals, XP_Bool rmFromList )
     util_unref( cGlobals->util, NULL_XWE );
 }
 
-void
-cb_newFor( CursesBoardState* cbState, const NetLaunchInfo* nli,
-           const cb_dims* XP_UNUSED(dims) )
-{
-    LaunchParams* params = cbState->params;
-
-    GameRef gr = gmgr_addForInvite( params->dutil, NULL_XWE,
-                                    GROUP_DEFAULT, nli );
-    CursesBoardGlobals* bGlobals = commonInit( cbState, gr );
-    CommonGlobals* cGlobals = &bGlobals->cGlobals;
-    initCP( cGlobals );
-
-    linuxSaveGame( cGlobals );
-
-    // disposeBoard( bGlobals, XP_TRUE );
-    // cg_unref( cGlobals );
-}
-
 const MenuList g_allMenuList[] = {
     { handleLeft, "Left", "H", 'H' },
     { handleRight, "Right", "L", 'L' },

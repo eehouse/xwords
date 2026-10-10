@@ -36,6 +36,7 @@
 #define KEY_CONVERT "conv"
 #define KEY_LOADING "pending"
 #define KEY_GRP "grp"
+#define KEY_HOST "host"
 #define KEY_GROUPS "groups"
 #define KEY_IDS "ids"
 #define KEY_SUM "sum"
@@ -639,17 +640,19 @@ findFor( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr, XP_Bool tryDeleted,
     return result;
 }
 
-XP_Bool
-gmgr_haveGame( XW_DUtilCtxt* duc, XWEnv xwe, XP_U32 gameID, DeviceRole role )
+GameRef
+gmgr_getGame( XW_DUtilCtxt* duc, XWEnv xwe, XP_U32 gameID, DeviceRole role )
 {
     loadGamesOnce( duc, xwe );
 
     GameRef gr = formatGR( gameID, role );
     GameEntry* ge = findFor( duc, xwe, gr, XP_FALSE, NULL );
-    XP_Bool result = !!ge;
+    if ( !ge ) {
+        gr = GR_NONE;
+    }
 
-    XP_LOGFF( "(%X, %d) => %s", gameID, role, boolToStr(result) );
-    return result;
+    XP_LOGFF( "(gid: %X, role: %d) => " GR_FMT, gameID, role, gr );
+    return gr;
 }
 
 typedef struct _DictAddState {
@@ -718,6 +721,40 @@ storeGroupRef( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr, GroupRef grp )
     strm_putU16( stream, grp );
     dvc_storeStreamP( duc, xwe, ks.keys, &stream );
     XP_LOGFF( "stored group %d for game " GR_FMT, grp, gr );
+}
+
+void
+storeHostAddr( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr, const CommsAddrRec* addr )
+{
+    LOG_FUNC();
+
+    KeyStore ks;
+    mkKeys( gr, &ks, KEY_HOST );
+
+    XWStreamCtxt* stream = dvc_makeStream( duc );
+    strm_putU32VL( stream, CUR_STREAM_VERS );
+    strm_setVersion( stream, CUR_STREAM_VERS );
+    addrToStream( stream, addr );
+    dvc_storeStreamP( duc, xwe, ks.keys, &stream );
+}
+
+XP_Bool
+loadHostAddr( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr, CommsAddrRec* addr )
+{
+    XP_Bool found = XP_FALSE;
+    KeyStore ks;
+    mkKeys( gr, &ks, KEY_HOST );
+
+    XWStreamCtxt* stream = dvc_loadStream( duc, xwe, ks.keys );
+    if ( !!stream ) {
+        XP_U32 version;
+        if ( strm_gotU32VL( stream, &version ) ) {
+            strm_setVersion( stream, version );
+            found = addrFromStream( addr, stream );
+        }
+    }
+    strm_destroyp( &stream );
+    return found;
 }
 
 XP_U16
@@ -825,7 +862,8 @@ gmgr_deleteGame( XW_DUtilCtxt* duc, XWEnv xwe, const GameRef gr )
     if ( !!ge ) {
         // First, create the keys since that requires live gr
         const char* midKeys[] = { KEY_COMMS, KEY_DATA, KEY_GI, KEY_GRP,
-                                  KEY_SUM, KEY_LOADING, KEY_CONVERT, };
+                                  KEY_SUM, KEY_LOADING, KEY_CONVERT, KEY_HOST,
+        };
         KeyStore ks[VSIZE(midKeys)];
         for ( int ii = 0; ii < VSIZE(midKeys); ++ii ) {
             mkKeys( gr, &ks[ii], midKeys[ii] );
@@ -1560,12 +1598,14 @@ gmgr_getLastNetMoveTime( XW_DUtilCtxt* duc, XWEnv XP_UNUSED(xwe) )
     return result;
 }
 
-GameRef
+void
 gmgr_addForInvite( XW_DUtilCtxt* duc, XWEnv xwe, GroupRef grp,
                    const NetLaunchInfo* nli )
 {
-    GameRef gr = 0;
-    if ( !gmgr_haveGame( duc, xwe, nli->gameID, ROLE_ISGUEST ) ) {
+    XP_LOGFF( "gid from nli: %X", nli->gameID );
+    GameRef gr = gmgr_getGame( duc, xwe, nli->gameID, ROLE_ISGUEST );
+    if ( GR_NONE == gr ) {
+        XP_LOGFF( "gid from nli: %X; making new game", nli->gameID );
         CurGameInfo gi = nli_makeGI( duc, xwe, nli );
         if ( !gi.created ) {
             gi.created = dutil_getCurSeconds( duc, xwe );
@@ -1575,8 +1615,10 @@ gmgr_addForInvite( XW_DUtilCtxt* duc, XWEnv xwe, GroupRef grp,
 
         checkDefault( duc, &grp );
         gr = gr_makeForGI( duc, xwe, &grp, &gi, &hostAddr );
+    } else {
+        XP_LOGFF( "gid from nli: %X; NOT checking address, so dropping", nli->gameID );
+        // gr_checkAddr( duc, xwe, gr, nli );
     }
-    return gr;
 }
 
 typedef struct _GetGameState {

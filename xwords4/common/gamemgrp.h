@@ -50,6 +50,11 @@ XWStreamCtxt* gmgr_loadConvert( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr );
 void gmgr_rmConvert( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr );
 void gmgr_storeSum( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr, XWStreamCtxt* stream );
 
+void storeHostAddr( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
+                    const CommsAddrRec* addr );
+XP_Bool loadHostAddr( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
+                      CommsAddrRec* addr );
+
 void gmgr_rmFromGroup( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr, GroupRef grp );
 void gmgr_addToGroup( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr, GroupRef grp );
 GroupRef gmgr_loadGroupRef( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr );

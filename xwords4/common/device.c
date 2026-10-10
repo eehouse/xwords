@@ -1625,11 +1625,7 @@ dvc_parseUrl( XW_DUtilCtxt* duc, XWEnv xwe, const XP_UCHAR* buf, XP_U16 len,
     if ( good ) {
         NetLaunchInfo nli;
         if ( nli_fromInviteData( duc, stream, &nli ) ) {
-#ifdef DEBUG
-            GameRef gr =
-#endif
-                gmgr_addForInvite( duc, xwe, GROUP_DEFAULT, &nli );
-            XP_LOGFF( "created " GR_FMT " for:", gr );
+            gmgr_addForInvite( duc, xwe, GROUP_DEFAULT, &nli );
             LOGNLI( &nli );
         } else {
             good = XP_FALSE;

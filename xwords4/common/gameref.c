@@ -58,7 +58,6 @@ struct GameData {
     ModelCtxt* model;
     CtrlrCtxt* ctrlr;
     CommsCtxt* comms;
-    CommsAddrRec hostAddr; /* hack: store until can init game */
     XWStreamCtxt* thumbData;
     XWStreamCtxt* convStream;
     XP_Bool dictsSought;   /* don't keep looking for missing stuff */
@@ -201,7 +200,12 @@ loadCommsOnce( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd )
                     loadCommsFromStream( xwe, gd, gd->convStream );
                 } else {
                     XP_Bool isClient = ROLE_ISGUEST == gi->deviceRole;
-                    const CommsAddrRec* hostAddr = isClient ? &gd->hostAddr : NULL;
+                    CommsAddrRec tmpHostAddr;
+                    const CommsAddrRec* hostAddr = NULL;
+                    if ( isClient && loadHostAddr( duc, xwe, gd->gr, &tmpHostAddr) ) {
+                        hostAddr = &tmpHostAddr;
+                        // logAddr( duc, hostAddr, __func__ );
+                    }
                     CommsAddrRec selfAddr = {0};
                     dutil_getSelfAddr( duc, xwe, &selfAddr );
                     XW_UtilCtxt** utilp = &gd->util;
@@ -769,9 +773,9 @@ makeForGIImpl( XW_DUtilCtxt* duc, XWEnv xwe, GroupRef* grp,
         GameData* gd = gmgr_getForRef( duc, xwe, gr, NULL );
         if ( !!gd ) {
             XP_LOGFF( "gr " GR_FMT " already exists; doing nothing!", gr );
-            gr = 0;
+            gr = GR_NONE;
         } else {
-            GameData* gd = makeGD( gr );
+            gd = makeGD( gr );
             if ( *grp == gmgr_getArchiveGroup(duc) || *grp == GROUP_DEFAULT ) {
                 *grp = gmgr_getDefaultGroup(duc);
             }
@@ -782,7 +786,8 @@ makeForGIImpl( XW_DUtilCtxt* duc, XWEnv xwe, GroupRef* grp,
             XP_LOGFF( "created game with id %X", gd->gi.gameID );
 
             if ( !!hostAddr ) {
-                gd->hostAddr = *hostAddr;
+                XP_ASSERT( hostAddr->_conTypes );
+                storeHostAddr( duc, xwe, gr, hostAddr );
             }
 
             gmgr_addGame( duc, xwe, gd, gr );
