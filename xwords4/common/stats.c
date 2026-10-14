@@ -23,10 +23,10 @@
 #include "dbgutil.h"
 #include "timers.h"
 
-typedef struct StatsState {
+typedef struct _StatsState {
     XP_U32* statsVals;
     XP_U32 startTime;
-    XP_Bool timerSet;
+    TimerKey timerKey;
 } StatsState;
 
 enum { VERSION_0,
@@ -76,7 +76,7 @@ sts_export( XW_DUtilCtxt* dutil, XWEnv xwe )
     XP_ASSERT( !!ss );
     cJSON* result = cJSON_CreateObject();
     cJSON* stats = cJSON_CreateObject();
-    cJSON_AddItemToObject(result, "stats", stats );
+    cJSON_AddItemToObject( result, "stats", stats );
 
     if ( !ss->statsVals ) {
         loadCountsLocked( dutil, xwe );
@@ -203,7 +203,7 @@ onStoreTimer( XW_DUtilCtxt* dutil, XWEnv xwe, void* XP_UNUSED(closure),
     XP_ASSERT( !!ss );
 
     storeCountsLocked( dutil, xwe );
-    ss->timerSet = XP_FALSE;
+    ss->timerKey = 0;
     LOG_RETURN_VOID();
 }
 
@@ -212,14 +212,10 @@ setStoreTimerLocked( XW_DUtilCtxt* dutil, XWEnv xwe )
 {
     StatsState* ss = dutil->statsState;
     XP_ASSERT( !!ss );
-    if ( !ss->timerSet ) {
-        ss->timerSet = XP_TRUE;
+    if ( !ss->timerKey ) {
         XP_U32 inWhenMS = 5 * 1000;
-#ifdef DEBUG
-        TimerKey key =
-#endif
-            tmr_set( dutil, xwe, inWhenMS, onStoreTimer, NULL );
-        XP_LOGFF( "tmr_set() => %d", key );
+        ss->timerKey = tmr_set( dutil, xwe, inWhenMS, onStoreTimer, NULL );
+        XP_LOGFF( "tmr_set() => %d", ss->timerKey );
     } else {
         // XP_LOGFF( "timer already set" );
     }
