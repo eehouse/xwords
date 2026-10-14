@@ -389,16 +389,16 @@ class Device():
                            stderr = logfile, universal_newlines = True)
         # self._log('_launchProc() (in thread): subprocess FINISHED')
         os.unlink(self.cmdSocketName)
-        self._log(f'app-watcher thread ran for {datetime.now() - now}')
-        # print(f'app-watcher thread ran for {datetime.now() - now}')
+        self._log(f'app (thread) ran for {datetime.now() - now}')
+        # print(f'app (thread) ran for {datetime.now() - now}')
         self.endTime = None
 
     def launchIfNot(self):
         with self.launchLock:
             if not self.endTime:
-                self.watcher = threading.Thread(target = self._launchProc)
-                self.watcher.isDaemon = True
-                self.watcher.start()
+                self.appThread = threading.Thread(target = self._launchProc)
+                self.appThread.isDaemon = True
+                self.appThread.start()
 
                 counter = 0
                 while not self.endTime or not os.path.exists(self.cmdSocketName):
@@ -510,7 +510,7 @@ class Device():
             response = response.get('response')
         except Exception as ex:
             response = {'success': False}
-            print(f'_sendWaitReply(cmd: {cmd}): exception: {ex}')
+            self._log(f'_sendWaitReply(cmd: {cmd}): exception: {ex}')
 
         client.close()
         return response
@@ -785,9 +785,7 @@ class Device():
                 with self.launchLock:
                     response = self._sendWaitReply('quit')
                     if response.get('success'):
-                        self.watcher.join()
-                        self.watcher = None
-                        assert not self.endTime
+                        self.waitDone()
 
     def sendConvert(self):
         response = self._sendWaitReply('convert', all=True)
@@ -805,10 +803,15 @@ class Device():
             for obj in response.get('states', []):
                 self.gameFor(obj.get('gid')).state = obj
 
-            # wait for the thing to actually die
-            self.watcher.join()
-            self.watcher = None
-            assert not self.endTime
+            self.waitDone()
+
+    def waitDone(self):
+        # wait for the thing to actually die
+        with self.launchLock:
+            if appThread := self.appThread:
+                appThread.join()
+                self.appThread = None
+            assert gErr or not self.endTime
 
     def _rematchAllowed(self, game):
         pcts = [int(val) for val in self.args.REMATCH_PCTS.split(':')]
@@ -968,7 +971,9 @@ class Device():
             Device.deviceFor(self.args, guest)    # in case this device never hosts
 
     def _log(self, msg):
-        log(self.args, f'{self.hostName}: {msg}')
+        try: log(self.args, f'{self.hostName}: {msg}')
+        except Exception as ex:
+            print(f'got exception {ex} printing msg {msg} for {self.hostName}')
 
     def __str__(self):
         result = ( f'host: {self.hostName}, devID: {self.mqttDevID}, '
@@ -1198,6 +1203,7 @@ def assignDefaults(args):
 
 def setErr(msg):
     global gErr
+    assert not gErr
     gErr = msg
     gEvent.set()
 
@@ -1341,6 +1347,8 @@ def main():
         lastChange = Device.printStatus(args.STATUS_STEPS, args.VERBOSE)
         if gTickCount - lastChange > args.NO_CHANGE_SECS:
             setErr(f'exiting because no change in {args.NO_CHANGE_SECS} seconds')
+
+    if gErr: print(f'exiting with error: {gErr}')
 
     print(f'Known players: {Device._kps}')
     for dev in Device.getAll():
