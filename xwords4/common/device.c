@@ -463,6 +463,7 @@ sendOrRetry( XW_DUtilCtxt* dutil, XWEnv xwe, ChunkMsgArray* arr, CHUNK_CMD cmd,
             dutil_sendViaNBS( dutil, xwe, msg->data, msg->len, phone, port );
         }
         cnk_freeMsgArray( dutil->smsChunkerState, arr );
+        sts_increment( dutil, xwe, STAT_NBS_SENT );
     } else if ( waitSecs > 0 ) {
         RetryClosure* rc = (RetryClosure*)XP_CALLOC( dutil->mpool, sizeof(*rc) );
         XP_STRCAT( rc->phone, phone );
