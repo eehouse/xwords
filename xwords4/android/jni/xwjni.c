@@ -1148,17 +1148,15 @@ Java_org_eehouse_android_xw4_jni_GameMgr_gmgr_1resendAll
     DVC_HEADER_END();
 }
 
-JNIEXPORT jlong JNICALL
+JNIEXPORT void JNICALL
 Java_org_eehouse_android_xw4_jni_GameMgr_gmgr_1addForInvite
 ( JNIEnv* env, jclass C, jlong jniGlobalPtr, jobject jnli )
 {
-    jlong result;
     DVC_HEADER(jniGlobalPtr);
     NetLaunchInfo nli;
     loadNLI( env, &nli, jnli );
-    result = gmgr_addForInvite( globalState->dutil, env, GROUP_DEFAULT, &nli );
+    gmgr_addForInvite( globalState->dutil, env, GROUP_DEFAULT, &nli );
     DVC_HEADER_END();
-    return result;
 }
 
 JNIEXPORT void JNICALL

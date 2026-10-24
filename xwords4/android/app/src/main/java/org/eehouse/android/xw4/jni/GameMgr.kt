@@ -360,7 +360,7 @@ object GameMgr {
     @JvmStatic
     private external fun gmgr_gameExists(jniState: Long, gr: Long): Boolean
     @JvmStatic
-    private external fun gmgr_addForInvite(jniState: Long, nli: NetLaunchInfo): Long
+    private external fun gmgr_addForInvite(jniState: Long, nli: NetLaunchInfo)
     @JvmStatic
     private external fun gmgr_clearThumbnails(jniState: Long)
     @JvmStatic
