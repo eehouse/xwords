@@ -113,105 +113,103 @@ object ConnStatusHandler {
         CommsConnType.COMMS_CONN_NFC,
     )
 
-    fun getStatusText(
+    suspend fun getStatusText(
         context: Context, gr: GameRef,
         gameID: Int, connTypes: CommsConnTypeSet?,
         addr: CommsAddrRec?
     ): String? {
-        val msg: String?
-        if (null == connTypes || 0 == connTypes.size) {
-            msg = null
-        } else {
-            val sb = StringBuffer()
-            var tmp: String
-            synchronized(ConnStatusHandler::class.java) {
-                sb.append(
-                    LocUtils.getString(
-                        context, R.string.connstat_net_fmt,
-                        connTypes.toString(context, true), gameID
+        val msg =
+            if (null == connTypes || 0 == connTypes.size) {
+                null
+            } else {
+                val sb = StringBuffer()
+                var tmp: String
+                synchronized(ConnStatusHandler::class.java) {
+                    sb.append(
+                        LocUtils.getString(
+                            context, R.string.connstat_net_fmt, // here
+                            connTypes.toString(context, true), gameID
+                        )
                     )
-                )
-                for (typ in sDisplayOrder) {
-                    if (!connTypes.contains(typ)) {
-                        continue
-                    }
-                    var record = recordFor(context, typ, false)
-
-                    // Don't show e.g. NFC unless it's been used
-                    if (!typ.isSelectable) {
-                        if (!record.haveFailure() && !record.haveSuccess()) {
+                    for (typ in sDisplayOrder) {
+                        if (!connTypes.contains(typ)) {
                             continue
                         }
-                    }
+                        var record = recordFor(context, typ, false)
 
-                    sb.append(String.format("\n\n*** %s ", typ.longName(context)))
-                    val did = addDebugInfo(context, gr, addr, typ)
-                    if (null != did) {
-                        sb.append(did).append(" ")
-                    }
-                    sb.append("***\n")
+                        // Don't show e.g. NFC unless it's been used
+                        if (!typ.isSelectable) {
+                            if (!record.haveFailure() && !record.haveSuccess()) {
+                                continue
+                            }
+                        }
 
-                    // For sends we list failures too.
-                    tmp = LocUtils.getString(
-                        context,
-                        if (record.successNewer) R.string.connstat_succ else R.string.connstat_unsucc
-                    )
+                        sb.append(String.format("\n\n*** %s ", typ.longName(context)))
+                        val did = addDebugInfo(context, gr, addr, typ)
+                        if (null != did) {
+                            sb.append(did).append(" ")
+                        }
+                        sb.append("***\n")
 
-                    var timeStr = record.newerStr(context)
-                    if (null != timeStr) {
-                        sb.append(
-                            LocUtils.getString(
-                                context, R.string.connstat_lastsend_fmt,
-                                tmp, timeStr
+                        // For sends we list failures too.
+                        tmp = LocUtils.getString(
+                            context,
+                            if (record.successNewer) R.string.connstat_succ else R.string.connstat_unsucc
+                        )
+
+                        var timeStr = record.newerStr(context)
+                        if (null != timeStr) {
+                            sb.append(
+                                LocUtils.getString(
+                                    context, R.string.connstat_lastsend_fmt,
+                                    tmp, timeStr
+                                )
                             )
-                        )
-                            .append("\n")
-                    }
-
-                    var fmtId = 0
-                    if (record.successNewer) {
-                        if (record.haveFailure()) {
-                            fmtId = R.string.connstat_lastother_succ_fmt
+                                .append("\n")
                         }
-                    } else {
+
+                        var fmtId = 0
+                        if (record.successNewer) {
+                            if (record.haveFailure()) {
+                                fmtId = R.string.connstat_lastother_succ_fmt
+                            }
+                        } else {
+                            if (record.haveSuccess()) {
+                                fmtId = R.string.connstat_lastother_unsucc_fmt
+                            }
+                        }
+                        timeStr = record.olderStr(context)
+                        if (0 != fmtId && null != timeStr) {
+                            sb.append(LocUtils.getString(context, fmtId, timeStr))
+                                .append("\n")
+                        }
+                        sb.append("\n")
+
+                        record = recordFor(context, typ, true)
                         if (record.haveSuccess()) {
-                            fmtId = R.string.connstat_lastother_unsucc_fmt
+                            sb.append(
+                                LocUtils.getString(
+                                    context,R.string.connstat_lastreceipt_fmt,
+                                    record.newerStr(context))
+                            )
+                        } else {
+                            sb.append(LocUtils.getString(context, R.string.connstat_noreceipt))
                         }
-                    }
-                    timeStr = record.olderStr(context)
-                    if (0 != fmtId && null != timeStr) {
-                        sb.append(LocUtils.getString(context, fmtId, timeStr))
-                            .append("\n")
-                    }
-                    sb.append("\n")
 
-                    record = recordFor(context, typ, true)
-                    if (record.haveSuccess()) {
-                        sb.append(
-                            LocUtils.getString(
-                                context,R.string.connstat_lastreceipt_fmt,
-                                record.newerStr(context))
-                        )
-                    } else {
-                        sb.append(LocUtils.getString(context, R.string.connstat_noreceipt))
-                    }
-
-                    if (BuildConfig.DEBUG) {
-                        val stallStats = stallStatsFor(context, typ)
-                        if (null != stallStats) {
-                            sb.append(stallStats)
+                        if (BuildConfig.DEBUG) {
+                            val stallStats = stallStatsFor(context, typ)
+                            if (null != stallStats) {
+                                sb.append(stallStats)
+                            }
                         }
                     }
                 }
-            }
 
-            if (BuildConfig.DEBUG) {
-                Utils.launch {
+                if (BuildConfig.DEBUG) {
                     sb.append("\n").append(gr.getStats())
                 }
+                sb.toString()
             }
-            msg = sb.toString()
-        }
         return msg
     }
 
