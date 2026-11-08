@@ -23,7 +23,7 @@ byodfiles.tgz: byodfiles.tar
 
 byodfiles.tar: dict2dawg
 	rm -f $@ langinfo
-	tar cvf $@ ./dict2dawg ./dict2dawg.cpp ./par.pl ./xloc.py
+	tar cvf $@ ./dict2dawg ./dict2dawg.cpp ./xloc.py
 	for dir in $$(ls .); do \
 		if [ $$dir = "Hëx" ]; then \
 			:; \
@@ -39,6 +39,11 @@ byodfiles.tar: dict2dawg
 
 clean:
 	rm -f byodfiles.tgz byodfiles.tar dict2dawg
+	for dir in $$(ls .); do \
+		if [ -f $$dir/info.txt ] && [ -f $$dir/Makefile ]; then \
+			(cd $$dir && make clean) \
+		fi \
+	done
 
 dict2dawg: dict2dawg.cpp
 	$(CXX) $< -o $@
