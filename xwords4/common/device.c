@@ -1482,11 +1482,10 @@ dvc_parseMQTTPacket( XW_DUtilCtxt* dutil, XWEnv xwe, const XP_UCHAR* topic,
                     XP_ASSERT( 0 != gameID );
                 }
 
-                MQTTCmd cmd = strm_getU8( stream );
-
                 /* Need to ack even if discarded/malformed */
                 ackMQTTMsg( dutil, xwe, topic, gameID, buf, len );
 
+                MQTTCmd cmd = strm_getU8( stream );
                 switch ( cmd ) {
                 case CMD_INVITE: {
                     NetLaunchInfo nli = {};

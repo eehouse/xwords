@@ -459,7 +459,7 @@ object ConnStatusHandler {
         isIn: Boolean
     ): SuccessRecord? {
         var result: SuccessRecord? = null
-        if (null != connTypes) {
+        connTypes?.let {
             val iter: Iterator<CommsConnType> = connTypes.iterator()
             while (iter.hasNext()) {
                 val connType = iter.next()

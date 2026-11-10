@@ -2011,7 +2011,7 @@ comms_sendMsg( CommsCtxt* comms, XWEnv xwe, XWStreamCtxt* stream )
             XP_ASSERT(0);
         }
     }
-} /* comms_enqueue */
+} /* comms_sendMsg */
 
 /* Add new message to the end of the list.  The list needs to be kept in order
  * by ascending msgIDs within each channel since if there's a resend that's
