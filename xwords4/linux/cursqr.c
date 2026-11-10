@@ -50,10 +50,12 @@ static void
 addCode( QRState* qrs, const QRcode* qrCode, int multiple )
 {
     WINDOW* win = qrs->win;
-    char spaces[(multiple * COL_WIDTH)+1] = {};
-    for ( int ii = 0; ii < multiple * COL_WIDTH; ++ii ) {
+    char spaces[(multiple * COL_WIDTH)+1];
+    int ii;
+    for ( ii = 0; ii < multiple * COL_WIDTH; ++ii ) {
         spaces[ii] = ' ';
     }
+    spaces[ii] = '\0';
 
     werase( win );
     wattron( win, A_REVERSE );

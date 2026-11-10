@@ -195,7 +195,7 @@ inviteKeyProc( int key, void* closure )
             XWStreamCtxt* invite = gr_inviteUrl( params->dutil, gr, NULL_XWE,
                                                  NULL, params->connInfo.invitePrefix );
             XP_U16 len = strm_getSize( invite );
-            XP_UCHAR buf[len+1] = {};
+            XP_UCHAR buf[len+1];
             snprintf( buf, VSIZE(buf), "%s", strm_getPtr(invite) );
             strm_destroy( invite );
             if ( !cursesShowQRDialog( aGlobals, buf ) ) {

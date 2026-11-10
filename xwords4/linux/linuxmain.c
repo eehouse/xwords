@@ -2688,8 +2688,12 @@ main( int argc, char** argv )
 
     /* Make it possible for gdb to attach to this process */
 #ifndef IS_TERMUX
-    if ( 0 != prctl(PR_SET_PTRACER, PR_SET_PTRACER_ANY, 0, 0, 0) ) {
-        XP_ASSERT(0);
+    if ( file_exists( "/proc/sys/kernel/yama/ptrace_scope" ) ) {
+        int result = prctl( PR_SET_PTRACER, PR_SET_PTRACER_ANY, 0, 0, 0 );
+        if ( 0 != result ) {
+            XP_LOGFF( "prctl(%d) => %d", PR_SET_PTRACER, result );
+            XP_ASSERT(0);
+        }
     }
 #endif
 
