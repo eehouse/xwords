@@ -1231,18 +1231,18 @@ def initLogs(args):
 
     return statedir
 
-def on_connect(client, userdata, flags, rc):
+def on_connect(client, userdata, flags, rc, properties):
     topic = gMQTTConnState['topic']
     # print(f'subscribing to {topic}')
     res = client.subscribe(topic)
 
-def on_disconnect(client, userdata, rc):
+def on_disconnect(client, userdata, disconnect_flags, rc, properties):
     args = userdata
     log(args, f"Unexpected disconnect! Return code: {rc}")
     assert client == gMQTTConnState['client']
     gMQTTConnState['client'] = None
 
-# def on_subscribe(client, userdata, mid, granted_qos):
+# def on_subscribe(client, userdata, mid, reason_code_list, properties):
 #     print('on_subscribe()')
 
 def on_message(client, userdata, message):
@@ -1270,7 +1270,7 @@ def tryConnMQTT(args):
         return
 
     try:
-        client = mqtt.Client(userdata=args)
+        client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, userdata=args)
 
         client.username_pw_set(username=username, password=password)
         client.on_connect = on_connect
