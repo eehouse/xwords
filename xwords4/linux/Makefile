@@ -329,6 +329,7 @@ REQUIRED_DEBS = gcc \
 		elpa-projectile \
 		xclip \
 		libqrencode-dev \
+		python3-paho-mqtt \
 
 .PHONY: debcheck debs_install
 
