@@ -6,16 +6,23 @@ from datetime import datetime
 from datetime import timedelta as timedelta
 from pathlib import Path
 import paho.mqtt.client as mqtt
+from dataclasses import dataclass
 
-g_ROOT_NAMES = ['Brynn', 'Ariela', 'Kati', 'Eric']
-g_INVITE_HOWS = (('OutOfApp', 1), ('Internal', 1), ('KnownPlayer', 1))
-g_REMATCH_PCTS = (('Standalone', 100), ('Host', 100), ('Guest', 100))
+@dataclass(frozen=True)
+class Constants:
+    ROOT_NAMES = ['Brynn', 'Ariela', 'Kati', 'Eric']
+    INVITE_HOWS = (('OutOfApp', 1), ('Internal', 1), ('KnownPlayer', 1))
+    REMATCH_PCTS = (('Standalone', 100), ('Host', 100), ('Guest', 100))
+    SHOW_PARENT: bool = True
+    ROS = ['same', 'low_score_first', 'high_score_first', 'juggle',]
+
+g_CONSTS = Constants()
+
 # These must correspond to what the linux app is looking for in roFromStr()
-g_ROS = ['same', 'low_score_first', 'high_score_first', 'juggle',]
 gErr = None
 gGamesMade = 0
 g_LOGFILE = None
-SHOW_PARENT = True
+g_SHOW_PARENT = False
 
 gIsTermux = bool(os.environ.get('TERMUX_VERSION'))
 gDevCount = 0
@@ -77,15 +84,15 @@ def pick_ndevs(args):
     return nDevs
 
 def makeNames(nDevs):
-    names = g_ROOT_NAMES[:nDevs]
+    rootNames = g_CONSTS.ROOT_NAMES
+    names = rootNames[:nDevs]
     for ii in range(len(names), nDevs):
-        newName = f'{g_ROOT_NAMES[ii%len(g_ROOT_NAMES)]}{ii//len(g_ROOT_NAMES):02}'
+        newName = f'{rootNames[ii%len(g_ROOT_NAMES)]}{ii//len(rootNames):02}'
         names += [newName]
     return names
 
 def chooseNames(nPlayers):
-    global g_NAMES
-    players = g_NAMES[:]
+    players = g_CONSTS.ROOT_NAMES[:]
     result = []
     for ii in range(nPlayers):
         indx = random.randint(0, len(players)-1)
@@ -248,7 +255,7 @@ class GameStatus():
             nPlayers = len(status.players)
             if nPlayers > maxPlayers: maxPlayers = nPlayers
         maxPlayers += 1
-        if SHOW_PARENT: maxPlayers += 1
+        if g_SHOW_PARENT: maxPlayers += 1
         return maxPlayers
 
     # For all games, print the proper line of status for that game in
@@ -262,11 +269,11 @@ class GameStatus():
 
             if lineNo == 0:
                 line = gid
-            elif lineNo == 1 and SHOW_PARENT:
+            elif lineNo == 1 and g_SHOW_PARENT:
                 line = status.parentGid
             else:
                 playerIndex = lineNo - 1
-                if SHOW_PARENT: playerIndex -= 1
+                if g_SHOW_PARENT: playerIndex -= 1
                 if playerIndex < len(status.players) and not GameStatus.lastPrinted.get(gid, False):
                     player = status.players[playerIndex]
                     if status.isSolo: hostMarker = 's'
@@ -290,7 +297,7 @@ class GameStatus():
 
     @staticmethod
     def _abbrev(name):
-        for base in g_ROOT_NAMES:
+        for base in g_CONSTS.ROOT_NAMES:
             if name.startswith(base):
                 return name[0] + name.strip(base)
 
@@ -613,7 +620,7 @@ class Device():
     # (the way rematch works) or causing guest to register (as happens
     # when email or SMS is used for invitations.)
     def invite(self, game):
-        how = pickFromRatios(g_INVITE_HOWS, self.args.INVITE_PCTS)
+        how = pickFromRatios(g_CONSTS.INVITE_HOWS, self.args.INVITE_PCTS)
         if how == 'OutOfApp':
             self.inviteOutOfApp(game)
         elif how == 'Internal':
@@ -692,7 +699,7 @@ class Device():
 
     def figureRematchOrder(self):
         ro = self.args.REMATCH_ORDER
-        if not ro: ro = random.choice(g_ROS)
+        if not ro: ro = random.choice(g_CONSTS.ROS)
         return ro
 
     # Return true only if all games I host are finished on all devices.
@@ -1054,7 +1061,7 @@ def mkParser():
                         help = 'odds a game will be standalone')
 
     parser.add_argument('--num-games', dest = 'NGAMES', type = int, default = 1, help = 'number of games')
-    parser.add_argument('--num-devs', dest = 'NDEVS', type = int, default = len(g_ROOT_NAMES), help = 'number of devices')
+    parser.add_argument('--num-devs', dest = 'NDEVS', type = int, default = len(g_CONSTS.ROOT_NAMES), help = 'number of devices')
     parser.add_argument('--timeout-mins', dest = 'TIMEOUT_MINS', default = 10000, type = int,
                         help = 'minutes after which to timeout')
     parser.add_argument('--nochange-secs', dest = 'NO_CHANGE_SECS', default = 45, type = int,
@@ -1120,7 +1127,7 @@ def mkParser():
     # current game's addressing.
     parser.add_argument('--invite-pcts', dest = 'INVITE_PCTS', default = '33:33:33', 
                         help='Odds of inviting each of 3 ways: {}' \
-                        .format(':'.join([pair[0] for pair in g_INVITE_HOWS])))
+                        .format(':'.join([pair[0] for pair in g_CONSTS.INVITE_HOWS])))
 
     parser.add_argument('--timer-seconds', dest='TIMER_SECS', default=10, type=int,
                         help='Enable game timer with game this many seconds long')
@@ -1148,9 +1155,9 @@ def mkParser():
     parser.add_argument('--rematch-level', dest = 'REMATCH_LEVEL', type = int, default = 0,
                         help = 'rematch games down to this ancestry/depth')
     parser.add_argument('--rematch-order', dest = 'REMATCH_ORDER', type = str, default = None,
-                        help = f'order rematched games one of these ways: {g_ROS}')
-    dflt = ':'.join([str(tpl[1]) for tpl in g_REMATCH_PCTS])
-    vals = ':'.join([f'<{tpl[0]}>' for tpl in g_REMATCH_PCTS])
+                        help = f'order rematched games one of these ways: {g_CONSTS.ROS}')
+    dflt = ':'.join([str(tpl[1]) for tpl in g_CONSTS.REMATCH_PCTS])
+    vals = ':'.join([f'<{tpl[0]}>' for tpl in g_CONSTS.REMATCH_PCTS])
     parser.add_argument('--rematch-pcts', dest = 'REMATCH_PCTS', default = dflt,
                         help = f'what percent of games will rematch at game end (fmt {vals})')
 
@@ -1298,6 +1305,8 @@ def main():
     signal.signal(signal.SIGINT, termHandler)
 
     args = parseArgs()
+    global g_SHOW_PARENT
+    g_SHOW_PARENT = g_CONSTS.SHOW_PARENT and 0 < args.REMATCH_LEVEL
     statedir = initLogs(args)
     nCores = countCores(args)
 
