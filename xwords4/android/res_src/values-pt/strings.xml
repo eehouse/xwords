@@ -1324,7 +1324,7 @@
     <!--  -->
     <string name="email_author_chooser">Enviar comentário por</string>
     <!--  -->
-    <string name="email_body_rev_fmt">(Se relevante, por favor inclua a versão (\"%1$s\") do CrossDbg, a marca/modelo (\"%2$s\") e a versão do SO (\"%3$s\") do seu telefone ou tablet, e o seu devID (%4$s\").)</string>
+    <string name="email_body_rev_fmt">(Se for relevante, por favor inclua a versão (\"%1$s\") do CrossWords, a marca/modelo (\"%2$s\") e a versão do SO (\"%3$s\") do seu telefone ou tablet, e o seu devID (%4$s\").)</string>
     <!--  -->
     <!--  -->
     <string name="bt_pick_clear_button">Remover</string>
