@@ -13,8 +13,10 @@ class Constants:
     ROOT_NAMES = ['Brynn', 'Ariela', 'Kati', 'Eric']
     INVITE_HOWS = (('OutOfApp', 1), ('Internal', 1), ('KnownPlayer', 1))
     REMATCH_PCTS = (('Standalone', 100), ('Host', 100), ('Guest', 100))
+    NDEVS_PCTS = ((2, 75), (3, 15), (4, 10))
     SHOW_PARENT: bool = True
     ROS = ['same', 'low_score_first', 'high_score_first', 'juggle',]
+    PHONE_FILE = 'phone.txt'
 
 g_CONSTS = Constants()
 
@@ -23,6 +25,7 @@ gErr = None
 gGamesMade = 0
 g_LOGFILE = None
 g_SHOW_PARENT = False
+g_STATEDIR = None
 
 gIsTermux = bool(os.environ.get('TERMUX_VERSION'))
 gDevCount = 0
@@ -69,19 +72,6 @@ def pickFromRatios(ratios, valsStr):
         choice -= target
     else: result = None
     return result
-
-def pick_ndevs(args):
-    maxDevs = min(args.MAXDEVS, args.NDEVS)
-    rNum = random.randint(0, 99)
-    if rNum >= 90 and maxDevs >= 4:
-        nDevs = 4
-    elif rNum >= 75 and maxDevs >= 3:
-        nDevs = 3
-    else:
-        nDevs = 2
-    nDevs = max(nDevs, args.MINDEVS)
-    # print(f'pick_ndevs() => {nDevs}')
-    return nDevs
 
 def makeNames(nDevs):
     rootNames = g_CONSTS.ROOT_NAMES
@@ -309,8 +299,9 @@ class Device():
     _stats = None
 
     @staticmethod
-    def setup(logdir):
-        Device._logdir = logdir
+    def setup():
+        assert g_STATEDIR
+        Device._logdir = g_STATEDIR
 
     def __init__(self, args, hostName):
         with gLock:
@@ -323,7 +314,14 @@ class Device():
         self.endTime = None
         self.needsConvert = False
         self.mqttDevID = None
-        self.smsNumber = args.WITH_SMS and f'{hostName}_phone' or None
+        self.smsNumber = None
+        if args.WITH_SMS:
+            assert g_STATEDIR
+            phoneFile = Path(g_STATEDIR, g_CONSTS.PHONE_FILE)
+            assert phoneFile.exists()
+            with open(phoneFile, 'r') as fil:
+                prefix = fil.readline().rstrip("\n")
+                self.smsNumber = f'{hostName}_phone_{prefix}'
         self.hostName = hostName
         self.hostedGames = []       # array of HostGameInfo for each game I host
         self.guestGames = []
@@ -1010,10 +1008,18 @@ def countCores(args):
     if args.CORE_PAT:
         count = len( glob.glob(args.CORE_PAT) )
     elif args.CORECTL_PAT:
-        output = subprocess.check_output(
-            ["coredumpctl", "list", "--no-legend", "-q"], text=True
+        result = subprocess.run(
+            ["coredumpctl", "list", "--json=short", "--no-pager", args.CORECTL_PAT],
+            capture_output=True,
+            text=True,
         )
-        count = sum(1 for line in output.splitlines() if re.search(args.CORECTL_PAT, line))
+        # Exit code 1 with empty stdout means 0 coredumps exist
+        if result.returncode != 0 or not result.stdout.strip():
+            count = 0
+        else:
+            dumps = json.loads(result.stdout)
+            count = len(dumps)
+    # print(f'countCores() => {count}')
     return count
 
 # We will build one Device for each player in the set of games, and
@@ -1023,7 +1029,7 @@ def build_devs(args):
     global g_NAMES
     g_NAMES = makeNames(args.NDEVS)
     for ii in range(args.NGAMES):
-        nPlayers = pick_ndevs(args)
+        nPlayers = pickFromRatios(g_CONSTS.NDEVS_PCTS, args.DEVS_COUNTS)
         players = chooseNames(nPlayers)
         host = players[0]
         guests = players[1:]
@@ -1081,15 +1087,11 @@ def mkParser():
     # parser.add_argument('--dup-pct', dest = 'DUP_PCT', default = 0, type = int,
     #                     help = 'this fraction played in duplicate mode')
 
-    # # 
-    # #     echo "    [--clean-start]                                         \\" >&2
     parser.add_argument('--game-dict', dest = 'DICTS', action = 'append', default = [])
-    # #     echo "    [--help]                                                \\" >&2
-    # #     echo "    [--max-devs <int>]                                      \\" >&2
-    parser.add_argument('--min-devs', dest = 'MINDEVS', type = int, default = 2,
-                        help = 'No game will have fewer devices than this')
-    parser.add_argument('--max-devs', dest = 'MAXDEVS', type = int, default = 4,
-                        help = 'No game will have more devices than this')
+
+    parser.add_argument('--devs-counts', dest = 'DEVS_COUNTS',
+                        default = ":".join([str(pair[1]) for pair in g_CONSTS.NDEVS_PCTS]),
+                        help = 'Odds of a game having 2, 3, or 4 players')
 
     # parser.add_argument('--robots-all-same-iq', dest = 'IQS_SAME', default = False,
     #                     action = 'store_true', help = 'give all robots the same IQ')
@@ -1161,6 +1163,8 @@ def mkParser():
     parser.add_argument('--rematch-pcts', dest = 'REMATCH_PCTS', default = dflt,
                         help = f'what percent of games will rematch at game end (fmt {vals})')
 
+    # We don't want both of these set; that's user error
+    assert not os.environ.get('DISCON_COREPAT') and os.environ.get('DISCON_CORECTLPAT')
     envpat = 'DISCON_COREPAT'
     parser.add_argument('--core-pat', dest = 'CORE_PAT', default = os.environ.get(envpat),
                         help = "pattern for core files that should stop the script " \
@@ -1211,7 +1215,7 @@ def assignDefaults(args):
 
 def setErr(msg):
     global gErr
-    assert not gErr
+    if gErr: print(f'gErr already set: {gErr}')
     gErr = msg
     gEvent.set()
 
@@ -1222,21 +1226,27 @@ def printError(msg): print(f'ERROR: {msg}')
 
 def initLogs(args):
     scriptName = os.path.splitext(os.path.basename(sys.argv[0]))[0]
-    statedir = scriptName + '_state'
-    dir = Path(statedir)
+    global g_STATEDIR
+    g_STATEDIR = scriptName + '_state'
+    dir = Path(g_STATEDIR)
     for file in dir.glob('*.sock'):
         file.unlink(missing_ok=True)
 
     if not args.REUSE_DBS and dir.exists():
         tmpdir = tempfile.gettempdir()
-        shutil.move(statedir, f'{tmpdir}/{statedir}_{os.getpid()}')
+        shutil.move(g_STATEDIR, f'{tmpdir}/{g_STATEDIR}_{os.getpid()}')
     dir.mkdir(exist_ok=True)
 
-    logfilepath = f'{statedir}/{scriptName}_logs.txt'
+    logfilepath = f'{g_STATEDIR}/{scriptName}_logs.txt'
     global g_LOGFILE
     g_LOGFILE = open(logfilepath, 'w')
 
-    return statedir
+    phoneFile = Path(g_STATEDIR, g_CONSTS.PHONE_FILE)
+    if not phoneFile.exists():
+        prefix = f'{random.randint(0, 0xFFFFFFFF):08X}'
+        print(f'adding new phone file; prefix: {prefix}')
+        with open(phoneFile, 'w') as fil:
+            fil.write(f'{prefix}\n')
 
 def on_connect(client, userdata, flags, rc, properties):
     topic = gMQTTConnState['topic']
@@ -1307,7 +1317,7 @@ def main():
     args = parseArgs()
     global g_SHOW_PARENT
     g_SHOW_PARENT = g_CONSTS.SHOW_PARENT and 0 < args.REMATCH_LEVEL
-    statedir = initLogs(args)
+    initLogs(args)
     nCores = countCores(args)
 
     if args.SEED: random.seed(args.SEED)
@@ -1317,7 +1327,7 @@ def main():
         try: rmtree(f'{tmpdir}/xw_sms')
         except: None
 
-    Device.setup(statedir)
+    Device.setup()
     for dev in build_devs(args):
         dev.start()
     print(f'Started {gDevCount} device threads...')
