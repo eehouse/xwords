@@ -11,9 +11,11 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Constants:
     ROOT_NAMES = ['Brynn', 'Ariela', 'Kati', 'Eric']
-    INVITE_HOWS = (('OutOfApp', 1), ('Internal', 1), ('KnownPlayer', 1))
-    REMATCH_PCTS = (('Standalone', 100), ('Host', 100), ('Guest', 100))
+    # Second elems must add to 100
+    INVITE_HOW_PCTS = (('OutOfApp', 34), ('Internal', 33), ('KnownPlayer', 33))
     NDEVS_PCTS = ((2, 75), (3, 15), (4, 10))
+    # Second elems need not add to 100, e.g. if not all games should rematch
+    REMATCH_PCTS = (('Standalone', 100), ('Host', 100), ('Guest', 100))
     SHOW_PARENT: bool = True
     ROS = ['same', 'low_score_first', 'high_score_first', 'juggle',]
     PHONE_FILE = 'phone.txt'
@@ -54,23 +56,21 @@ def log(args, msg):
         print(msg, file=g_LOGFILE)
         g_LOGFILE.flush()
 
+# Given in ratios a list of tuples, assume the second elements
+# together add to 100 or less: each expresses a percent of the time
+# its tuple should be selected.
 def pickFromRatios(ratios, valsStr):
-    count = len(ratios)
-    # multiply by len to ensure the ratios work without errors
-    asInts = [count * int(val) for val in valsStr.split(':')]
-    assert count == len(asInts)
+    asInts = [int(val) if val else 0 for val in valsStr.split(":")]
 
-    total = sum(asInts)
-    # assert 0 == total % count
-    choice = random.randrange(0, total)
+    rnum = random.randrange(0, 100)
+    result = None
 
-    for indx in range(count):
-        target = asInts[indx]
-        if choice < target:
-            result = ratios[indx][0]
+    for ii in range(0, len(ratios)):
+        pct = asInts[ii] if ii < len(asInts) else 0
+        if rnum < pct:
+            result = ratios[ii][0]
             break
-        choice -= target
-    else: result = None
+        rnum -= pct
     return result
 
 def makeNames(nDevs):
@@ -619,7 +619,7 @@ class Device():
     # (the way rematch works) or causing guest to register (as happens
     # when email or SMS is used for invitations.)
     def invite(self, game):
-        how = pickFromRatios(g_CONSTS.INVITE_HOWS, self.args.INVITE_PCTS)
+        how = pickFromRatios(g_CONSTS.INVITE_HOW_PCTS, self.args.INVITE_PCTS)
         if how == 'OutOfApp':
             self.inviteOutOfApp(game)
         elif how == 'Internal':
@@ -1130,7 +1130,7 @@ def mkParser():
     # current game's addressing.
     parser.add_argument('--invite-pcts', dest = 'INVITE_PCTS', default = '33:33:33', 
                         help='Odds of inviting each of 3 ways: {}' \
-                        .format(':'.join([pair[0] for pair in g_CONSTS.INVITE_HOWS])))
+                        .format(':'.join([pair[0] for pair in g_CONSTS.INVITE_HOW_PCTS])))
 
     parser.add_argument('--timer-seconds', dest='TIMER_SECS', default=10, type=int,
                         help='Enable game timer with game this many seconds long')
