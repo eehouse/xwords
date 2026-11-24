@@ -470,6 +470,7 @@ class Device():
                         if not key in addr: addr[key] = val
                         elif addr[key] != val:
                             self._log(f'checkKPs(): key: {key}; {addr[key]} != {val}')
+                            print(f'checkKPs(): key: {key}; {addr[key]} != {val}')
                             assert False
 
     def _pickGid(self):
@@ -1164,7 +1165,7 @@ def mkParser():
                         help = f'what percent of games will rematch at game end (fmt {vals})')
 
     # We don't want both of these set; that's user error
-    assert not os.environ.get('DISCON_COREPAT') and os.environ.get('DISCON_CORECTLPAT')
+    assert not (os.environ.get('DISCON_COREPAT') and os.environ.get('DISCON_CORECTLPAT'))
     envpat = 'DISCON_COREPAT'
     parser.add_argument('--core-pat', dest = 'CORE_PAT', default = os.environ.get(envpat),
                         help = "pattern for core files that should stop the script " \
