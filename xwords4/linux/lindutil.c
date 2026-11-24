@@ -78,9 +78,6 @@ static void linux_dutil_deviceRegistered( XW_DUtilCtxt* duc, XWEnv xwe, DevIDTyp
                                           const XP_UCHAR* idRelay );
 #endif
 
-static void linux_dutil_md5sum( XW_DUtilCtxt* duc, XWEnv xwe, const XP_U8* ptr,
-                                XP_U32 len, Md5SumBuf* sb );
-
 static void
 linux_dutil_getUsername( XW_DUtilCtxt* duc, XWEnv XP_UNUSED(xwe),
                          XP_U16 num, XP_Bool XP_UNUSED(isLocal), XP_Bool isRobot,
@@ -999,7 +996,7 @@ linux_dutil_deviceRegistered( XW_DUtilCtxt* duc, XWEnv XP_UNUSED(xwe), DevIDType
 }
 #endif
 
-static void
+void
 linux_dutil_md5sum( XW_DUtilCtxt* XP_UNUSED(duc), XWEnv XP_UNUSED(xwe),
                     const XP_U8* ptr, XP_U32 len, Md5SumBuf* sb )
 {

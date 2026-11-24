@@ -23,5 +23,7 @@
 
 XW_DUtilCtxt* linux_dutils_init( MPFORMAL void* closure );
 void linux_dutils_free( XW_DUtilCtxt** ducp );
+void linux_dutil_md5sum( XW_DUtilCtxt* XP_UNUSED(duc), XWEnv XP_UNUSED(xwe),
+                         const XP_U8* ptr, XP_U32 len, Md5SumBuf* sb );
 
 #endif

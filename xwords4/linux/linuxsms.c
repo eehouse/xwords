@@ -31,6 +31,7 @@
 #include "stats.h"
 #include "device.h"
 #include "linuxmain.h"
+#include "lindutil.h"
 
 #define SMS_DIR "xw_sms"
 #define LOCK_FILE ".lock"
@@ -112,48 +113,47 @@ write_fake_sms( LaunchParams* params, const void* buf, XP_U16 buflen,
             XP_LOGFF( "(phone=%s, port=%d, len=%d)", phone, port, buflen );
             lock_queue( storage );
 
-#ifdef DEBUG
-            gchar* str64 = g_base64_encode( buf, buflen );
-#endif
-
             char path[256];
             formatQueuePath( phone, storage->dataDir, port, path, sizeof(path) );
 
             /* Random-number-based name is fine, as we pick based on age. */
             g_mkdir_with_parents( path, 0777 ); /* just in case */
+            Md5SumBuf sb = {};
+            linux_dutil_md5sum( params->dutil, NULL_XWE, buf, buflen, &sb );
             int len = strlen( path );
-            int rint = makeRandomInt();
-            snprintf( &path[len], sizeof(path)-len, "/%u", rint );
+            snprintf( &path[len], sizeof(path)-len, "/%s", sb.buf );
+
             XP_UCHAR sms[buflen*2];     /* more like (buflen*4/3) */
-            XP_U16 smslen = sizeof(sms);
-            binToB64( sms, &smslen, buf, buflen );
-            XP_ASSERT( smslen == strlen(sms) );
-            XP_LOGFF( "writing msg to %s", path );
+            XP_U16 smslen;
+            XP_Bool exists = file_exists( path );
+            if ( exists ) {
+                XP_LOGFF( "Msg at %s already exists; not duplicating", path );
+                smslen = 0;
+            } else {
+                smslen = sizeof(sms);
+                binToB64( sms, &smslen, buf, buflen );
+                XP_ASSERT( smslen == strlen(sms) );
+                XP_LOGFF( "writing %d-len msg to %s", len, path );
+            }
 
-#ifdef DEBUG
-            XP_ASSERT( !strcmp( str64, sms ) );
-            g_free( str64 );
-
-            XP_U8 testout[buflen];
-            XP_U16 lenout = sizeof( testout );
-            XP_ASSERT( b64ToBin( testout, &lenout, sms, smslen ) );
-            XP_ASSERT( lenout == buflen );
-            // valgrind doesn't like this; punting on figuring out
-            // XP_ASSERT( XP_MEMCMP( testout, buf, smslen ) );
-#endif
-
-            FILE* fp = fopen( path, "w" );
-            XP_ASSERT( !!fp );
-            (void)fprintf( fp, ADDR_FMT, storage->myPhone, storage->myPort );
-            (void)fprintf( fp, "%s\n", sms );
-            fclose( fp );
-            sync();
+            if ( !exists ) {
+                FILE* fp = fopen( path, "w" );
+                if ( !fp ) {
+                    XP_LOGFF( "error %s from fopen(%s)", strerror(errno), path );
+                    XP_ASSERT( 0 );
+                }
+                XP_ASSERT( !!fp );
+                (void)fprintf( fp, ADDR_FMT, storage->myPhone, storage->myPort );
+                (void)fprintf( fp, "%s\n", sms );
+                fclose( fp );
+                sync();
+                XP_LOGFF( "Wrote %d-len msg to %s", smslen, path );
+            }
 
             unlock_queue( storage );
 
             nSent = buflen;
-
-            LOG_RETURNF( "%d", nSent );
+            // LOG_RETURNF( "%d", nSent );
         }
     }
     return nSent;

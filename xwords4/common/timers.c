@@ -66,12 +66,13 @@ tmr_set( XW_DUtilCtxt* dutil, XWEnv xwe, XP_U32 inWhenMS,
     XP_ASSERT( !!timersState );
 
     TimerState* ts = XP_CALLOC( dutil->mpool, sizeof(*ts) );
-    // XP_LOGFF( "allocated timer %p", ts );
     ts->proc = proc;
     ts->closure = closure;
     ts->inWhenMS = inWhenMS;
     
     key = ts->key = ++timersState->nextKey;
+    // XP_LOGFF( "created timer state %p with key %d", ts, key );
+
     arr_insert( timersState->timers, xwe, ts );
 
     dutil_setTimer( dutil, xwe, inWhenMS, ts->key );

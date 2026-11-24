@@ -95,10 +95,14 @@ handle_inotify( GIOChannel* source, GIOCondition condition, gpointer data )
     // XP_LOGFF( "read %ld from %d", nRead, fd );
     // LOG_HEX( buf, nRead, __func__ );
 
-    struct inotify_event* event;
-    for ( event = (struct inotify_event*)(void*)buf; !!event;
-          event = nextEvent(event, &nRead) ) {
-        int wd = event->wd;
+    for ( struct inotify_event* event = (struct inotify_event*)(void*)buf;
+          !!event; event = nextEvent(event, &nRead) ) {
+        int wd = event->wd;  /*  is -1!! */
+        if ( -1 == wd ) {
+            XP_LOGFF( "wd of -1 indicates queue full; ERROR!!!" );
+            XP_ASSERT(0);       /* happening a lot */
+            break;
+        }
         // XP_LOGFF( "wd: %d; len: %d", wd, event->len );
         const char* dir = dirForFD( ldm, wd );
 
