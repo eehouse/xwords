@@ -2921,7 +2921,7 @@ validateChannelMessage( CommsCtxt* comms, XWEnv xwe,
                acks. So we only ack when the *last* message is not an ACK (or
                when not processing MQTT, where mcs will be NULL) */
             if ( !mcs || mcs->cur == mcs->last ) {
-                ackAnyImpl( comms, xwe, XP_TRUE, addr_getType( retAddr ) );
+                ackAnyImpl( comms, xwe, XP_FALSE, addr_getType( retAddr ) );
             } else {
                 XP_LOGFF( "not acking: is msg %d of %d", mcs->cur, mcs->last );
             }
