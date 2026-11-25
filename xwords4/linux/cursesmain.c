@@ -72,6 +72,7 @@
 #include "curnewgame.h"
 #include "cursesedit.h"
 #include "curwinstk.h"
+#include "cursessort.h"
 
 #ifndef CURSES_CELL_HT
 # define CURSES_CELL_HT 1
@@ -124,6 +125,7 @@ static bool handleSel( void* closure, int key );
 static bool copyDevID( void* closure, int key );
 static bool showThumb( void* closure, int key );
 static bool toggleGroupExpanded( void* closure, int key );
+static bool changeSortOrder( void* closure, int key );
 static bool handleRename( void* closure, int key );
 static bool handleMove( void* closure, int key );
 static bool pingBroker( void* closure, int key );
@@ -140,6 +142,7 @@ const MenuList g_sharedMenuList[] = {
     { copyDevID, "Copy devID", "C", 'C' },
     { showThumb, "Show Thumb", "T", 'T' },
     { toggleGroupExpanded, "eXpand", "X", 'X' },
+    { changeSortOrder, "sort ordEr", "E", 'E' },
     { handleRename, "renaMe", "M", 'M' },
     { handleMove, "moVe", "V", 'V' },
     { pingBroker, "Ping broker", "P", 'P' },
@@ -520,6 +523,29 @@ toggleGroupExpanded( void* closure, int XP_UNUSED(key) )
         // invalGameList( aGlobals );
     } else {
         ca_inform( aGlobals, "No expanding games!" );
+    }
+    return true;
+}
+
+static bool
+changeSortOrder( void* closure, int XP_UNUSED(key) )
+{
+    CursesAppGlobals* aGlobals = (CursesAppGlobals*)closure;
+    LaunchParams* params = aGlobals->cag.params;
+    GroupRef grp;
+    cgl_getSel( aGlobals->gameList, NULL, &grp );
+    if ( GRP_NONE == grp ) {
+        ca_inform( aGlobals, "Sort only applies to groups!" );
+    } else {
+        XP_U16 nTotal = SO_NSOS;
+        SortOrderElem sos[nTotal];
+        XP_U16 nActive;
+        XW_DUtilCtxt* dutil = params->dutil;
+        gmgr_getSortOrder( dutil, NULL_XWE, grp, XP_FALSE,
+                           &nActive, &nTotal, sos );
+        if ( cs_showSort( params, sos, nTotal, &nActive ) ) {
+            gmgr_setSortOrder( dutil, NULL_XWE, grp, nActive, sos );
+        }
     }
     return true;
 }

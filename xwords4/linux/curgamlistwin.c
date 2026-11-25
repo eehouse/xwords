@@ -315,14 +315,14 @@ cgl_getSel( CursGameList* cgl, GameRef* gr, GroupRef* grp )
             *gr = gmgr_toGame(ir);
         }
         if ( !!grp ) {
-            *grp = (GroupRef)0;
+            *grp = GRP_NONE;
         }
     } else {
         if ( !!grp ) {
             *grp = gmgr_toGroup(ir);
         }
         if ( !!gr ) {
-            *gr = (GameRef)0;
+            *gr = GR_NONE;
         }
     }
 }

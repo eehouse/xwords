@@ -517,6 +517,30 @@ formatSeconds( int unixSeconds, gchar* buf, int bufLen )
     g_free( str );
 }
 
+gchar*
+nameForSO( SORT_ORDER so )
+{
+    gchar* result = NULL;
+    switch ( so ) {
+    case SO_TURNLOCAL: result = "TURNLOCAL"; break;
+    case SO_CREATED: result = "CREATED"; break;
+    case SO_LASTMOVE: result = "LAST MOVE"; break;
+    case SO_LASTMOVE_TS: result = "LAST MOVE TS"; break;
+    case SO_OTHERS_NAMES: result = "OTHER NAMES"; break;
+    case SO_GAMENAME: result = "NAME"; break;
+    case SO_CREATED_TS: result = "CREATED TS"; break;
+    case SO_GAMESTATE: result = "GAME STATE"; break;
+    case SO_HASCHAT: result = "HAS CHAT"; break;
+    case SO_LANGUAGE: result = "LANGUAGE"; break;
+#ifdef DEBUG
+    case SO_GID: result = "GAMEID"; break;
+#endif
+    default:
+        XP_ASSERT(0);
+    }
+    return result;
+}
+
 const char*
 get_tmp_dir()
 {

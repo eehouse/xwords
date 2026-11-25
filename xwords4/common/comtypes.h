@@ -303,6 +303,7 @@ typedef uint64_t GLItemRef;     /* games list item: group or game */
 typedef uint64_t GameRef;
 #define GR_NONE (GameRef)0
 typedef uint16_t GroupRef;
+#define GRP_NONE (GroupRef)0
 #define GR_FMT "%09" PRIX64
 
 typedef struct _GameStateInfo {

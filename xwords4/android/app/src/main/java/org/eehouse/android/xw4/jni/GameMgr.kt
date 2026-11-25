@@ -59,6 +59,7 @@ object GameMgr {
         SO_GAMESTATE(R.string.so_gamestate_name),
         SO_HASCHAT(R.string.so_haschat_name),
         SO_LANGUAGE(R.string.so_language_name),
+        SO_GID(R.string.so_gid),
         ;
     }
 

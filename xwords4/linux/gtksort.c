@@ -20,10 +20,11 @@
 
 #ifdef PLATFORM_GTK
 
+#include "gamemgr.h"
 #include "gtksort.h"
 #include "gtkmain.h"
-#include "gamemgr.h"
 #include "dbgutil.h"
+#include "linuxutl.h"
 
 typedef struct _SortState {
     GtkAppGlobals* apg;
@@ -38,27 +39,6 @@ typedef struct _SortState {
     XP_U16 nTotal;
     bool showAvail;
 } SortState;
-
-static gchar*
-nameForSO( SORT_ORDER so )
-{
-    gchar* result = NULL;
-    switch ( so ) {
-    case SO_TURNLOCAL: result = "TURNLOCAL"; break;
-    case SO_CREATED: result = "CREATED"; break;
-    case SO_LASTMOVE: result = "LAST MOVE"; break;
-    case SO_LASTMOVE_TS: result = "LAST MOVE TS"; break;
-    case SO_OTHERS_NAMES: result = "OTHER NAMES"; break;
-    case SO_GAMENAME: result = "NAME"; break;
-    case SO_CREATED_TS: result = "CREATED"; break;
-    case SO_GAMESTATE: result = "GAME STATE"; break;
-    case SO_HASCHAT: result = "HAS CHAT"; break;
-    case SO_LANGUAGE: result = "LANGUAGE"; break;
-    default:
-        XP_ASSERT(0);
-    }
-    return result;
-}
 
 static void
 checkToggled( GtkWidget* toggle, void* closure )

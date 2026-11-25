@@ -60,6 +60,8 @@
   <string name="so_gamestate_name">State game is in</string>
   <string name="so_haschat_name">Has unread chat</string>
   <string name="so_language_name">Language of play</string>
+  <!-- Should be debug-only -->
+  <string name="so_gid">GameID</string>
 
   <string name="so_inverted">Inverted</string>
   <string name="so_showAll">Show all</string>

@@ -1242,6 +1242,13 @@ sortOrderSort( const void* dl1, const void* dl2, XWEnv xwe, void* closure )
                     result = dvc_strcmp( duc, xwe, gi1->isoCodeStr, gi2->isoCodeStr );
                 }
                 break;
+#ifdef DEBUG
+            case SO_GID:
+                if ( !!gi1 && !!gi2 ) {
+                    result = cmpU32( gi1->gameID, gi2->gameID );
+                }
+                break;
+#endif
 
             default:
                 XP_LOGFF( "******** so %d not handled ********", soes[ii].so );

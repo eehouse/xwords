@@ -21,6 +21,8 @@
 #ifndef _LINUXUTL_H_
 #define _LINUXUTL_H_
 
+#include "gamemgr.h"
+
 #include "xptypes.h"
 #include "dictnry.h"
 #include "model.h"
@@ -60,6 +62,8 @@ void formatTimerText( gchar* buf, int bufLen, int secondsLeft );
 void formatSeconds( int unixSeconds, gchar* buf, int bufLen );
 
 const char* get_tmp_dir();
+
+gchar* nameForSO( SORT_ORDER so );
 
 # if defined DEBUG && defined HAVE_BACKTRACE
 void btr_init( const char* argv0 );
