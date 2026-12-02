@@ -403,7 +403,7 @@ comms_make( XWEnv XP_UNUSED_DBG(xwe), XW_UtilCtxt** utilp, XP_Bool isServer,
 #endif
             XP_U16 forceChannel )
 {
-    XP_BACKTRACE( "gid: %X", util_getGI(*utilp)->gameID );
+    // XP_BACKTRACE( "gid: %X", util_getGI(*utilp)->gameID );
 #ifdef MEM_DEBUG
     MemPoolCtx* mpool = util_getMemPool( *utilp, xwe );
 #endif
@@ -2733,7 +2733,7 @@ getRecordFor( const CommsCtxt* comms, const XP_PlayerAddr channelNo )
         }
     }
 
-    COMMS_LOGFFV( "(%X) => %p", channelNo, rec );
+    COMMS_LOGFFV( "(channelNo=%X) => %p", channelNo, rec );
     return rec;
 } /* getRecordFor */
 
