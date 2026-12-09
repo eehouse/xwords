@@ -51,12 +51,12 @@
     <string name="invit_expl_sms_fmt">Zaproszenie wysłane za pośrednictwem Data SMS na numer telefonu %1$s na %2$s</string>
     <string name="invit_expl_bt_fmt">Zaproś wysłając przez Bluetooth do urządzenia \"%1$s\" na %2$s</string>
     <string name="button_revert_all">Przywróć wszystko</string>
-    <string name="confirm_revert_colors">Czy na pewno chcesz przywrócić wszystkie ustawienia kolorów do ich oryginalnych wartości\?</string>
+    <string name="confirm_revert_colors">Czy na pewno chcesz przywrócić domyślne wartości wszystkich ustawień kolorów?</string>
     <string name="button_revert_colors">Przywróć kolory</string>
     <string name="prefs_defaults_summary">Domyślne ustawienia dla nowych gier</string>
     <string name="prefs_dicts_summary">Domyślne listy słów</string>
     <string name="hints_allowed_sum">Włącz funkcję podpowiedzi</string>
-    <string name="nethints_allowed_sum">Włącz wskazówki dotyczące gier na dwa urządzenia</string>
+    <string name="nethints_allowed_sum">Włącz podpowiedzi w grach na kilku urządzeniach</string>
     <string name="init_autojuggle_sum">Losowo, dla nowych gier</string>
     <string name="board_size">Rozmiar planszy</string>
     <string name="prefs_appearance">Wygląd</string>
@@ -72,7 +72,7 @@
     <string name="show_arrow">Pokaż strzałkę planszy</string>
     <string name="keep_screenon">Włącz ekran</string>
     <string name="keep_screenon_summary">Trzymaj ekran włączony przez 10 minut</string>
-    <string name="prefs_colors">Indywidualne kolory</string>
+    <string name="prefs_colors">Kolory planszy itp.</string>
     <string name="prefs_colors_summary">Edytuj kolory używane na planszy</string>
     <string name="bonus_l2x">Podwójna litera</string>
     <string name="tile_back">Tło płytki</string>
@@ -93,14 +93,14 @@
     <string name="newgame_configure_first">Najpierw skonfiguruj</string>
     <string name="newgame_invite">Zaproś teraz</string>
     <string name="invite_choice_email">E-mail</string>
-    <string name="invite_choice_title">Zapraszanie graczy: Jak\?</string>
+    <string name="invite_choice_title">Zapraszanie gracza</string>
     <string name="invite_chooser_fmt">Wyślij zaproszenie przez %1$s</string>
     <string name="invite_chooser_email">e-mail</string>
     <string name="chat_local_id">"Mi: "</string>
     <string name="chat_send">Wyślij</string>
-    <string name="chat_hint">Wpisz tutaj...</string>
+    <string name="chat_hint">Pisz tutaj…</string>
     <string name="chat_menu_clear">Wyczyść historię</string>
-    <string name="str_not_your_turn">Nie możesz tego zrobić; to nie twoja kolej!</string>
+    <string name="str_not_your_turn">Nie możesz tego zrobić, to nie Twoja kolej!</string>
     <string name="str_cant_hint_while_disabled">Funkcja podpowiedzi jest wyłączona w tej grze. Włącz ją dla nowej gry, korzystając z okna dialogowego Ustawienia.</string>
     <string name="str_reg_unexpected_user">Odmówiono próby zarejestrowania nieoczekiwanego użytkownika.</string>
     <string name="str_server_dict_wins">Konflikt między listami hostów i gości; Wygrywa gospodarz.</string>
@@ -118,7 +118,7 @@
     <string name="newbie_title">Wskazówka</string>
     <string name="button_notagain">Nie pokazuj ponownie</string>
     <string name="default_name_title">Domyślna nazwa gracza</string>
-    <string name="default_name_message">Wpisz tutaj swoje imię. Będzie ono używane podczas tworzenia nowych gier. (Możesz zmienić go później w sekcji „Nowa gra domyślna” w Ustawieniach.)</string>
+    <string name="default_name_message">Wpisz tutaj swoje imię. Będzie używane przy tworzeniu nowych gier. (Możesz je później zmienić w Ustawieniach, w sekcji „Domyślne dla nowej gry”.)</string>
     <string name="not_again_lookup">Ten przycisk pozwala przeglądać w Internecie słowa, które właśnie zostały odtworzone.</string>
     <string name="button_newgroup">Nowa grupa</string>
     <string name="disableds_title">Wyłączone typy adresów</string>
@@ -133,7 +133,7 @@
 \nMożesz włączyć Bluetooth teraz lub później.</string>
     <string name="list_group_default">Umieść tutaj nowe gry</string>
     <string name="group_new_games">Nowe gry</string>
-    <string name="cannot_delete_default_group_fmt">Grupa dla nowych gier, %1$s, nie może być usunięta.</string>
+    <string name="cannot_delete_default_group_fmt">Nie można teraz usunąć grupy „%1$s”, bo to do niej trafiają nowe gry.</string>
     <string name="button_archive">Archiwum</string>
     <string name="group_name_archive">Archiwum</string>
     <plurals name="new_xlations_fmt">
@@ -177,7 +177,7 @@
     <string name="radio_name_tablet">Tablet/bez radia</string>
     <string name="game_summary_field_npackets">Oczekująca liczba pakietów</string>
     <string name="got_langdict_title">Pobierz domyślną listę słów dla języka</string>
-    <string name="got_langdict_summary">Nie próbuj po raz drugi</string>
+    <string name="got_langdict_summary">Nie próbuj drugi raz</string>
     <string name="pref_item_update_title">Aktualizacja między wersjami</string>
     <string name="not_again_dfltname_fmt">Używasz domyślnej nazwy gracza \"%1$s\". Czy chciałbyś spersonalizować swoje imię przed utworzeniem tej gry\?</string>
     <string name="robot_name_fmt">%1$s (robot)</string>
@@ -189,22 +189,18 @@
     <string name="button_reset">Zresetuj</string>
     <string name="list_item_reset">Zresetuj</string>
     <plurals name="confirm_seldeletes_fmt">
-        <item quantity="one">Czy na pewno chcesz usunąć wybraną grę\? Tej akcji nie można cofnąć.</item>
-        <item quantity="few">Czy na pewno chcesz usunąć wybrane gry\? Tej akcji nie można cofnąć.</item>
-        <item quantity="many">Czy na pewno chcesz usunąć grę\? Tej akcji nie można cofnąć.</item>
+        <item quantity="one">Czy na pewno chcesz usunąć wybraną grę? Tej operacji nie można cofnąć.</item>
+        <item quantity="few">Czy na pewno chcesz usunąć %1$d wybrane gry? Tej operacji nie można cofnąć.</item>
+        <item quantity="many">Czy na pewno chcesz usunąć %1$d wybranych gier? Tej operacji nie można cofnąć.</item>
+        <item quantity="other">Czy na pewno chcesz usunąć %1$d wybranych gier? Tej operacji nie można cofnąć.</item>
     </plurals>
     <plurals name="confirm_reset_fmt">
-        <item quantity="one">Na pewno chcesz zresetować wybraną grę\?
-\n
-\n(Resetowanie kasuje wszystkie ruchy i wszelkie informacje o połączeniu.)</item>
-        <item quantity="few">Na pewno chcesz zresetować wybrane gry\?
-\n
-\n(Resetowanie kasuje wszystkie ruchy i wszelkie informacje o połączeniu.)</item>
-        <item quantity="many">Na pewno chcesz zresetować grę\?
-\n
-\n(Resetowanie kasuje wszystkie ruchy i wszelkie informacje o połączeniu.)</item>
+        <item quantity="one">Czy na pewno chcesz zresetować wybraną grę?\n\n(Reset kasuje wszystkie ruchy i informacje o połączeniu.)</item>
+        <item quantity="few">Czy na pewno chcesz zresetować %1$d wybrane gry?\n\n(Reset kasuje wszystkie ruchy i informacje o połączeniu.)</item>
+        <item quantity="many">Czy na pewno chcesz zresetować %1$d wybranych gier?\n\n(Reset kasuje wszystkie ruchy i informacje o połączeniu.)</item>
+        <item quantity="other">Czy na pewno chcesz zresetować %1$d wybranych gier?\n\n(Reset kasuje wszystkie ruchy i informacje o połączeniu.)</item>
     </plurals>
-    <string name="loc_downloads">Pobierz</string>
+    <string name="loc_downloads">Pobrane</string>
     <plurals name="confirm_delete_dict_fmt">
         <item quantity="one">Na pewno chcesz usunąć listę słów %1$s\?</item>
         <item quantity="few">Na pewno chcesz usunąć listy słów %1$s\?</item>
@@ -233,9 +229,9 @@
     <string name="button_trade_cancel">Anuluj wymianę</string>
     <string name="entering_trade">Wymiana płytek. Dotknij płytki, aby wybrać…</string>
     <plurals name="invite_msg_fmt">
-        <item quantity="one">Ta gra czeka na %1$d zdalnego zawodnika. Czy chciałbyś zaprosić kogoś do przyłączenia się -- zakładając, że już tego nie zrobiłeś?</item>
-        <item quantity="few">Ta gra czeka na %1$d zdalnych zawodników. Czy chciałbyś zaprosić kogoś do przyłączenia się -- zakładając, że już tego nie zrobiłeś?</item>
-        <item quantity="many">Ta gra czeka na %1$d zdalnych graczy. Czy chciałbyś zaprosić kogoś do przyłączenia się -- zakładając, że już tego nie zrobiłeś?</item>
+        <item quantity="one">Ta gra czeka, aż jeden zdalny gracz otrzyma zaproszenie i na nie odpowie. \n\nTa wiadomość będzie widoczna, dopóki zaproszony gracz nie odpowie.</item>
+        <item quantity="few">Ta gra czeka, aż %1$d zdalnych graczy odpowie na zaproszenia. \n\nTa wiadomość będzie widoczna, dopóki wszyscy oczekiwani gracze nie odpowiedzą.</item>
+        <item quantity="many">Ta gra czeka, aż %1$d zdalnych graczy odpowie na zaproszenia. \n\nTa wiadomość będzie widoczna, dopóki wszyscy oczekiwani gracze nie odpowiedzą.</item>
         <item quantity="other">Ta gra czeka na %1$d zdalnych graczy. Czy chciałbyś zaprosić kogoś do przyłączenia się -- zakładając, że już tego nie zrobiłeś?</item>
     </plurals>
     <string name="invit_expl_notarget_fmt">Zaproszenie wysłane przez %1$s na %2$s. Odbiorca nieznany.</string>
@@ -283,14 +279,14 @@
     <string name="strd_turn_score_fmt">Wynik kolejki: %1$d
 \n</string>
     <plurals name="strd_remains_header_fmt">
-        <item quantity="one">%1$d płytki pozostawione w puli.</item>
-        <item quantity="few"/>
-        <item quantity="many"/>
+        <item quantity="one">W puli została jedna płytka.</item>
+        <item quantity="few">W puli zostały %1$d płytki.</item>
+        <item quantity="many">W puli zostało %1$d płytek.</item>
         <item quantity="other"/>
     </plurals>
     <string name="confirm_undo_last">Czy na pewno chcesz cofnąć ostatnią kolej\? (Nie ma opcji ponów.)</string>
     <string name="title_prefs">Ustawienia CrossWords</string>
-    <string name="confirm_revert_all">Czy na pewno chcesz przywrócić wszystkie ustawienia do ich oryginalnych wartości\?</string>
+    <string name="confirm_revert_all">Czy na pewno chcesz przywrócić domyślne wartości wszystkich ustawień?</string>
     <string name="prefs_defaults">Nowe domyślne ustawienia gry</string>
     <string name="prefs_names">Nazwy graczy</string>
     <string name="prefs_names_summary">Domyślna nazwa zawodnika</string>
@@ -299,7 +295,7 @@
     <string name="pref_player3_name">Trzeci gracz</string>
     <string name="pref_player4_name">Czwarty gracz</string>
     <string name="pref_human_name">Gracz człowiek (twoje imię)</string>
-    <string name="prefs_dicts">Listy słów</string>
+    <string name="prefs_dicts">Język i listy słów</string>
     <string name="default_dict">Lista słów dla ludzi</string>
     <string name="default_robodict">Lista słów dla robotów</string>
     <string name="init_autojuggle">Wymieszaj graczy</string>
@@ -312,19 +308,19 @@
     <string name="bonus_w2x">Podwójne słowo</string>
     <string name="bonus_w3x">Potrójne słowo</string>
     <string name="clr_crosshairs">Kolor krzyżyków</string>
-    <string name="key_bonushint">Punkt bonusowy</string>
+    <string name="key_bonushint">Tekst pola premiowego</string>
     <string name="explain_robot_summary">Wyświetl podsumowanie wyników po zakończeniu każdego robota lub zdalnego gracza</string>
     <string name="skip_confirm_turn">Pomiń potwierdzanie swojej kolejki</string>
     <string name="skip_confirm_turn_summary">NIE wyświetlaj podsumowania wyniku po każdej kolejce człowieka</string>
     <string name="title_sort_tiles">Sortuj nowe płytki</string>
-    <string name="summary_sort_tiles">Sortuj stoisko za każdym razem, gdy dodawane są nowe płytki</string>
-    <string name="peek_other_summary">Stuknięcie w nazwę tablicy wyników pokaże płytkę gracza</string>
+    <string name="summary_sort_tiles">Sortuj półki po każdym dodaniu nowych płytek</string>
+    <string name="peek_other_summary">Dotknięcie nazwy gracza w tabeli wyników pokazuje jego płytki</string>
     <string name="notify_other_summary">Kiedy przeciwnik się rusza</string>
     <string name="invite_choice_bt">Bluetooth</string>
-    <string name="invite_choice_nfc">NFC (Android beaming)</string>
+    <string name="invite_choice_nfc">NFC („Android Beam”)</string>
     <string name="invite_choice_relay">Internet/Przekaźnik</string>
     <string name="invite_choice_p2p">Tryb Wi-Fi Direct</string>
-    <string name="invite_htm_fmt">"&lt;a href=\"%1$s\"&gt; Stuknij tutaj&lt;/a&gt; (lub dotknij pełnego linku poniżej lub, jeśli masz już zainstalowany CrossWords, otwórz załącznik), aby zaakceptować moje zaproszenie i dołączyć do tej gry. &lt;br \\&gt; &lt;br \\&gt;  (pełny link: %1$s )"</string>
+    <string name="invite_htm_fmt">Dotknij pełnego linku poniżej, aby dołączyć do tej gry. &lt;br \\&gt; &lt;br \\&gt; (Pełny link: %1$s )</string>
     <plurals name="query_trade_fmt">
         <item quantity="one">Czy na pewno chcesz wymienić wybraną płytkę (%2$s)?</item>
         <item quantity="few">Czy na pewno chcesz wymienić %1$d wybrane płytki (%2$s)?</item>
@@ -334,13 +330,13 @@
     <string name="chat_title_fmt">Czatuj z %1$s</string>
     <string name="chat_other_id">"Nie ja: "</string>
     <string name="str_tiles_not_in_line">Wszystkie elementy muszą być ułożone w linii.</string>
-    <string name="str_no_empties_in_turn">Puste kwadraty nie mogą rozdzielać zagranych płytek.</string>
-    <string name="str_two_tiles_first_move">Podczas pierwszego ruchu muszą zagrać dwa lub więcej kawałków.</string>
+    <string name="str_no_empties_in_turn">Między ułożonymi płytkami nie może być pustych pól.</string>
+    <string name="str_two_tiles_first_move">W pierwszym ruchu trzeba ułożyć co najmniej dwie płytki.</string>
     <string name="str_tiles_must_contact">Nowe elementy muszą stykać się z innymi będacymi już na miejscu (lub środkowym kwadratem w pierwszym ruchu)</string>
-    <string name="str_no_peek_robot_tiles">Nie zaglądaj w płytki robota!</string>
+    <string name="str_no_peek_robot_tiles">Nie podglądaj płytek robota!</string>
     <string name="str_no_peek_remote_tiles">Nie podglądaj płytek zdalnych graczy!</string>
-    <string name="str_too_few_tiles_left_to_trade">Zostało zbyt mało płytek do wymiany.</string>
-    <string name="str_cant_undo_tileassign">Nie można cofnąć przypisania płytek.</string>
+    <string name="str_too_few_tiles_left_to_trade">Zostało za mało płytek, aby je wymienić.</string>
+    <string name="str_cant_undo_tileassign">Przypisania płytek nie można cofnąć.</string>
     <string name="button_close_game">Zamknij grę</string>
     <string name="no_dict_fmt">Gra \"%1$s\" wymaga listy słów %2$s. Proszę pobrać jedną przed otwarciem.</string>
     <string name="no_dict_subst_fmt">Nie można otworzyć gry \"%1$s\", ponieważ lista słów %2$s nie została znaleziona. (Mogła zostać usunięta lub zapisana na zewnętrznej karcie, która nie jest już dostępna).
@@ -352,34 +348,34 @@
     <string name="player_fmt">Gracz %1$d</string>
     <string name="notify_title_fmt">Poruszaj się w grze %1$s</string>
     <string name="notify_chat_title_fmt">Wiadomość czatu w grze %1$s</string>
-    <string name="info_title">INFORMUJĘ, ŻE.…</string>
-    <string name="title_blank_picker">Wybierz płytkę dla pustego</string>
-    <string name="tile_tray_picker">Wybierz nowe płytki do zasobnika</string>
+    <string name="info_title">Dla informacji</string>
+    <string name="title_blank_picker">Wybierz płytkę dla blanka</string>
+    <string name="tile_tray_picker">Wybierz nowe płytki na półkę</string>
     <string name="tile_button_txt_fmt">%1$s (%2$d)</string>
     <string name="tile_pick_summary_fmt">Aktualny wybór: %1$s</string>
     <string name="tiles_left_title">Pozostałe płytki</string>
-    <string name="counts_values_title">Liczba płytek i wartości</string>
+    <string name="counts_values_title">Liczba i wartość płytek</string>
     <string name="finalscores_title">Wyniki końcowe‌</string>
     <string name="ids_endnow">Czy na pewno chcesz zrezygnować\?</string>
-    <string name="query_title">Pytanie…</string>
+    <string name="query_title">Pytanie</string>
     <string name="not_again_trading">Wchodzisz w tryb wymiany płytek.\n\nDotknij płytki, aby dodać/usunąć je z zestawu do wymiany.\n\n</string>
     <string name="not_again_trading_buttons">Użyj przycisków, aby zatwierdzić swoją kolej lub wyjść z trybu wymiany.</string>
     <string name="not_again_trading_menu">Użyj menu lub paska akcji, aby zatwierdzić swoją kolej lub wyjść z trybu wymiany.</string>
-    <string name="not_again_hintprev">Ten przycisk pokazuje wszystkie możliwe ruchy w porządku rosnącym (przy użyciu płytek po prawej stronie przegrody).</string>
-    <string name="not_again_hintnext">Ten przycisk pokazuje wszystkie możliwe ruchy w porządku malejącym (przy użyciu płytek po prawej stronie przegrody.)</string>
-    <string name="not_again_juggle">Ten przycisk losowo rozmieszcza płytki na blacie.</string>
+    <string name="not_again_hintprev">Ten przycisk pokazuje wszystkie możliwe ruchy w kolejności rosnącej według punktów.\n\n(Używane są tylko płytki na prawo od przesuwanego separatora półki.)</string>
+    <string name="not_again_hintnext">Ten przycisk pokazuje wszystkie możliwe ruchy w kolejności malejącej według punktów.\n\n(Używane są tylko płytki na prawo od przesuwanego separatora półki.)</string>
+    <string name="not_again_juggle">Ten przycisk losowo przestawia płytki na półce.</string>
     <string name="not_again_flip">Ten przycisk odwraca planszę symetrycznie do przekątnej.</string>
     <string name="not_again_undo">Ten przycisk powoduje cofnięcie lub ponowne wykonanie bieżącej tury.</string>
     <string name="not_again_chat">en przycisk otwiera ekran do przesyłania wiadomości między urządzeniami w tej grze. Wiadomości będą przechowywane do momentu usunięcia gry, która je zawiera.</string>
     <string name="not_again_values">Ten przycisk zmienia, czy plansza pokazuje wartości punktowe na umieszczonych płytkach przy literze. Użyj go, aby przypomnieć sobie, jaka jest wartość płytki.</string>
     <string name="not_again_done">Naciśnięcie przycisku \"pts\", który pojawia się na prawym końcu szafy jest najprostszym sposobem na wykonanie ruchu.</string>
     <string name="not_again_unlock">Ta gra jest w trakcie rozgrywki. Niektóre ustawienia, np. liczba graczy, nie mogą być zmienione bez ponownego uruchomienia. Kiedy opuścisz tę stronę, będziesz miał możliwość odrzucenia zmian, aby uniknąć ponownego uruchomienia.</string>
-    <string name="not_again_arrow">Przenoszenie płytek na planszę: \nMożesz przeciągnąć płytki między blatem a planszą, lub możesz stuknąć pusty kwadrat, aby umieścić strzałkę planszy. Płytki z blatu, które stukniesz zastąpią strzałkę (przesuwając ją o jeden kwadrat w kierunku, w którym wskazuje.) Stuknij strzałkę raz, aby zmienić jej orientację; drugi raz, aby ją ukryć. Pole wyboru w sekcji Wygląd w Ustawieniach ukryje je na stałe.</string>
+    <string name="not_again_arrow">Płytki można przenosić na planszę na dwa sposoby. \n\n • Możesz przeciągać je między półką a planszą. \n\n • Możesz też dotknąć pustego pola na planszy, aby postawić „strzałkę planszy”. Wtedy dotknięte płytki z półki zastępują strzałkę. Dotknij strzałki, aby zmienić jej kierunek albo ją ukryć.</string>
     <string name="not_again_turnchanged">Gracz, którego kolej jest umieszczany na tablicy wyników.
 \n
 \nPrzytrzymaj palec na nazwie w tablicy wyników, aby uzyskać szczegółowe informacje na temat ostatniego ruchu tego gracza.</string>
-    <string name="about_copyright">Copyright (C) 1998-2026 by Eric House. To darmowe/otwartoźródłowe oprogramowanie jest wydawane na licencji publicznej GNU.</string>
-    <string name="about_web">Instrukcja obsługi i kod źródłowy znajduje się na stronie: http://xwords.sf.net/android.php. Aby zgłosić błędy, zasugerować funkcje, zaoferować pomoc itp., proszę o kontakt mailowy: xwords@eehouse.org.</string>
+    <string name="about_copyright">CrossWords dla Androida \nCopyright (C) 1998-2026 by Eric House. To wolne/otwarte oprogramowanie jest wydane na licencji GNU GPL.</string>
+    <string name="about_web">(Stary) podręcznik i kod źródłowy: http://xwords.sf.net/android.php. Aby zgłosić błąd, zaproponować funkcję, zaoferować pomoc itp., napisz na: xwords@eehouse.org.</string>
     <string name="xlator">[pusta]</string>
     <string name="about_credits">Ikony paska narzędzi wykonane przez Sarah Chu. Ikony paska nawigacyjnego Noun Project: \"archive\" wykonane przez Trendy; \"rematch\" wykonane przez Becris; i \"swap\" wykonane przez iconomania.</string>
     <string name="changes_title">Ostatnie zmiany</string>
@@ -393,22 +389,22 @@
     <string name="button_done">Gotowe</string>
     <string name="button_done_fmt">Zrobione z %1$s</string>
     <string name="pick_url_title_fmt">Szukaj w %1$s</string>
-    <string name="board_menu_pass">Przepuść</string>
+    <string name="board_menu_pass">Pasuj</string>
     <string name="not_again_archive">Archiwizacja wykorzystuje specjalną grupę zwaną \"Archiwum\" do przechowywania gotowych gier, które chcesz zachować. A ponieważ usunięcie całego archiwum jest łatwe, archiwizacja jest również doskonałym sposobem oznaczania gier do usunięcia - jeśli tak wolisz.
 \n
 \n(Usunięcie grupy Archiwum jest bezpieczne, ponieważ zostanie ona utworzona na nowo, gdy będzie potrzebna.)</string>
     <string name="button_move">Rusz się.</string>
     <string name="tilepick_all_fmt">Wybierz %1$d dla mnie</string>
     <string name="dict_browse_title_fmt">"%1$s (%2$d słów)"</string>
-    <string name="not_again_browse">Ten przycisk otwiera przeglądarkę listy słów na liście słów bieżącego gracza.</string>
-    <string name="not_again_browseall">Ten przycisk otwiera przeglądarkę listy słów na wybranej przez Ciebie liście słów.</string>
-    <string name="board_menu_file_email">E-mail do autora</string>
+    <string name="not_again_browse">Ten przycisk pozwala przeglądać ostatnio oglądaną listę słów.</string>
+    <string name="not_again_browseall">Ten przycisk pozwala wybrać, którą listę słów w bieżącym języku gry przeglądać.</string>
+    <string name="board_menu_file_email">Napisz do autora</string>
     <string name="email_author_subject">Komentarz o CrossWords</string>
     <string name="email_author_chooser">Wyślij komentarz przez</string>
-    <string name="email_body_rev_fmt">(Jeśli dotyczy, proszę podać wersję: \"%1$s\"; oraz markę/model telefonu lub tabletu: %2$s/%3$s.)</string>
+    <string name="email_body_rev_fmt">(Jeśli to istotne, podaj wersję CrossWords („%1$s”), markę i model („%2$s”) oraz wersję systemu (%3$s) swojego telefonu lub tabletu, a także swój devID (%4$s).)</string>
     <string name="bt_pick_clear_button">Usuń</string>
-    <string name="bt_pair_settings">Paruj więcej</string>
-    <string name="summary_wait_host">Oczekiwanie na połączenie[a]</string>
+    <string name="bt_pair_settings">Sparuj więcej</string>
+    <string name="summary_wait_host">Oczekiwanie na gości</string>
     <string name="summary_wait_guest">Nieodłączony</string>
     <string name="summary_gameover">Koniec gry</string>
     <string name="summary_conn">Gra w grę</string>
@@ -419,22 +415,22 @@
     <string name="sms_bad_proto_fmt">Wersja CrossWords na telefonie z numerem \"%1$s\" jest niezgodna z tą wersją do gry za pomocą wiadomości Data SMS. Jeden z Was może potrzebować aktualizacji, zanim będzie można kontynuować.</string>
     <string name="bt_resend_fmt">Wysyłanie przez Bluetooth do %1$s nie powiodło się; ponów próbę %3$d w ciągu %2$d sekund.</string>
     <string name="bt_fail_fmt">Przesyłanie przez Bluetooth do %1$s nie powiodło się zbyt wiele razy. Otwórz grę ponownie i spróbuj jeszcze raz.</string>
-    <string name="button_invite">Weryfikacja zaproszenia</string>
+    <string name="button_invite">Zaproś zaznaczonych</string>
     <string name="bt_invite_title">Zaproszenie Bluetooth</string>
     <string name="sms_invite_title">Zaproszenie SMS</string>
     <string name="p2p_invite_title">Zaproszenie bezpośrednie WiFi</string>
-    <string name="game_name_label">Nazwa nowej gry:</string>
+    <string name="game_name_label">Nazwa gry:</string>
     <string name="new_name_body_fmt">%1$s zaprosił cię do gry</string>
     <string name="button_sms_add">Importuj kontakt</string>
-    <string name="invite_p2p_desc_extra">Wyświetlane są tylko urządzenia, które są obecnie dostępne. Jeśli urządzenie w pobliżu nie pojawi się, upewnij się, czy WiFi jest włączone, czy CrossWords jest zainstalowane, a gra za pośrednictwem WiFi Direct jest włączona.</string>
-    <string name="warn_nomobile_fmt">Liczba %1$s dla %2$s nie jest numerem „mobilnym”. Czy mimo to zaimportować\?</string>
+    <string name="invite_p2p_desc_extra">Widoczne są tylko urządzenia, które są teraz dostępne. Jeśli urządzenia w pobliżu nie widać, upewnij się, że ma włączone WiFi, zainstalowane CrossWords i włączoną grę przez WiFi Direct.</string>
+    <string name="warn_nomobile_fmt">Numer %1$s dla %2$s nie jest numerem komórkowym. Zaimportować mimo to?</string>
     <string name="empty_sms_inviter">Ta lista jest pusta. Użyj przycisku \"Importuj kontakt\", aby dodać osoby, które chcesz zaprosić, a przycisku +, aby bezpośrednio wprowadzić numer telefonu.</string>
     <string name="empty_p2p_inviter">Obecnie nie ma urządzeń dostępnych poprzez WiFiDirect, które mają zainstalowany CrossWords.</string>
     <string name="get_sms_title">Ręczne wprowadzanie</string>
     <string name="get_sms_number">Numer telefonu urządzenia:</string>
     <string name="get_sms_name">Nazwa kontaktu (opcjonalne):</string>
     <string name="summary_conn_sms_fmt">Gra w grę z %1$s</string>
-    <string name="warn_unlimited">Jesteś pewien, że ten numer jest na koncie z nieograniczonymi SMS-ami\? Jeśli nie, stuknij opcję \"Anuluj\".</string>
+    <string name="warn_unlimited">Czy na pewno ten numer ma plan z nielimitowanymi SMS-ami? Jeśli nie, dotknij „Anuluj”.</string>
     <string name="remote_undone">Zdalne urządzenie cofnęło kolej.</string>
     <string name="menu_hint_prev">Poprzednia wskazówka</string>
     <string name="menu_hint_next">Następna wskazówka</string>
@@ -467,7 +463,7 @@
     <string name="confirm_sms_prompt">Włączyć grę przez Data SMS\?</string>
     <string name="confirm_sms_leave">Nie: pozostaw wyłączone</string>
     <string name="confirm_sms_unlimited">Tak: Mam nielimitowane SMS-y</string>
-    <string name="confirm_sms_willpay">Tak: Zapłacę wszystkie opłaty naliczone przez operatora</string>
+    <string name="confirm_sms_willpay">Tak: zapłacę wszystkie opłaty operatora</string>
     <string name="button_enable_sms">Włącz Data SMS</string>
     <string name="button_enable_bt">Włącz Bluetooth</string>
     <string name="button_later">Później</string>
@@ -494,7 +490,7 @@
     <string name="download_failed">Pobieranie nieudane</string>
     <string name="default_loc">Przechowuj listy słów wewnętrznie</string>
     <string name="default_loc_summary">(Nie w pamięci zewnętrznej/sdcard)</string>
-    <string name="download_path_title">Katalog pobrań</string>
+    <string name="download_path_title">Katalog publiczny</string>
     <string name="newgroup_label">Podaj nazwę nowej grupy:</string>
     <string name="list_group_delete">Usuń grupę</string>
     <string name="list_group_rename">Zmień nazwę grupy</string>
@@ -508,19 +504,23 @@
     <string name="square_tiles">Kwadratowe płytki</string>
     <string name="square_tiles_summary">Nawet jeśli mogą być wyższe</string>
     <string name="change_group">Przenieś wybrane gry do:</string>
-    <string name="not_again_newselect">Stuknięcie w grę otwiera ją.
-\n
-\nMożesz zamiast tego możesz stuknąć ikony po lewej stronie, aby wybrać lub odznaczyć gry, a następnie wykonać różne działania w wybranych grach, np. aby je usunąć, za pomocą menu lub „Paska zadań”</string>
+    <string name="not_again_newselect">Dotknięcie gry na liście otwiera ją.\n\nChyba że dotkniesz ikon po lewej. Tam zaznaczasz lub odznaczasz gry (albo grupy). \n\nGdy zaznaczysz jeden lub więcej elementów, użyj menu lub paska akcji, np. aby usunąć wszystkie zaznaczone gry.</string>
     <string name="not_again_backclears">Przycisk Wstecz usuwa wszystkie zaznaczenia zamiast wyjść. Naciśnij go ponownie, aby opuścić aplikację.</string>
     <plurals name="sel_games_fmt">
+        <item quantity="one">Zaznaczono jedną grę</item>
+        <item quantity="few">Zaznaczono %1$d gry</item>
+        <item quantity="many">Zaznaczono %1$d gier</item>
         <item quantity="other">Gry: %1$d</item>
     </plurals>
     <plurals name="sel_groups_fmt">
+        <item quantity="one">Zaznaczono jedną grupę</item>
+        <item quantity="few">Zaznaczono %1$d grupy</item>
+        <item quantity="many">Zaznaczono %1$d grup</item>
         <item quantity="other">Grupy: %1$d</item>
     </plurals>
     <string name="summary_thumbsize">Rozmiar miniaturki</string>
     <string name="thumb_off">Wyłączone</string>
-    <string name="dropped_dupe">Zaproszenie otrzymane, ale zignorowane: zostało już użyte do stworzenia gry.</string>
+    <string name="dropped_dupe">To zaproszenie zostało już użyte do utworzenia gry.</string>
     <string name="cur_menu_marker_fmt">%1$s (w użyciu)</string>
     <string name="board_menu_invite">Zaproś</string>
     <string name="enable_nfc">NFC jest wyłączone na tym urządzeniu. Możesz użyć Ustawienia systemu Android, aby ją włączyć.</string>
@@ -543,8 +543,9 @@
     </plurals>
     <plurals name="paste_done_fmt">
         <item quantity="one">Skopiowano jedno słowo</item>
-        <item quantity="few">Skopiowano jedno słowo</item>
-        <item quantity="many">Skopiowano jedno słowo</item>
+        <item quantity="few">Skopiowano %1$d słowa</item>
+        <item quantity="many">Skopiowano %1$d słów</item>
+        <item quantity="other">Skopiowano %1$d słów</item>
     </plurals>
     <string name="study_langpick">Twoje słowa na:</string>
     <string name="not_again_studycopy">Wybrane słowa zostaną skopiowane do schowka systemowego. Następnie można je wkleić do dowolnej aplikacji obsługującej wklejanie tekstu, np. aplikacji pocztowej.</string>
@@ -600,9 +601,10 @@
     <string name="prev_player">Twój przeciwnik</string>
     <string name="lmi_pass_fmt">%1$s minęło (0 punktów)</string>
     <plurals name="lmi_move_fmt">
-        <item quantity="one">%1$s zagrał %2$s za 1 punktów</item>
-        <item quantity="few"/>
-        <item quantity="many"/>
+        <item quantity="one">%1$s zagrywa %2$s za jeden punkt</item>
+        <item quantity="few">%1$s zagrywa %2$s za %3$d punkty</item>
+        <item quantity="many">%1$s zagrywa %2$s za %3$d punktów</item>
+        <item quantity="other">%1$s zagrywa %2$s za %3$d punktów</item>
     </plurals>
     <string name="lmi_phony_fmt">%1$s stracił swoją kolej</string>
     <string name="lmi_tiles_fmt">Płytki przypisane do %1$s</string>
@@ -622,7 +624,7 @@
     </plurals>
     <string name="err_dup_invite_fmt">Odrzucono zduplikowane zaproszenie: urządzenie \"%1$s\" już zaakceptowało zaproszenie do tej gry.</string>
     <string name="invite_multi_title">Zaproś wielu</string>
-    <string name="invite_multi_summary">Zaproś więcej niż jednego gracza na urządzenie zdalne</string>
+    <string name="invite_multi_summary">Pozwól zapraszać kilku graczy na jednym zdalnym urządzeniu</string>
     <string name="connection_via_label">Zmień komunikację przez</string>
     <string name="set_pref">Ukryj przyciski</string>
     <string name="waiting_rematch_title">Trwa rewanż</string>
@@ -632,43 +634,43 @@
     <string name="button_discard_changes">Odrzucać zmiany</string>
     <string name="disable_nags_title">Włącz przypomnienie</string>
     <string name="disable_nag_title">Wyłącz przypomnienie o grach sieciowych</string>
-    <string name="disable_nag_summary">Nie powiadamiaj mnie bez względu na to, jak długo była moja kolej</string>
+    <string name="disable_nag_summary">Nie powiadamiaj mnie, nawet jeśli moja kolej trwa długo</string>
     <string name="disable_nag_solo_title">Wyłącz przypomnienie o grze solo</string>
     <string name="confirm_get_locdict_fmt">Twoje urządzenie jest skonfigurowane na język %1$s. Chcesz pobrać listę słów, aby móc grać w CrossWords w %1$s\?</string>
     <string name="advanced">Dla debugowania</string>
-    <string name="advanced_summary">Nigdy nie powinieneś ich potrzebować...</string>
+    <string name="advanced_summary">Raczej nigdy nie będą Ci potrzebne…</string>
     <string name="dict_host">Adres URL pobierania listy słów kluczowych</string>
     <string name="logging_on">Włącz rejestrowanie</string>
     <string name="debug_features">Włącz funkcje debugowania</string>
-    <string name="debug_features_summary">Elementy menu itp. (Tylko wersje kompilacji)</string>
+    <string name="debug_features_summary">Elementy menu itp.</string>
     <string name="board_menu_game_netstats">Statystyki sieci</string>
     <string name="netstats_title">Statystyki gry sieciowej</string>
     <string name="name_dict_fmt">%1$s/%2$s</string>
     <string name="gamel_menu_writegit">Skopiuj informacje git do schowka</string>
-    <string name="nag_intervals">Przypomnienie w odstępach (1 minuty, 2 minut,...)</string>
-    <string name="enable_sms_toself_title">Akceptuj SMS do siebie</string>
+    <string name="nag_intervals">Odstępy przypomnień (minuty1,minuty2,…)</string>
+    <string name="enable_sms_toself_title">Kieruj Data SMS bezpośrednio do siebie</string>
     <string name="radio_name_gsm">GSM</string>
     <string name="radio_name_cdma">CDMA</string>
     <string name="game_summary_field_rowid">rowid (fizyczna lokalizacja wiersza)</string>
     <string name="game_summary_field_gameid">identyfikator gry</string>
     <string name="expl_update_url">Sprawdź aktualizację adresu URL</string>
     <string name="expl_relay_url">Adres URL przekaźnika internetowego interfejsu API</string>
-    <string name="pref_group_sms_title">Wyślij SMS</string>
+    <string name="pref_group_sms_title">Ustawienia Data SMS</string>
     <string name="pref_group_sms_summary">Preferencje związane z grą za pośrednictwem sms</string>
-    <string name="pref_group_relay_title">Wyślij przez przekaźnik</string>
+    <string name="pref_group_relay_title">Ustawienia internetu</string>
     <string name="pref_group_relay_summary">Preferencje związane grą przez Internet/przekaźnik</string>
     <string name="pref_item_update_summary">Uzyskaj pośrednie kompilacje</string>
     <string name="checking_title">Sprawdzanie</string>
     <string name="checking_for_fmt">Sprawdzanie listy słów w %1$s…</string>
-    <string name="db_store_done">Zapis na karcie SD kompletny.</string>
+    <string name="db_store_done">Eksport zakończony</string>
     <string name="confirm_drop_relay_bt">Funkcja Bluetooth działa tylko w przypadku urządzeń znajdujących się w pobliżu.</string>
     <string name="confirm_drop_relay_sms">Nie wszyscy operatorzy obsługują grę za pośrednictwem wiadomości Data SMS.</string>
     <string name="button_enable">Włącz</string>
-    <string name="not_again_comms_sms">Gra za pomocą wiadomości Data SMS wykorzystuje tę samą technologię, co „SMS-y”. Chociaż wiadomości są dla Ciebie niewidoczne, Twój operator uważa je za teksty, więc chcesz uniknąć tej funkcji, chyba że masz nieograniczony plan SMS-ów (lub budżet), tj. każdy operator na świecie z wyjątkiem Verizon i Sprint.</string>
-    <string name="not_again_comms_bt">Użyj Bluetooth, aby grać przeciwko pobliskiemu urządzeniu, które jest „sparowane” z Twoim.</string>
+    <string name="not_again_comms_sms">Gra przez Data SMS korzysta z tej samej technologii co zwykłe SMS-y. Choć te wiadomości są dla Ciebie niewidoczne, operator nalicza za nie opłaty jak za SMS-y, więc lepiej unikać tej funkcji, chyba że masz nielimitowane SMS-y (albo budżet). Android obsługuje tę funkcję tylko u operatorów GSM, czyli u wszystkich operatorów na świecie oprócz Verizon i Sprint.</string>
+    <string name="not_again_comms_bt">Użyj Bluetooth, aby grać z pobliskim urządzeniem sparowanym z Twoim.</string>
     <string name="not_again_comms_p2p">Użyj WiFi Direct, aby zagrać z pobliskim urządzeniem obsługującym WiFi Direct z zainstalowanym CrossWords.</string>
     <string name="str_no_hint_found">Nie można znaleźć żadnych ruchów</string>
-    <string name="show_sms_title">Pokaż wysyłanie/odbieranie SMS-ów</string>
+    <string name="show_sms_title">Pokazuj wysyłane i odbierane Data SMS</string>
     <string name="invite_copied">Zaproszenie gotowe do wklejenia</string>
     <string name="clip_label">Adres URL zaproszenia</string>
     <string name="not_again_clip_expl_fmt">Opcja \"%1$s\" kopiuje adres URL zaproszenia do Schowka. Wklej go do wybranej aplikacji i wyślij do znajomego.</string>
@@ -677,30 +679,28 @@
 \n(Tej akcji nie można cofnąć.)</string>
     <string name="list_item_select">Wybierz</string>
     <string name="list_item_deselect">Odznacz</string>
-    <string name="no_invites">Ta gra nie wysłała żadnych zaproszeń</string>
+    <string name="no_invites">Ta gra nie ma oczekujących zaproszeń.</string>
     <string name="after_restart">Ta zmiana zostanie zastosowana po ponownym uruchomieniu CrossWords.</string>
-    <string name="download_rationale">CrossWords potrzebuje dostępu do tymczasowej pamięci, aby zachować to, co zamierzasz pobrać.</string>
+    <string name="download_rationale">CrossWords potrzebuje dostępu do pamięci tymczasowej, aby zapisać to, co zamierzasz pobrać.</string>
     <string name="sms_invite_rationale">CrossWords potrzebuje zezwolenia na wysłanie zaproszenia za pośrednictwem Data SMS.</string>
-    <string name="dicts_storage_rationale">"CrossWords może przechowywać i odczytywać listy słów w obszarze pobierania urządzenia, ale wymaga pozwolenia na dostęp do nich.
-\n
-\nMożesz bezpiecznie odrzucić to uprawnienie,  jeśli nigdy nie będziesz pobierać listy słów z wyjątkiem słów  zawartych w CrossWords i nie zapisałeś ich wcześniej."</string>
+    <string name="dicts_storage_rationale">CrossWords może zapisywać i odczytywać listy słów w folderze Pobrane na urządzeniu, ale musi poprosić o uprawnienie dostępu do nich.\n\nMożesz bezpiecznie odmówić, jeśli nigdy nie będziesz pobierać list słów inaczej niż z poziomu CrossWords i nie zapisałeś ich tam wcześniej.</string>
     <string name="phone_state_rationale">Niektóre telefony mogą wymieniać wiadomości za pomocą SMS \"data\". CrossWords chciałby zaoferować tę opcję, ale musi najpierw zapytać urządzenie o siebie (aby dowiedzieć się, czy jest to telefon, a jeśli tak, to jaki typ.) 
 \n 
 \nJeśli urządzenie nie może wysyłać wiadomości data SMS (np. dlatego, że nie jest to telefon) lub nie chcesz grać za pomocą wiadomości SMS (np. dlatego, że płacisz za każdą wiadomość), możesz bezpiecznie, trwale odmówić zgody.</string>
     <string name="phone_lookup_rationale">Aby rozegrać reważ z użyciem Data SMS, CrossWords potrzebuje pozwolenia na dostęp do Twojego numeru telefonu.</string>
     <string name="phone_lookup_rationale_drop">Rewanż przez Data SMS nie jest możliwy bez tej zgody.</string>
     <string name="phone_lookup_rationale_others">Bez tego zezwolenia rewanż będzie kontynuowany, ale stworzy grę, w którą nie można grać przez Data SMS.</string>
-    <string name="contacts_rationale">CrossWords chce mieć dostęp do Twoich kontaktów, aby umieścić nazwy właścicieli numerów telefonów, które wysyłają zaproszenia przez Data SMS. Nadal będziesz mógł otrzymywać zaproszenia, jeśli nie udzielisz tego pozwolenia, ale wyświetli się tylko numer telefonu nadawcy.</string>
-    <string name="move_dict_rationale">Przechowywanie listy słów w obszarze pobierania wymaga zgody.</string>
+    <string name="contacts_rationale">CrossWords prosi o dostęp do kontaktów, aby przypisać nazwy do numerów telefonów, z których przychodzą zaproszenia przez Data SMS. Bez tego uprawnienia nadal możesz odbierać zaproszenia, ale zobaczysz tylko numer nadawcy.</string>
+    <string name="move_dict_rationale">Zapisanie listy słów w folderze Pobrane wymaga uprawnienia do pamięci.</string>
     <string name="remove_sms">Usuń SMS</string>
     <string name="sms_send_failed">Wysyłanie SMS nie powiodło się</string>
-    <string name="perms_rationale_title">Uprawnienia w systemie Android</string>
+    <string name="perms_rationale_title">Wyjaśnienie uprawnienia Androida</string>
     <string name="toast_no_permission">Pozwolenie nie zostało udzielone</string>
-    <string name="list_item_netstats">Połączenia…</string>
+    <string name="list_item_netstats">Połączenia</string>
     <plurals name="too_many_trade_fmt">
-        <item quantity="one">Zbyt wiele wybranych płytek. Wybierz tylko jeden.Zbyt wiele wybranych płytek. Wybierz nie więcej niż %1$d.Zbyt wiele wybranych płytek. Wybierz mniej niż %1$d.</item>
-        <item quantity="few"/>
-        <item quantity="many"/>
+        <item quantity="one">Zaznaczono za dużo płytek. Wybierz tylko jedną.</item>
+        <item quantity="few">Zaznaczono za dużo płytek. Wybierz nie więcej niż %1$d.</item>
+        <item quantity="many">Zaznaczono za dużo płytek. Wybierz nie więcej niż %1$d.</item>
         <item quantity="other"/>
     </plurals>
     <string name="button_scan">Skanuj ponownie</string>
@@ -709,20 +709,11 @@
         <item quantity="few">Sprawdzić na %1$d urządzenia, które chcesz uwzględnić w tej grze.</item>
         <item quantity="many">Sprawdzić na %1$d urządzenie, które chcesz uwzględnić w tej grze.</item>
     </plurals>
-    <string name="invite_bt_desc_postscript">"
-\n
-\n(Lista to sparowane urządzenia, na których CrossWords został wykryty za pomocą skanu.)"</string>
-    <string name="confirm_clear_bt_postscript">"
-\n
-\n(Ponownie można dodać tylko te urządzenia, które są w zasięgu Bluetooth.)"</string>
+    <string name="invite_bt_desc_postscript">\n\n(Lista zawiera sparowane urządzenia, na których skanowanie wykryło CrossWords.)</string>
+    <string name="confirm_clear_bt_postscript">\n\n(Ponownie dodać można tylko urządzenia w zasięgu Bluetooth.)</string>
     <string name="bt_scan_age_fmt">Ostatnio otrzymano od: %1$s</string>
     <string name="gameevent_channel_expl">Wydarzenia w grze</string>
-    <string name="not_again_emptybtscan">Jeśli skanowanie nie znajdzie oczekiwanego urządzenia:
-\n• Ponownie przeskanuj
-\n• Upewnij się, że Bluetooth jest włączony na drugim urządzeniu
-\n• Uruchom CrossWords na innym urządzeniu
-\n• Jeśli wszystko inne zawiedzie, uruchom ponownie urządzenie
-\n</string>
+    <string name="not_again_emptybtscan">Jeśli skanowanie nie znajdzie oczekiwanego urządzenia:\n • Najpierw po prostu zeskanuj ponownie\n • Upewnij się, że na drugim urządzeniu jest włączony Bluetooth\n • Uruchom CrossWords na drugim urządzeniu\n • Jeśli nic nie pomoże, uruchom ponownie to urządzenie</string>
     <plurals name="group_name_fmt">
         <item quantity="one">%1$s (%2$d gra)</item>
         <item quantity="few">%1$s (%2$d gier)</item>
@@ -735,12 +726,12 @@
     </plurals>
     <string name="vs_join">" przeciwko. "</string>
     <string name="peek_other">Pokaż płytkę poza kolejnością</string>
-    <string name="pick_faceup">Wybierz odkryte płytki</string>
+    <string name="pick_faceup">Wybieraj odkryte płytki</string>
     <string name="menu_juggle">Wymieszaj płytki</string>
     <string name="pct_suffix">" %."</string>
     <string name="add_to_study_fmt">Dodaj %1$s do listy nauki</string>
     <string name="title_studyon">Włącz listę nauki</string>
-    <string name="gamel_menu_study">Lista do nauczenia…</string>
+    <string name="gamel_menu_study">Lista do nauki</string>
     <string name="add_done_fmt">%1$s dodane do %2$s listy do nauki</string>
     <string name="studylist_title_fmt">Lista do nauki dla %1$s</string>
     <plurals name="strd_robot_traded_fmt">
@@ -763,18 +754,13 @@
         <item quantity="many">Sprawdź %1$d numery telefonów, które chcesz zaprosić do nowej gry, a następnie stuknij \"%2$s\".</item>
     </plurals>
     <plurals name="groups_confirm_del_games_fmt">
-        <item quantity="one">"
-\n
-\n(jedna gra zostanie również usunięta.)"</item>
-        <item quantity="few">"
-\n
-\n(%1$d gry zostaną również usunięte.)"</item>
-        <item quantity="many">"
-\n
-\n(%1$d gier zostanie również usuniętych.)"</item>
+        <item quantity="one">\n\n(Zostanie też usunięta jedna gra.)</item>
+        <item quantity="few">\n\n(Zostaną też usunięte %1$d gry.)</item>
+        <item quantity="many">\n\n(Zostanie też usuniętych %1$d gier.)</item>
+        <item quantity="other">\n\n(Zostanie też usuniętych %1$d gier.)</item>
     </plurals>
     <string name="invit_expl_usrsms_fmt">Zaproszenie wysłane przez SMS na %1$s</string>
-    <string name="sms_invite_flakey">Ta opcja uruchamia domyślną aplikację SMS z zaproszeniem gotowym do wysłania -- gdy działa. Każda aplikacja SMS jest inna, a niektóre nie współpracują.</string>
+    <string name="sms_invite_flakey">Ta opcja otwiera domyślną aplikację SMS z zaproszeniem gotowym do wysłania – jeśli zadziała. Każda aplikacja SMS działa inaczej, a niektóre nie współpracują.</string>
     <string name="sms_invite_fail">Nie można uruchomić aplikacji SMS</string>
     <string name="msg_dev_deleted_fmt">Gra o nazwie \"%1$s\" została usunięta na innym urządzeniu. Nie będziesz mógł grać dalej.</string>
     <string name="invite_choice_user_sms">SMS (tekstowe)</string>
@@ -796,7 +782,7 @@
     <string name="pause_title">Pauza gry</string>
     <string name="dup_minutes_label">Minuty na rundę</string>
     <string name="pause_notify_fmt">Gracz %1$s zatrzymał tę grę.</string>
-    <string name="pause_expl_hint">Czemu to robię</string>
+    <string name="pause_expl_hint">Dlaczego to robię</string>
     <string name="game_unpaused_title">Gra odpauzowana</string>
     <string name="bonus_w3x_summary">3W</string>
     <string name="bonus_l3x_summary">3L</string>
@@ -816,4 +802,399 @@
     <string name="langUnknownFmt">Nieznane (%1$s)</string>
     <string name="invites_unsent">Ta gra jest skonfigurowana w taki sposób, że oczekuje zdalnego gracza. \n\nCzy chcesz kogoś zaprosić?</string>
     <string name="confirm_del_after_rematch_fmt">Rewanż ukończony.\n\nCzy chcesz teraz usunąć ukończąoną grę %1$s? \n\n(Ta akcja nie może zostać cofnięta.)</string>
+    <string name="phonies_label">Niepoprawne słowa</string>
+    <string name="enable_pending_count_title">Pokaż oczekujące wiadomości</string>
+    <string name="servicedesc">Do przesyłania ruchów CrossWords</string>
+    <string name="duplicate_check">Tryb duplikatowy</string>
+    <string name="dup_tag">Dup</string>
+    <string name="dupe_title_fmt">%1$s (dup.)</string>
+    <string name="str_submit_confirm">Wysłać bieżący ruch?\n</string>
+    <string name="offerdupmode_title">Graj w „trybie duplikatowym”</string>
+    <string name="unhide_dupmode_title">Pokaż opcje trybu duplikatowego</string>
+    <string name="name_concat_dup">" i "</string>
+    <string name="dup_timer_expl">Liczniki trybu duplikatowego działają</string>
+    <string name="dup_notif_title">Licznik czasu działa</string>
+    <string name="board_menu_game_pause">Wstrzymaj</string>
+    <string name="board_menu_game_unpause">Wznów</string>
+    <string name="dup_moved">Tura duplikatowa zakończona. Wyniki:\n</string>
+    <string name="dup_onescore_fmt">%1$s: %2$d pkt\n</string>
+    <string name="unpause_title">Wznowienie gry</string>
+    <string name="pause_save_msg">Zapamiętaj wiadomość</string>
+    <string name="pause_forget_msg">Zapomnij wiadomość</string>
+    <string name="history_pause_fmt">Wstrzymał(a): %1$s.</string>
+    <string name="history_msg_fmt">Wiadomość: %1$s.</string>
+    <string name="history_autopause">Wstrzymano automatycznie.</string>
+    <string name="list_item_markbad">Oznacz jako uszkodzoną</string>
+    <string name="unsafe_open_disregard">Otwórz mimo to</string>
+    <string name="gamel_menu_logs">Logi debugowania</string>
+    <string name="gamel_menu_logstore_on">Włącz zapisywanie logów</string>
+    <string name="gamel_menu_logstore_off">Wyłącz zapisywanie logów</string>
+    <string name="gamel_menu_logstore_clear">Wyczyść zapisane logi</string>
+    <string name="logstore_notdumped">Nie można zapisać logów</string>
+    <string name="logstore_cleared_fmt">Usunięte wpisy logów: %1$d</string>
+    <string name="lang_name_hungarian">Węgierski</string>
+    <string name="phonies_block">Blokuj niepoprawne słowa</string>
+    <string name="invite_subject">Zagrajmy w CrossWords</string>
+    <string name="mqtt_host">Host internetu/MQTT</string>
+    <string name="mqtt_port">Port MQTT</string>
+    <string name="mqtt_qos">QoS MQTT</string>
+    <string name="invite_choice_mqtt">Internet</string>
+    <string name="mqtt_invite_title">Zaproszenie MQTT</string>
+    <string name="cellline">Obramowanie pól</string>
+    <string name="button_useconfig">Zastosuj filtr</string>
+    <string name="button_addBlank">+Blank</string>
+    <string name="show_tiles_button">Pokaż płytki</string>
+    <string name="show_tiles_menu">‌Pokaż płytki</string>
+    <string name="show_tiles_title_fmt">Płytki dla %1$s</string>
+    <string name="pat_starts_with">Zaczyna się od</string>
+    <string name="pat_contains">Zawiera</string>
+    <string name="pat_ends_with">Kończy się na</string>
+    <string name="pat_col_anyorder">Dowolna kolejność</string>
+    <string name="tiles_header_face">Litera</string>
+    <string name="tiles_header_count">Liczba</string>
+    <string name="tiles_header_value">Wartość</string>
+    <string name="alrt_bad_filter">Nie można zastosować filtra.</string>
+    <string name="filter_title_fmt">Wczytywanie %1$s…</string>
+    <string name="filter_progress_fmt">Przetwarzanie słów: %1$d</string>
+    <string name="new_feature_title">Nowa funkcja</string>
+    <string name="button_faq">Pokaż FAQ</string>
+    <string name="password_hint">(Opcjonalnie)</string>
+    <string name="about_devid_fmt">ID urządzenia: %1$s</string>
+    <string name="game_summary_field_created">Data utworzenia</string>
+    <string name="disable_bt">Wyłącz grę przez Bluetooth</string>
+    <string name="disable_bt_summary">Wyłącz całą komunikację Bluetooth</string>
+    <string name="how_tab">Jak wysłać zaproszenie?</string>
+    <string name="radio_who">Kto?</string>
+    <string name="radio_how">Jak?</string>
+    <string name="word_to_clip_fmt">Skopiowano „%1$s”</string>
+    <string name="button_disable_bt">Wyłącz grę przez Bluetooth</string>
+    <string name="recovered_group">Odzyskane gry</string>
+    <string name="gamel_menu_knownplyrs">Znani gracze</string>
+    <string name="knowns_mqtt_fmt">DevID MQTT: %1$s</string>
+    <string name="knowns_bt_fmt">Nazwa Bluetooth: %1$s</string>
+    <string name="knowns_bta_fmt">Adres Bluetooth: %1$s</string>
+    <string name="knowns_smsphone_fmt">Telefon SMS: %1$s</string>
+    <string name="player_edit_name">Zmień nazwę</string>
+    <string name="title_invite_history">Wysłane zaproszenia</string>
+    <string name="invite_choice_qrcode">Kod QR</string>
+    <string name="waiting_host_title">Oczekiwanie na gospodarza</string>
+    <string name="about_btaddr_fmt">Adres MAC BT: %1$s</string>
+    <string name="remote_msg_title">Wiadomość zdalna</string>
+    <string name="newgame_radio_known">Zaproś znanego gracza</string>
+    <string name="newgame_radio_unknown">Zaproś nowego gracza</string>
+    <string name="newgame_invite_fmt">Rozpocznij grę z: %1$s</string>
+    <string name="newgame_open_game">Rozpocznij grę</string>
+    <string name="newgame_configure_game">Skonfiguruj grę</string>
+    <string name="knowns_ts_fmt">Najnowsza gra: %1$s</string>
+    <string name="values_faces">Tylko litery</string>
+    <string name="values_values">Tylko wartości</string>
+    <string name="values_both">Litery i wartości</string>
+    <string name="newgame_reinvite">Zaproś ponownie</string>
+    <string name="no_dict_for_move_title">Utracono przychodzący ruch</string>
+    <string name="tray_size">Płytki na półce</string>
+    <string name="cellline_width">Grubość obramowania pól</string>
+    <string name="theme_which">Motyw kolorów planszy</string>
+    <string name="color_use_theme_light">Użyj jasnego motywu</string>
+    <string name="color_use_theme_dark">Użyj ciemnego motywu</string>
+    <string name="color_theme_edit_light">Edytuj jasny motyw</string>
+    <string name="color_theme_edit_dark">Edytuj ciemny motyw</string>
+    <string name="prefs_copy_light">Kopiuj jasny motyw</string>
+    <string name="prefs_copy_dark">Kopiuj ciemny motyw</string>
+    <string name="theme_data_success">Motyw skopiowany do schowka</string>
+    <string name="button_apply_config">Importuj</string>
+    <string name="button_settings">Ustawienia</string>
+    <string name="email_logs_msg">Logi w załączniku</string>
+    <string name="email_logs_subject">Logi CrossWords</string>
+    <string name="email_logs_chooser">Wyślij logi przez</string>
+    <string name="gamel_menu_logstore_email">Wyślij logi e-mailem</string>
+    <string name="logstore_dumping_fmt">Kompresowanie wpisów logów: %1$d</string>
+    <string name="button_send_logs">Wyślij do autora</string>
+    <string name="lang_name_romanian">Rumuński</string>
+    <string name="dict_lang_avail">(Dostępne: %1$d)</string>
+    <string name="dict_lang_inst">(Zainstalowane: %1$d)</string>
+    <string name="dict_lang_inst_and_avail">(Zainstalowane: %1$d; dostępne: %2$d)</string>
+    <string name="byod_failure">Nie udało się pobrać %1$s.</string>
+    <string name="button_open_dict">Otwórz</string>
+    <string name="bonus_l4x_summary">4L</string>
+    <string name="bonus_w4x_summary">4W</string>
+    <string name="bonus_l4x">Poczwórna litera</string>
+    <string name="bonus_w4x">Poczwórne słowo</string>
+    <string name="lang_name_finnish">Fiński</string>
+    <string name="skip_mqtt_add_title">Pomiń dodawanie MQTT</string>
+    <string name="newgame_drop_mqtt">Usuń internet</string>
+    <string name="button_enable_mqtt">Włącz grę przez internet</string>
+    <string name="button_disable_mqtt">Wyłącz grę przez internet</string>
+    <string name="show_note_menu_fmt">O %1$s</string>
+    <string name="button_ask">Zapytaj</string>
+    <string name="button_deny">Odmów</string>
+    <string name="db_store_failed">Eksport nie powiódł się</string>
+    <string name="gamel_menu_backup">Kopia zapasowa/przywracanie</string>
+    <string name="gamel_menu_storedb">Eksportuj dane aplikacji</string>
+    <string name="gamel_menu_loaddb">Importuj dane aplikacji</string>
+    <string name="archive_button_store">Eksportuj</string>
+    <string name="archive_button_load">Importuj</string>
+    <string name="archive_title_colors">Kolory planszy</string>
+    <string name="archive_title_settings">Ustawienia</string>
+    <string name="archive_title_games">Gry i dane</string>
+    <string name="button_pick_again">Wybierz ponownie</string>
+    <string name="archive_filename_fmt">CrossWords-backup-%1$s.zip</string>
+    <string name="menu_net_stat">Stan sieci</string>
+    <string name="menu_net_url">Kopiuj URL</string>
+    <string name="menu_about_peers">Stan urządzeń</string>
+    <string name="button_invite_history">Historia</string>
+    <string name="games_menu_copyDevid">Kopiuj devID MQTT</string>
+    <string name="title_pasteDevid">DevID MQTT zapraszanego</string>
+    <string name="games_menu_setDevid">Ustaw devID MQTT</string>
+    <string name="set_devid_title">Nowy devID MQTT</string>
+    <string name="wordlist_custom_note">(Własna)</string>
+    <string name="gamel_menu_restart">Uruchom aplikację ponownie</string>
+    <string name="summary_game_gone">Zdalna gra usunięta</string>
+    <string name="ro_same">Tak jak w tej grze</string>
+    <string name="ro_low_score_first">Zaczyna gracz z najniższym wynikiem</string>
+    <string name="ro_high_score_first">Zaczyna gracz z najwyższym wynikiem</string>
+    <string name="ro_juggle">Losowo</string>
+    <string name="title_rematch_order">Kolejność graczy w rewanżu</string>
+    <string name="ro_no_default">Pytaj za każdym razem</string>
+    <string name="peers_info_pending">Odpytywanie serwera…</string>
+    <string name="no_peers_info">Brak informacji o urządzeniach</string>
+    <string name="button_refresh">Odśwież</string>
+    <string name="sort_by_date_label">Najnowsze najpierw</string>
+    <string name="selfName">To urządzenie</string>
+    <string name="prefs_board_buttons">Przyciski planszy</string>
+    <string name="disable_dicts_button_title">Wyłącz przycisk list słów</string>
+    <string name="disable_flip_button_title">Wyłącz przycisk obracania planszy</string>
+    <string name="disable_shuffle_button_title">Wyłącz przycisk mieszania płytek</string>
+    <string name="disable_undo_button_title">Wyłącz przycisk cofania ruchu</string>
+    <string name="disable_chat_button_title">Wyłącz przycisk czatu</string>
+    <string name="disable_values_button_title">Wyłącz przycisk wartości płytek</string>
+    <string name="buttonYesAnd">Tak i zapisz</string>
+    <string name="tile_back_recent">Tło płytki, ostatni ruch</string>
+    <string name="title_url_scheme">Schemat dla interfejsów Web API</string>
+    <string name="url_scheme_default">Użyj domyślnego ustawienia systemu</string>
+    <string name="url_scheme_http">Wymuś http</string>
+    <string name="url_scheme_https">Wymuś https</string>
+    <string name="lang_name_basque">Baskijski</string>
+    <string name="gamel_menu_legalPhonies">Dozwolone niepoprawne słowa</string>
+    <string name="gamel_menu_clearLPs">Wyczyść wszystko</string>
+    <string name="gamel_menu_listLPs">Pokaż wszystko</string>
+    <string name="legalphonies_title_fmt">Dozwolone niepoprawne słowa dla %1$s</string>
+    <string name="gamel_menu_logstore_prune">Przytnij zapisane logi</string>
+    <string name="gamel_menu_stats">Statystyki</string>
+    <string name="gamel_menu_statsShow">Pokaż</string>
+    <string name="gamel_menu_statsClear">Wyczyść</string>
+    <string name="statsCopiedToast">Statystyki skopiowane do schowka</string>
+    <string name="movechecker_name">Sprawdzanie ruchów</string>
+    <string name="kaservice_title">Sprawdzanie ruchów CrossWords</string>
+    <string name="hide_notify_button">Przejdź do „Pokaż powiadomienia”</string>
+    <string name="ksconfig_killed_title">Sprawdzanie ruchów zatrzymane</string>
+    <string name="ksconfig_killed_body_fmt">Działało przez %1$d godz. %2$02d min</string>
+    <string name="prefs_net_kaservice_summary">Włącz sprawdzanie ruchów</string>
+    <string name="ka_menuwhen_never">Nigdy</string>
+    <string name="ka_menuwhen_available">Gdy dostępne</string>
+    <string name="ka_menuwhen_running">Gdy działa</string>
+    <string name="ka_menuwhen_always">Zawsze</string>
+    <string name="button_show_ka">Więcej informacji</string>
+    <string name="pref_item_allowMulti_title">Zezwalaj na powtarzające się ID gier</string>
+    <string name="gamel_menu_mqtt">MQTT</string>
+    <string name="games_menu_pingMqtt">Ping</string>
+    <string name="games_menu_mqttStats">Statystyki połączenia</string>
+    <string name="about_branch_fmt">Gałąź: %1$s</string>
+    <string name="gesture_margins_ignore">Rysuj planszę na całą szerokość</string>
+    <plurals name="invite_p2p_desc_fmt">
+        <item quantity="one">Wybierz nazwę urządzenia WiFi Direct, które chcesz zaprosić do nowej gry, a potem dotknij „%2$s”.</item>
+        <item quantity="few">Wybierz %1$d nazwy urządzeń WiFi Direct, które chcesz zaprosić do nowej gry, a potem dotknij „%2$s”.</item>
+        <item quantity="many">Wybierz %1$d nazw urządzeń WiFi Direct, które chcesz zaprosić do nowej gry, a potem dotknij „%2$s”.</item>
+        <item quantity="other">Please select the %1$d WiFiDirect device names you
+      want to invite to your new game, then tap “%2$s”.</item>
+    </plurals>
+    <plurals name="groups_confirm_del_fmt">
+        <item quantity="one">Czy na pewno chcesz usunąć grupę %1$s?</item>
+        <item quantity="few">Czy na pewno chcesz usunąć grupy %1$s?</item>
+        <item quantity="many">Czy na pewno chcesz usunąć grupy %1$s?</item>
+        <item quantity="other">Are you sure you want to delete
+      the groups %1$s?</item>
+    </plurals>
+    <plurals name="lmi_trade_fmt">
+        <item quantity="one">%1$s wymienia jedną płytkę</item>
+        <item quantity="few">%1$s wymienia %2$d płytki</item>
+        <item quantity="many">%1$s wymienia %2$d płytek</item>
+        <item quantity="other">%1$s traded %2$d tiles</item>
+    </plurals>
+    <plurals name="resent_msgs_fmt">
+        <item quantity="one">Wysłano ponownie jeden ruch</item>
+        <item quantity="few">Wysłano ponownie %1$s ruchy</item>
+        <item quantity="many">Wysłano ponownie %1$s ruchów</item>
+        <item quantity="other">%1$s moves resent</item>
+    </plurals>
+    <plurals name="bt_scan_progress_fmt">
+        <item quantity="one">Szukanie CrossWords</item>
+        <item quantity="few">Szukanie CrossWords na %1$d sparowanych urządzeniach</item>
+        <item quantity="many">Szukanie CrossWords na %1$d sparowanych urządzeniach</item>
+        <item quantity="other">Scanning for CrossWords on %1$d paired devices</item>
+    </plurals>
+    <plurals name="confirm_clear_bt_fmt">
+        <item quantity="one">Czy na pewno chcesz zapomnieć zaznaczone urządzenie?</item>
+        <item quantity="few">Czy na pewno chcesz zapomnieć %1$d zaznaczone urządzenia?</item>
+        <item quantity="many">Czy na pewno chcesz zapomnieć %1$d zaznaczonych urządzeń?</item>
+        <item quantity="other">Are you sure you want to forget %1$d
+      checked devices?</item>
+    </plurals>
+    <string name="enable_pending_count_summary">Pokazuj liczbę jeszcze niepotwierdzonych</string>
+    <string name="offerdupmode_sum">(Eksperymentalne!!!) Tryb gry, w którym wszyscy gracze mają te same płytki</string>
+    <string name="unhide_dupmode_summary">(Na razie jest zbyt eksperymentalny)</string>
+    <string name="lmi_tiles_dup">Wszyscy gracze dostali te same płytki</string>
+    <string name="lmi_pass_dup">Żaden gracz nie znalazł ruchu (wszyscy spasowali)</string>
+    <string name="lmi_trade_dup_fmt">Wymieniono płytki wszystkich graczy: %1$d</string>
+    <string name="lmi_move_one_dup_fmt">%1$s wygrywa tę rundę słowem %2$s za %3$d pkt</string>
+    <string name="lmi_move_tie_dup_fmt">Gracze %1$s remisują, każdy ma %2$d pkt. Zagrano %3$s.</string>
+    <string name="dup_paused_expl">Powiadomienia o wstrzymaniu i wznowieniu gier</string>
+    <string name="dup_notif_title_fmt">Masz czas na ruch do %1$s.</string>
+    <string name="pause_expl">Wstrzymanie tej gry zatrzyma liczniki czasu i ukryje grę na wszystkich urządzeniach.</string>
+    <string name="unpause_expl">Wznowienie tej gry ponownie uruchomi liczniki czasu na wszystkich urządzeniach.</string>
+    <string name="dup_traded_fmt">Nikt nie wykonał ruchu; wymieniono płytki: %1$d</string>
+    <string name="unpause_notify_fmt">Gracz %1$s wznowił tę grę.</string>
+    <string name="pause_notify_expl_fmt">Gracz %1$s wstrzymał tę grę z wyjaśnieniem: %2$s</string>
+    <string name="unpause_notify_expl_fmt">Gracz %1$s wznowił tę grę z wyjaśnieniem: %2$s</string>
+    <string name="history_unpause_fmt">Wznowiono po %2$s, wznowił(a): %1$s.</string>
+    <string name="word_blocked_by_phony">Słowa nie ma na liście słów %2$s: %1$s.</string>
+    <string name="logstore_dumped_fmt">Logi zapisano w pliku %1$s</string>
+    <string name="no_tiles_exist">Nie da się ułożyć „%1$s” z płytek %2$s.</string>
+    <string name="expl_mqtt_url">URL nowego API przekaźnika opartego na MQTT</string>
+    <string name="filter_sum_pat_fmt">Pokazano: %1$s, długość %2$d–%3$d (słowa: %4$d)</string>
+    <string name="error_min_gt_max">Minimalna długość nie może być większa niż maksymalna.</string>
+    <string name="pick_tiles_title_fmt">Wybierz płytki, którymi zapisać „%1$s”</string>
+    <string name="invit_expl_player_fmt">Zaproszenie przekazano przez MQTT/internet do znanego gracza „%1$s” dnia %2$s.</string>
+    <string name="qrcode_invite_summary">Kod QR, który przeciwnik może zeskanować</string>
+    <string name="local_invite_summary">Jeśli przeciwnik jest w pobliżu…</string>
+    <plurals name="warn_bt_games_fmt">
+        <item quantity="one">\n\n(Masz jedną aktywną grę przez Bluetooth.)</item>
+        <item quantity="few">\n\n(Masz %1$d aktywne gry przez Bluetooth.)</item>
+        <item quantity="many">\n\n(Masz %1$d aktywnych gier przez Bluetooth.)</item>
+        <item quantity="other">\n\n(You have %1$d active games using Bluetooth.)</item>
+    </plurals>
+    <string name="download_path_hint">Np. tam, gdzie zapisywane są załączniki e-mail</string>
+    <string name="knowns_dup_name_fmt">Nie można zmienić nazwy z „%1$s” na „%2$s”. Czy nazwa „%2$s” jest już używana?</string>
+    <plurals name="waiting_title_fmt">
+        <item quantity="one">Oczekiwanie na gracza</item>
+        <item quantity="few">Oczekiwanie na %1$d graczy</item>
+        <item quantity="many">Oczekiwanie na %1$d graczy</item>
+        <item quantity="other">Waiting for %1$d players</item>
+    </plurals>
+    <string name="dict_avail_fmt">Dotknij, aby pobrać listę słów „%1$s”</string>
+    <string name="choose_expl_known">LUB zacznij grę z kimś, z kim już grałeś, bez zaproszenia</string>
+    <string name="no_dict_for_move_fmt">Dotknij, aby pobrać listę słów %1$s i odzyskać ruch</string>
+    <string name="choose_expl_default_solo">Zacznij grę solo z obecnymi ustawieniami domyślnymi</string>
+    <string name="choose_expl_default_net">Zacznij grę sieciową z obecnymi ustawieniami domyślnymi</string>
+    <string name="str_bonus_all_fmt">Bonus za użycie %1$d płytek: 50\n</string>
+    <string name="byod_success">Pobieranie %1$s zakończone. Możesz je teraz otworzyć.</string>
+    <string name="old_apks_deleted_fmt">Usunięte stare pliki APK aktualizacji: %1$d</string>
+    <string name="skip_mqtt_add_summary">NIE próbuj wysyłać wszystkich wiadomości przez MQTT</string>
+    <string name="disable_mqtt">Wyłącz grę przez internet</string>
+    <string name="disable_mqtt_summary">Wyłącz całą komunikację przez internet (MQTT)</string>
+    <string name="warn_mqtt_later">Grę przez internet możesz włączyć teraz lub później.</string>
+    <string name="warn_mqtt_remove">Możesz włączyć grę przez internet teraz albo usunąć ją z tej gry.</string>
+    <plurals name="warn_mqtt_games_fmt">
+        <item quantity="one">\n\n(Masz teraz jedną aktywną grę przez internet.)</item>
+        <item quantity="few">\n\n(Masz teraz %1$d aktywne gry przez internet.)</item>
+        <item quantity="many">\n\n(Masz teraz %1$d aktywnych gier przez internet.)</item>
+        <item quantity="other">\n\n(You have %1$d active games using the internet now.)</item>
+    </plurals>
+    <string name="archive_expl_store">Wybierz, które dane lub ustawienia CrossWords chcesz zapisać.</string>
+    <string name="archive_expl_load_fmt">Które dane aplikacji CrossWords zastąpić danymi z pliku „%1$s”?</string>
+    <string name="archive_expl_colors">Kolory na planszy, np. nazw graczy i pól premiowych</string>
+    <string name="archive_expl_settings">Wszystkie ustawienia aplikacji oprócz kolorów, np. domyślny język i rozmiar miniatur</string>
+    <string name="archive_expl_games">Wszystkie gry i inne dane identyfikujące Twoje urządzenie.</string>
+    <string name="backup_bad_file_fmt">Plik „%1$s” nie zawiera kopii zapasowej CrossWords.</string>
+    <string name="not_again_archivecheck_fmt">Zaznacz pole „%1$s”, aby przenieść tę grę do grupy %2$s.</string>
+    <string name="not_again_deletecheck_fmt">Zaznacz pole „%1$s”, aby usunąć tę grę.</string>
+    <string name="nearbydev_rationale">CrossWords potrzebuje uprawnienia do urządzeń w pobliżu, aby korzystać z Bluetooth.</string>
+    <string name="missing_host_fmt">(Gospodarz to znany gracz o nazwie „%1$s”.)</string>
+    <string name="badMQTTDevIDFmt">Nieprawidłowy devID MQTT \"%1$s\". Spróbuj ponownie.</string>
+    <string name="reboot_after_setFmt">DevID MQTT zmieniony na \"%1$s\".\n\nUruchamianie ponowne, aby go użyć.</string>
+    <string name="no_restore_on_9">Import nie działa na Androidzie 9.</string>
+    <string name="expl_rematch_order">Wybierz kolejność graczy w nowej grze</string>
+    <string name="sub_seven_allowed">Pozwól wymieniać, gdy zostało mniej niż siedem płytek</string>
+    <string name="prefs_board_buttons_summary">Wyłącz przyciski, których nie używasz</string>
+    <string name="disable_dicts_button_summary">Ukryj przycisk otwierający bieżącą listę słów</string>
+    <string name="disable_flip_button_summary">Ukryj przycisk obracający planszę po przekątnej</string>
+    <string name="disable_shuffle_button_summary">Ukryj przycisk mieszający płytki na półce</string>
+    <string name="disable_undo_button_summary">Ukryj przycisk usuwający lub zastępujący rozpoczęty ruch</string>
+    <string name="disable_chat_button_summary">Ukryj przycisk otwierający czat</string>
+    <string name="disable_values_button_summary">Ukryj przycisk pokazujący wartości płytek</string>
+    <plurals name="yesAndMsgFmt">
+        <item quantity="one">(Jeśli wybierzesz przycisk „%1$s”, nie zapytamy Cię ponownie o to słowo.)</item>
+        <item quantity="few">(Jeśli wybierzesz przycisk „%1$s”, nie zapytamy Cię ponownie o te słowa.)</item>
+        <item quantity="many">(Jeśli wybierzesz przycisk „%1$s”, nie zapytamy Cię ponownie o te słowa.)</item>
+        <item quantity="other">
+        (If you choose the “%1$s” button you will not be asked about these words again.)
+      </item>
+    </plurals>
+    <string name="expl_log_prune_hours">Ile godzin logów przechowywać</string>
+    <string name="statsClearConfirm">Czy na pewno chcesz trwale usunąć statystyki?</string>
+    <string name="kaservice_content">CrossWords pozostaje aktywny, aby sprawdzać ruchy zdalnych graczy. Dotknij, aby dowiedzieć się więcej.</string>
+    <string name="ksconfig_notrunning">Sprawdzanie ruchów nie jest teraz uruchomione.</string>
+    <string name="ksconfig_disabled">Sprawdzanie ruchów jest teraz wyłączone.</string>
+    <string name="expl_ka_hours">Przez ile godzin pozostawać aktywnym</string>
+    <string name="title_ka_menuwhen">Włącz pozycję menu Sprawdzanie ruchów</string>
+    <plurals name="hours_fmt">
+        <item quantity="one">Jedna godzina</item>
+        <item quantity="few">%1$d godziny</item>
+        <item quantity="many">%1$d godzin</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <string name="show_kaservicedied_title">Powiadamiaj, gdy sprawdzanie ruchów się zatrzyma</string>
+    <string name="pref_item_allowMulti_summary">Zwykle oznacza to przyjmowanie zaproszeń z tego samego urządzenia</string>
+    <string name="have_mtqq_games_fmt">Liczba moich gier przez MQTT: %1$d</string>
+    <string name="qos_prefs_default_expl_fmt">Użyj ustawienia zalecanego przez broker MQTT (obecnie %1$s)</string>
+    <string name="ping_result_fmt">Ping przez %1$s trwał %2$d ms.</string>
+    <string name="gesture_margins_title">Gdy włączona jest nawigacja gestami</string>
+    <string name="gesture_margins_shrink">Zmniejsz planszę, aby pominąć marginesy</string>
+    <string name="dup_client_sent">To urządzenie wysłało swoje ruchy do gospodarza. Gdy wszystkie urządzenia wyślą ruchy, znów będzie Twoja kolej.</string>
+    <string name="dup_host_received_fmt">Graczy, którzy zgłosili ruchy: %1$d z %2$d. Gdy wszystkie ruchy dotrą, znów będzie Twoja kolej.</string>
+    <string name="autopause_expl_fmt">Czas w grze „%1$s” minął bez żadnego ruchu, więc gra została dla Ciebie wstrzymana.</string>
+    <string name="unsafe_open_warning">Ta gra nie została poprawnie zamknięta przy ostatnim otwarciu. \n\nTak się dzieje, gdy CrossWords zostanie wymuszenie zamknięty, ale gra może też być uszkodzona i spowodować awarię po otwarciu. Jeśli tak się stanie, możesz ją usunąć.</string>
+    <string name="logstore_clear_confirm">Czy na pewno chcesz usunąć logi debugowania? Tej operacji nie można cofnąć.</string>
+    <string name="not_again_comms_mqtt">W internecie działa serwer, który przekazuje wiadomości między urządzeniami z CrossWords. Działa zawsze, gdy masz w pełni sprawne połączenie z internetem, ale w sieciach WiFi z ograniczeniami mogą wystąpić problemy.</string>
+    <string name="new_feature_filter">Możesz filtrować listy słów według tego, od czego słowa się zaczynają, na co się kończą lub co zawierają. Filtry otworzysz, dotykając strzałki rozwijania w prawym górnym rogu okna.\n\nWięcej przeczytasz w FAQ – dotknij przycisku poniżej.</string>
+    <string name="about_vers_fmt2">Informacje o kompilacji: \n\tWariant: %1$s \n\tNazwa wersji: %2$s \n\tKod wersji: %3$d \n\tRewizja źródła (Git): %4$s \n\tZbudowano: %5$s</string>
+    <string name="warn_bt_havegames">Czy na pewno chcesz wyłączyć grę przez Bluetooth? \n\nBluetooth przydaje się do wymiany ruchów, a zwłaszcza zaproszeń, z urządzeniami fizycznie blisko Ciebie. Jeśli nie masz pewności, że nie zagrasz z nikim w pobliżu, pozostawienie go włączonego niczym nie grozi.</string>
+    <string name="not_again_quicknetgame">Jest nowy, bardzo szybki sposób, aby zacząć grę z kimś, z kim już grałeś. Jeśli ta osoba jest na liście, po prostu ją wybierz, a zaproszenie zostanie od razu wysłane.</string>
+    <string name="knowns_expl">To Twoi znani zdalni gracze. Domyślnie mają nazwy, które sami wybrali, ale możesz je zmienić.</string>
+    <string name="knowns_delete_confirm_fmt">Czy na pewno chcesz usunąć „%1$s” ze znanych graczy?\n\n(Tej operacji nie można cofnąć, ale gracze mogą wrócić na listę, jeśli nadal masz z nimi aktywne gry.)</string>
+    <string name="invite_msg_extra_rematch">Przy rewanżach wszystkie potrzebne zaproszenia zostaną utworzone automatycznie i będą wysyłane ponownie, dopóki nie zostaną przyjęte.</string>
+    <string name="qrcode_invite_expl">Aby zaprosić przez kod QR, poproś przeciwnika, by zeskanował kod aparatem w swoim telefonie z Androidem.</string>
+    <string name="waiting_host_expl">Ta gra czeka, aż urządzenie gospodarza ją rozpocznie. Zwykle oznacza to, że gospodarz się nie komunikuje (może jest chwilowo offline?)</string>
+    <string name="waiting_host_expl_multi">W tym przypadku gra czeka na połączenie więcej niż jednego urządzenia, więc może to też oznaczać, że gospodarz jeszcze nie zaprosił wszystkich.</string>
+    <string name="choose_expl_new">Zacznij grę, wysyłając zaproszenie e-mailem, SMS-em, a nawet kodem QR</string>
+    <string name="choose_expl_config">LUB zacznij grę po jej skonfigurowaniu, np. aby zmienić język lub liczbę graczy</string>
+    <string name="confirm_delete">Czy na pewno chcesz usunąć bieżącą grę? \n\n(Tej operacji nie można cofnąć.)</string>
+    <string name="not_again_traysize">To nowe ustawienie zmienia liczbę płytek na półce.\n\nUwaga: jeśli ktoś w Twojej grze sieciowej używa starszej wersji CrossWords, to ustawienie wróci do 7 dla wszystkich w tej grze.</string>
+    <string name="not_again_copytheme">Skopiowanie motywu umieszcza w schowku adres URL, w którym zapisane są ustawienia tego motywu. Wyślij go innemu użytkownikowi CrossWords, aby udostępnić swoje ustawienia: gdy dotknie adresu na urządzeniu z najnowszą wersją CrossWords, będzie mógł je zaimportować.</string>
+    <string name="apply_config">Czy chcesz zaimportować ustawienia motywu z otwartego adresu URL? Zastąpią one wszystkie Twoje lokalne zmiany. \n\nTej operacji nie można cofnąć, ale zawsze możesz przywrócić domyślne kolory tego motywu.</string>
+    <string name="not_again_boardThemes_fmt">Plansza jest teraz ciemna, bo na Twoim urządzeniu włączony jest „Ciemny motyw”. \n\nJeśli wolisz stary „Jasny” motyw albo chcesz wybierać motyw niezależnie od ustawienia „Ciemny motyw” w Androidzie, w każdej chwili możesz zmienić „%1$s” w ustawieniach aplikacji. Przycisk „Ustawienia” poniżej od razu Cię tam przeniesie.</string>
+    <string name="warn_mqtt_disabled">Gra przez internet jest teraz wyłączona na tym urządzeniu. Żadne ruchy nie będą wysyłane ani odbierane przez internet.</string>
+    <string name="warn_mqtt_havegames">Czy na pewno chcesz wyłączyć grę przez internet? \n\n Większość gier na dwóch urządzeniach wymienia ruchy przez internet, więc zrób to tylko wtedy, gdy WSZYSTKIE gry zamierzasz rozgrywać z robotem na tym urządzeniu.</string>
+    <string name="confirm_drop_mqtt">Czy na pewno chcesz odebrać tej grze możliwość komunikacji przez internet?</string>
+    <string name="not_again_loaddb">Zaimportuj ustawienia lub dane gier z pliku wyeksportowanego wcześniej z CrossWords na tym lub innym urządzeniu.</string>
+    <string name="backup_overwrite_confirm_fmt">Czy na pewno chcesz zastąpić obecne gry lub ustawienia CrossWords danymi z pliku „%1$s”?\n\nUwaga: jeśli importujesz gry sieciowe z pliku utworzonego na innym urządzeniu (czyli przenosisz się), nie używaj dalej CrossWords na starym urządzeniu.</string>
+    <string name="variant_missing_nbs">Ta gra jest ustawiona na komunikację przez Data SMS, ale wersja CrossWords ze Sklepu Google Play nie może już obsługiwać gry przez Data SMS. \n\n Nadal możesz otworzyć grę, ale może nie wysyłać ani nie odbierać ruchów.</string>
+    <string name="backup_only_on_9">Eksport działa na Androidzie 9 (i wszystkich innych wersjach), ale import nie. Możesz więc wyeksportować dane na tym urządzeniu, aby przenieść się na nowszy telefon, ale nie zaimportujesz utworzonego pliku na tym urządzeniu.</string>
+    <string name="notagain_custom_xwd_fmt">Ta lista słów, %1$s, nie jest dostępna do pobrania dla innych. Zwykle oznacza to, że jest własna (zbudowana przez BYOD), ale może też być przestarzała. \n\nUżywaj %1$s tylko w grach lokalnych. Jeśli zaprosisz kogoś do gry z tą listą, musisz mu ją przekazać ręcznie, bo CrossWords nie umie na razie dołączać list słów do zaproszeń.</string>
+    <string name="invite_custom_warning_fmt">Ta gra używa własnej listy słów %1$s, której nie można pobrać z serwera. Jeśli zaproszona osoba nie ma tej listy, nie będzie mogła zagrać. \n\nJeśli wiesz, że przeciwnik ma zainstalowaną listę %1$s, dotknij OK, aby mimo to go zaprosić. Możesz też zmienić listę słów w ustawieniach gry albo po prostu usunąć grę.</string>
+    <string name="invite_msg_extra_norematch">Jeśli podejrzewasz, że wysłane zaproszenie się zgubiło, możesz bez obaw wysłać kolejne.</string>
+    <string name="na_rematch_edit">Nazwa gry nie zmieni się po jej edycji, chyba że będzie pusta.</string>
+    <string name="sub_seven_allowed_sum">Pozwala wymieniać płytki, nawet gdy w puli została tylko 1, co jest typowe w grze po hiszpańsku.</string>
+    <string name="not_again_newsawnew_fmt">Ostatni ruch jest teraz rysowany na nowym kolorze tła.\n\nKolor możesz zmienić w %1$s, gdzie to ustawienie nazywa się „%2$s”.</string>
+    <string name="confirm_clear_lps">Czy na pewno chcesz wyczyścić zapisane „dozwolone niepoprawne słowa”?\n\nTej operacji nie można cofnąć.</string>
+    <string name="notify_perms_rationale">CrossWords potrzebuje uprawnienia do wyświetlania powiadomień, np. że przeciwnik wykonał ruch albo że dostępna jest zaktualizowana lista słów.</string>
+    <string name="enable_kaservice_summary">Utrzymuj CrossWords aktywny, aby odbierać ruchy, nawet gdy nie jest widoczny lub urządzenie jest uśpione. Uwaga: może to skrócić czas pracy baterii.</string>
+    <string name="ksconfig_expl">Aby gry sieciowe działały jak najlepiej, CrossWords może pozostawać aktywny w tle i sprawdzać przychodzące ruchy. Może to skrócić czas pracy baterii, dlatego Android tego nie zaleca i dlatego zawsze zobaczysz wtedy powiadomienie.</string>
+    <string name="ka_config_fmt">Sprawdzanie ruchów działa tylko wtedy, gdy w ciągu ostatnich %1$d godz. wykonano ruch w co najmniej jednej grze sieciowej. Możesz je skonfigurować lub całkiem wyłączyć przyciskiem „%2$s” poniżej.</string>
+    <string name="ksconfig_running_fmt">Sprawdzanie ruchów działa od %1$d godz. %2$02d min. Zatrzyma się za %3$d godz. %4$02d min, chyba że wcześniej zostanie wykonany lub odebrany ruch.</string>
+    <string name="hide_notify_expl">Jeśli powiadomienie Ci przeszkadza, możesz je ukryć w aplikacji Ustawienia na urządzeniu. Przejdziesz tam przyciskiem poniżej.</string>
+    <string name="expl_notagain_keepalive">CrossWords będzie szybciej odbierać ruchy innych graczy, jeśli włączysz nową funkcję sprawdzania ruchów. Przycisk Więcej informacji wyjaśni, jak to zrobić.</string>
+    <string name="show_kaservicedied_body">Pokaż powiadomienie, gdy sprawdzanie ruchów się zatrzyma (zwykle dlatego, że od ostatniego wysłanego lub odebranego ruchu minęło za dużo czasu.)</string>
+    <string name="warn_mqtt_gone">Wysyłanie ruchów przez internet za pomocą MQTT nie jest już obsługiwane w Twojej wersji Androida.</string>
+    <string name="warn_mqtt_gone_email_fmt">Daj mi znać, że widzisz to ostrzeżenie (przyciskiem „%1$s” poniżej). Bardzo mało osób używa jeszcze tej wersji Androida i miałem nadzieję, że nikt z nich nie gra w CrossWords przez sieć. Mogę spróbować obejść ten problem, gdy będę wiedział, że naprawdę kogoś dotyczy.</string>
+    <string name="not_again_margins_fmt">Gdy włączona jest „Nawigacja gestami”, tak jak na tym urządzeniu, trudno przeciągać płytki przy krawędzi ekranu. Dlatego CrossWords może rysować planszę i półkę nieco węższe, omijając marginesy, od których zaczynają się gesty. \n\nObecne ustawienie to „%1$s”. Możesz je zmienić w każdej chwili w sekcji „%2$s” w %3$s albo przejść tam teraz przyciskiem poniżej. (Zmiany zadziałają przy następnym otwarciu gry.)</string>
 </resources>
