@@ -273,22 +273,26 @@ onMessageReceived( struct mosquitto* XP_UNUSED_DBG(mosq), void *userdata,
                    const struct mosquitto_message* message )
 {
     XP_LOGFF( "(len=%d)", message->payloadlen );
-    MQTTConStorage* storage = (MQTTConStorage*)userdata;
-    XP_ASSERT( storage->mosq == mosq );
+    if ( 0 == message->payloadlen ) {
+        XP_LOGFF( "dropping message of len 0" );
+    } else {
+        MQTTConStorage* storage = (MQTTConStorage*)userdata;
+        XP_ASSERT( storage->mosq == mosq );
 
-    XP_ASSERT( message->payloadlen < 0x7FFF );
+        XP_ASSERT( message->payloadlen < 0x7FFF );
 
-    MessageIdleData* mid = g_malloc0(sizeof(*mid));
-    mid->storage = storage;
-    mid->topic = g_strdup(message->topic);
-    mid->payloadlen = message->payloadlen;
-    mid->payload = g_memdup2( message->payload, message->payloadlen );
+        MessageIdleData* mid = g_malloc0(sizeof(*mid));
+        mid->storage = storage;
+        mid->topic = g_strdup(message->topic);
+        mid->payloadlen = message->payloadlen;
+        mid->payload = g_memdup2( message->payload, message->payloadlen );
 
-    mid->sum = g_compute_checksum_for_data( G_CHECKSUM_MD5,
-                                            mid->payload, mid->payloadlen );
-    XP_LOGFF( "got msg of len %d with sum %s", mid->payloadlen, mid->sum );
+        mid->sum = g_compute_checksum_for_data( G_CHECKSUM_MD5,
+                                                mid->payload, mid->payloadlen );
+        XP_LOGFF( "got msg of len %d with sum %s", mid->payloadlen, mid->sum );
 
-    g_idle_add( handleMessageIdle, mid );
+        g_idle_add( handleMessageIdle, mid );
+    }
 }
 
 static void

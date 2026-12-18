@@ -121,6 +121,7 @@ handle_ok( GtkWidget* XP_UNUSED(widget), gpointer closure )
     guint curPage = state->curPage;
     PageData* data = &state->pageData[curPage];
     CommsConnType conType = data->pageType;
+    XP_Bool canExit = XP_FALSE;
 
     if ( COMMS_CONN_NONE == conType ) {
         gchar* name =
@@ -128,7 +129,6 @@ handle_ok( GtkWidget* XP_UNUSED(widget), gpointer closure )
         kplr_getAddr( state->dutil, NULL_XWE, name, state->addr, NULL );
         checkAddr( state );
     } else {
-        addr_addType( state->addr, conType );
         switch ( conType ) {
 #ifdef XWFEATURE_RELAY
         case COMMS_CONN_RELAY:
@@ -150,13 +150,18 @@ handle_ok( GtkWidget* XP_UNUSED(widget), gpointer closure )
             txt = gtk_entry_get_text( GTK_ENTRY(state->smsport) );
             state->addr->u.sms.port = atoi( txt );
             txt = gtk_entry_get_text( GTK_ENTRY(state->smsphone) );
-            XP_STRNCPY( state->addr->u.sms.phone, txt,
-                        sizeof(state->addr->u.sms.phone) );
+            canExit = !!txt && !!txt[0];
+            if ( canExit ) {
+                addr_addType( state->addr, COMMS_CONN_SMS );
+                XP_STRNCPY( state->addr->u.sms.phone, txt,
+                            sizeof(state->addr->u.sms.phone) );
+            }
             break;
         case COMMS_CONN_MQTT:
             txt = gtk_entry_get_text( GTK_ENTRY(state->mqttDevID) );
-            if ( !strToMQTTCDevID( txt, &state->addr->u.mqtt.devID ) ) {
-                XP_ASSERT(0);
+            canExit = strToMQTTCDevID( txt, &state->addr->u.mqtt.devID );
+            if ( canExit ) {
+                addr_addType( state->addr, COMMS_CONN_MQTT );
             }
             break;
         default:
@@ -165,18 +170,20 @@ handle_ok( GtkWidget* XP_UNUSED(widget), gpointer closure )
         }
     }
 
-    /* get the number to invite */
-    gchar* num = gtk_combo_box_text_get_active_text
-        ( GTK_COMBO_BOX_TEXT(state->nPlayersCombo) );
-    if ( !!num ) {
-        *(state->nPlayersP) = atoi( num );
-        g_free( num );
-    } else {
-        XP_ASSERT( 0 );
+    if ( canExit ) {
+        /* get the number to invite */
+        gchar* num = gtk_combo_box_text_get_active_text
+            ( GTK_COMBO_BOX_TEXT(state->nPlayersCombo) );
+        if ( !!num ) {
+            *(state->nPlayersP) = atoi( num );
+            g_free( num );
+        } else {
+            XP_ASSERT( 0 );
+        }
+
+        state->cancelled = XP_FALSE;
+        gtk_main_quit();
     }
-        
-    state->cancelled = XP_FALSE;
-    gtk_main_quit();
 } /* handle_ok */
 
 #ifdef XWFEATURE_BLUETOOTH
@@ -449,6 +456,17 @@ gtkInviteDlg( GtkGameGlobals* globals, CommsAddrRec* addr, gint* nPlayersP )
     GtkWidget* hbox;
     GtkWidget* vbox = gtk_box_new( GTK_ORIENTATION_VERTICAL, 0 );
 
+    XWStreamCtxt* invite = gr_inviteUrl( state.dutil, state.gr, NULL_XWE,
+                                         NULL, NULL );
+    if ( !!invite ) {
+        GtkWidget* qrWidget;
+        const XP_UCHAR* str = (XP_UCHAR*)strm_getPtr(invite);
+        XP_U16 len = strm_getSize( invite );
+        state.qrThing = mkQRThing( &qrWidget, str, len );
+        gtk_box_pack_start( GTK_BOX(vbox), qrWidget, FALSE, TRUE, 0 );
+        strm_destroy( invite );
+    }
+
     hbox = gtk_box_new( GTK_ORIENTATION_HORIZONTAL, 0 );
     GtkWidget* label = gtk_label_new( "Invite how many:" );
     gtk_box_pack_start( GTK_BOX(hbox), label, FALSE, TRUE, 0 );
@@ -514,17 +532,6 @@ gtkInviteDlg( GtkGameGlobals* globals, CommsAddrRec* addr, gint* nPlayersP )
         gtk_notebook_set_current_page( GTK_NOTEBOOK(state.notebook), pageNo );
     }
     gtk_widget_show( state.notebook );
-
-    XWStreamCtxt* invite = gr_inviteUrl( state.dutil, state.gr, NULL_XWE,
-                                         NULL, NULL );
-    if ( !!invite ) {
-        GtkWidget* qrWidget;
-        const XP_UCHAR* str = (XP_UCHAR*)strm_getPtr(invite);
-        XP_U16 len = strm_getSize( invite );
-        state.qrThing = mkQRThing( &qrWidget, str, len );
-        gtk_box_pack_start( GTK_BOX(vbox), qrWidget, FALSE, TRUE, 0 );
-        strm_destroy( invite );
-    }
 
     /* buttons at the bottom */
     hbox = gtk_box_new( GTK_ORIENTATION_HORIZONTAL, 0 );
