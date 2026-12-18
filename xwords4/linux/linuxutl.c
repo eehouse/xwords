@@ -16,7 +16,10 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
-
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/socket.h>
+#include <sys/un.h>
 #include <stdarg.h>
 #include <sys/time.h>
 #include <time.h>
@@ -40,6 +43,29 @@
 
 #ifdef DEBUG
 
+static FILE* s_logfile = NULL;
+
+void
+enableFileLogging()
+{
+    if ( !s_logfile ) {
+        gchar path[PATH_MAX];
+        const char* tmpdir = get_tmp_dir();
+        snprintf( path, sizeof(path), "%s/xwlog_for_%d", tmpdir, getpid() );
+        XP_LOGFF( "soon logging to %s", path );
+        int fd = open( path, O_WRONLY | O_CREAT | O_APPEND, 0644 );
+        FILE* logfile = fdopen( fd, "a" );
+        XP_ASSERT( !!logfile );
+        s_logfile = logfile;
+    }
+}
+
+static FILE*
+logfile()
+{
+    return !!s_logfile ? s_logfile : stderr;
+}
+
 static void
 debugf( const char* format, va_list ap )
 {
@@ -52,7 +78,9 @@ debugf( const char* format, va_list ap )
                                         getpid(), pthread_self(), timp->tm_hour,
                                         timp->tm_min, timp->tm_sec, tp.tv_nsec / 1000000 );
         gchar* body = g_strdup_vprintf( format, ap );
-        fprintf( stderr, "%s %s\n", prefix, body );
+        FILE* logfil = logfile();
+        fprintf( logfil, "%s %s\n", prefix, body );
+        fflush( logfil );
 
         g_free(prefix);
         g_free(body);

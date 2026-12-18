@@ -129,6 +129,7 @@ typedef struct _LaunchParams {
     XP_Bool skipCleanup;
 
     XP_Bool useCurses;
+    XP_Bool useLogfile;
     CommonAppGlobals* cag;           /* cursesmain or gtkmain sets this */
 
     XP_Bool useUdp;

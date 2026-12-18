@@ -617,6 +617,8 @@ handle_messages_from( CommonGlobals* cGlobals, const TransportProcs* procs,
 
 typedef enum {
     CMD_HELP
+    ,CMD_LOGFILE
+    ,CMD_ALARMNAME
     ,CMD_SKIP_GAMEOVER
     ,CMD_NO_SHOW_OTHERSCORES
     ,CMD_SKIP_MQTT
@@ -777,6 +779,8 @@ typedef struct _CmdInfoRec {
 
 static CmdInfoRec CmdInfoRecs[] = {
     { CMD_HELP, false, "help", "print this message" }
+    ,{ CMD_LOGFILE, false, "log-to-file", "causes logging to happen to file in /tmp" }
+    ,{ CMD_ALARMNAME, true, "alarmName", "called by the OS to pass name in firing a timer; DO NOT USE" }
     ,{ CMD_SKIP_GAMEOVER, false, "skip-final", "skip final scores display" }
     ,{ CMD_NO_SHOW_OTHERSCORES, false, "no-show-other", "Don't show robot/remote scores" }
     ,{ CMD_SKIP_MQTT, false, "skip-mqtt-add", "Do not add MQTT to games as they connect" }
@@ -2843,6 +2847,11 @@ main( int argc, char** argv )
         case CMD_HELP:
             usage(argv[0], NULL);
             break;
+        case CMD_LOGFILE:
+            mainParams.useLogfile = true;
+            enableFileLogging();
+            break;
+        case CMD_ALARMNAME:
         case CMD_SKIP_GAMEOVER:
             mainParams.skipGameOver = XP_TRUE;
             break;

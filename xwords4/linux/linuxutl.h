@@ -41,7 +41,7 @@ const XP_UCHAR* linux_getErrString( UtilErrID id, XP_Bool* silent );
 
 void formatConfirmTrade( CommonGlobals* cGlobals, const XP_UCHAR** tiles,
                          XP_U16 nTiles );
-
+void enableFileLogging();
 void formatLMI( const LastMoveInfo* lmi, XP_UCHAR* buf, XP_U16 len );
 
 void initNoConnStorage( CommonGlobals* cGlobals );
