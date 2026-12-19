@@ -42,6 +42,7 @@
 #include "linuxsms.h"
 #include "linuxbt.h"
 #include "gsrcwrap.h"
+#include "linalarm.h"
 
 typedef struct _LinDUtilCtxt {
     XW_DUtilCtxt super;
@@ -166,6 +167,24 @@ linux_dutil_notifyGameOver( XW_DUtilCtxt* duc, XWEnv XP_UNUSED(xwe),
 #ifdef PLATFORM_GTK
     } else {
         informGameOverGTK( params, gr, quitter );
+#endif
+    }
+}
+
+static void
+linux_dutil_notifyUserNudge( XW_DUtilCtxt* duc, XWEnv XP_UNUSED(xwe), GameRef gr,
+                             const XP_UCHAR* prevPlayer,
+                             XP_U32 elapsedSeconds, XP_Bool isLast )
+{
+    LaunchParams* params = (LaunchParams*)duc->closure;
+    if ( 0 ) {
+#ifdef PLATFORM_NCURSES
+    } else if ( params->useCurses ) {
+        XP_LOGFF( "not implemented for ncurses" );
+#endif
+#ifdef PLATFORM_GTK
+    } else {
+        nudgeUserGTK( params, gr, prevPlayer, elapsedSeconds, isLast );
 #endif
     }
 }
@@ -623,6 +642,23 @@ linux_dutil_clearTimer( XW_DUtilCtxt* duc, XWEnv XP_UNUSED(xwe), TimerKey key )
     }
 }
 
+static void
+linux_dutil_setAlarm( XW_DUtilCtxt* duc, XWEnv XP_UNUSED(xwe),
+                      XP_U32 inSecs, const XP_UCHAR* name,
+                      const XP_UCHAR* payload )
+{
+    LaunchParams* params = (LaunchParams*)duc->closure;
+    larm_post( params, inSecs, name, payload );
+}
+
+static void
+linux_dutil_clearAlarm( XW_DUtilCtxt* duc, XWEnv XP_UNUSED(xwe),
+                        const XP_UCHAR* name )
+{
+    LaunchParams* params = (LaunchParams*)duc->closure;
+    larm_clear( params, name );
+}
+
 static gint
 timer_proc( gpointer data )
 {
@@ -688,6 +724,7 @@ linux_dutils_init( MPFORMAL void* closure )
     SET_PROC(notifyPause);
     SET_PROC(informMove);
     SET_PROC(notifyGameOver);
+    SET_PROC(notifyUserNudge);
     /* SET_PROC(haveGame); */
     SET_PROC(onDupTimerChanged);
     SET_PROC(onGroupChanged);
@@ -721,6 +758,9 @@ linux_dutils_init( MPFORMAL void* closure )
     SET_PROC(getRegValues);
     SET_PROC(setTimer);
     SET_PROC(clearTimer);
+
+    SET_PROC(setAlarm);
+    SET_PROC(clearAlarm);
 
 # undef SET_PROC
 

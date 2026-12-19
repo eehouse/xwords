@@ -972,8 +972,8 @@ setWindowTitle( GtkAppGlobals* apg )
     int len;
 #ifdef XWFEATURE_SMS
     len = strlen( title );
-    snprintf( &title[len], VSIZE(title) - len, " (phone: %s, port: %d)", 
-              params->connInfo.sms.myPhone, params->connInfo.sms.port );
+    snprintf( &title[len], VSIZE(title) - len, " pid: %d (phone: %s, port: %d)",
+              getpid(), params->connInfo.sms.myPhone, params->connInfo.sms.port );
 #endif
 #ifdef XWFEATURE_RELAY
     XP_U32 relayID = linux_getDevIDRelay( params );
@@ -1154,6 +1154,46 @@ informGameOverGTK( LaunchParams* params, GameRef gr, XP_S16 quitter )
             gtkShowFinalScores( globals, XP_TRUE );
         }
     }
+}
+
+typedef struct _PostNudgeState {
+    LaunchParams* params;
+    GameRef gr;
+    XP_U32 elapsedSeconds;
+    XP_Bool isLast;
+    gchar prevPlayer[32];
+} PostNudgeState;
+
+static gint
+postNudge( gpointer data )
+{
+    PostNudgeState* pns = (PostNudgeState*)data;
+    gchar buf[256];
+    size_t count = snprintf( buf, sizeof(buf), "%s moved in " GR_FMT
+                             " %d seconds ago; move!!!!", pns->prevPlayer,
+                             pns->gr, pns->elapsedSeconds );
+    if ( pns->isLast ) {
+        snprintf( &buf[count], sizeof(buf)-count, "\n\nThis is your last warning." );
+    }
+    GtkAppGlobals* globals = (GtkAppGlobals*)pns->params->cag;
+    (void)gtktell( globals->window, buf );
+    g_free( pns );
+    return 0;                   /* don't run again */
+}
+
+void
+nudgeUserGTK( LaunchParams* params, GameRef gr,
+              const XP_UCHAR* prevPlayer,
+              XP_U32 elapsedSeconds,
+              XP_Bool isLast )
+{
+    PostNudgeState* pns = g_malloc0( sizeof(*pns) );
+    pns->params = params;
+    pns->gr = gr;
+    pns->elapsedSeconds = elapsedSeconds;
+    pns->isLast = isLast;
+    strncat( pns->prevPlayer, prevPlayer, sizeof(pns->prevPlayer)-1 );
+    (void)g_idle_add( postNudge, pns );
 }
 
 static void

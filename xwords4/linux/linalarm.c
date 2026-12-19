@@ -58,7 +58,6 @@ on_alarm_signal( GSocketService* XP_UNUSED(service),
         g_byte_array_append( bytes, &nul, 1 );
 
         XP_LOGFF( "got from launched app: %s", bytes->data );
-#ifdef DUTIL_CHANGES_IN
         cJSON* json = cJSON_Parse( (char*)bytes->data );
         cJSON* name = cJSON_GetObjectItem( json, "name" );
         cJSON* payload = cJSON_GetObjectItem( json, "payload" );
@@ -67,9 +66,6 @@ on_alarm_signal( GSocketService* XP_UNUSED(service),
         dvc_onAlarmFired( params->dutil, NULL_XWE, name->valuestring,
                           payload ? payload->valuestring : NULL );
         cJSON_Delete( json );
-#else
-        XP_USE(params);
-#endif
 
         g_byte_array_free( bytes, TRUE );
     }
@@ -213,10 +209,8 @@ alrm_setListener( LaunchParams* params )
         }
     } else if ( !!params->alarmName ) {
         XP_LOGFF( "calling dvc_onAlarmFired()" );
-#ifdef DUTIL_CHANGES_IN
         dvc_onAlarmFired( params->dutil, NULL_XWE, params->alarmName,
                           params->alarmPayload );
-#endif
     }
 
     LOG_RETURNF( "%p", service );

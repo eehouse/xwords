@@ -2087,6 +2087,19 @@ dvc_onTimerFired( XW_DUtilCtxt* dutil, XWEnv xwe, TimerKey key )
     tmr_fired( dutil, xwe, key );
 }
 
+void
+dvc_onAlarmFired( XW_DUtilCtxt* dutil, XWEnv env, const XP_UCHAR* name,
+                  const XP_UCHAR* payload )
+{
+    TimerHandler handler;
+    void* closure;
+    if ( dvc_getTimerHandler( dutil, name, &handler, &closure ) ) {
+        (*handler)( env, name, payload, closure );
+    } else {
+        XP_ASSERT(0);
+    }
+}
+
 typedef struct _FindState {
     const XP_UCHAR* isoCode;
     const XP_UCHAR* phony;
@@ -2225,7 +2238,41 @@ dvc_cleanup( XW_DUtilCtxt* dutil, XWEnv xwe )
 
     arr_destroy( dc->pingIDs );
 
+    XP_FREEP( dutil->mpool, &dutil->timerHandlers );
     XP_FREEP( dutil->mpool, &dc );
+}
+
+struct TimerHandlerRec {
+    XP_UCHAR name[32];
+    TimerHandler proc;
+    void* closure;
+};
+
+void
+dvc_setTimerHandler( XW_DUtilCtxt* dutil, const XP_UCHAR* name,
+                     TimerHandler proc, void* closure )
+{
+    XP_ASSERT( !dutil->timerHandlers );
+    TimerHandlerRec* timerHandlers = XP_CALLOC( dutil->mpool, sizeof(*timerHandlers) );
+    XP_ASSERT( XP_STRLEN(name) < VSIZE(timerHandlers->name) );
+    timerHandlers->proc = proc;
+    timerHandlers->closure = closure;
+    XP_STRCAT( timerHandlers->name, name );
+    dutil->timerHandlers = timerHandlers;
+}
+
+XP_Bool
+dvc_getTimerHandler( XW_DUtilCtxt* dutil, const XP_UCHAR* name,
+                     TimerHandler* proc, void** closure )
+{
+    XP_Bool success = XP_FALSE;
+    TimerHandlerRec* timerHandlers = dutil->timerHandlers;
+    if ( !!timerHandlers && 0 == XP_STRCMP(timerHandlers->name, name) ) {
+        success = XP_TRUE;
+        *proc = timerHandlers->proc;
+        *closure = timerHandlers->closure;
+    }
+    return success;
 }
 
 GameRef

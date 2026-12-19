@@ -111,9 +111,11 @@ typedef struct _DUtilVtable {
                                 XWStreamCtxt* expl, XWStreamCtxt* words );
     void (*m_dutil_notifyGameOver)( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
                                     XP_S16 quitter );
+    void (*m_dutil_notifyUserNudge)( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
+                                     const XP_UCHAR* prevPlayer,
+                                     XP_U32 elapsedSeconds, XP_Bool isFinal );
     /* XP_Bool (*m_dutil_haveGame)( XW_DUtilCtxt* duc, XWEnv xwe, XP_U32 gameID, */
     /*                              XP_U8 channel ); */
-    /* 18 */
     void (*m_dutil_onDupTimerChanged)( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
                                        XP_U32 oldVal, XP_U32 newVal );
     void (*m_dutil_onGameChanged)( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
@@ -165,10 +167,16 @@ typedef struct _DUtilVtable {
     void (*m_dutil_getCommonPrefs)( XW_DUtilCtxt* duc, XWEnv xwe, CommonPrefs* cp );
     XP_S16 (*m_dutil_strcmp)( XW_DUtilCtxt* duc, XWEnv xwe,
                               const XP_UCHAR* str1, const XP_UCHAR* str2 );
+    void (*m_dutil_setAlarm)( XW_DUtilCtxt* duc, XWEnv xwe,
+                              XP_U32 secsFromNow, const XP_UCHAR* name,
+                              const XP_UCHAR* payload );
+    void (*m_dutil_clearAlarm)( XW_DUtilCtxt* duc, XWEnv xwe, const XP_UCHAR* name );
 } DUtilVtable;
 
 typedef struct GameMgrState GameMgrState;
 typedef struct DictMgrCtxt DictMgrCtxt;
+typedef struct TurnNudgeState TurnNudgeState;
+typedef struct TimerHandlerRec TimerHandlerRec;
 
 struct XW_DUtilCtxt {
     DUtilVtable vtable;
@@ -181,6 +189,8 @@ struct XW_DUtilCtxt {
     MsgChunker* smsChunkerState;
     MsgChunker* btChunkerState;
     GameMgrState* gameMgrState;
+    TurnNudgeState* tnState;
+    TimerHandlerRec* timerHandlers;
     void* kpCtxt;
 #ifdef DEBUG
     XP_U32 magic;
@@ -236,6 +246,8 @@ void dutil_super_cleanup( XW_DUtilCtxt* dutil, XWEnv xwe );
     (duc)->vtable.m_dutil_informMove( (duc), __VA_ARGS__)
 #define dutil_notifyGameOver( duc, ... )                    \
     (duc)->vtable.m_dutil_notifyGameOver( (duc), __VA_ARGS__)
+#define dutil_notifyUserNudge( duc, ... )                    \
+    (duc)->vtable.m_dutil_notifyUserNudge( (duc), __VA_ARGS__)
 #define dutil_haveGame( duc, ... )                      \
     (duc)->vtable.m_dutil_haveGame( (duc), __VA_ARGS__)
 #define dutil_getSelfAddr(duc, xwe, addr)                   \
@@ -283,6 +295,10 @@ void dutil_super_cleanup( XW_DUtilCtxt* dutil, XWEnv xwe );
     (duc)->vtable.m_dutil_getCommonPrefs((duc), __VA_ARGS__)
 #define dutil_strcmp(duc, ...)          \
     (duc)->vtable.m_dutil_strcmp((duc), __VA_ARGS__)
+#define dutil_setAlarm(duc, ...)                        \
+    (duc)->vtable.m_dutil_setAlarm((duc), __VA_ARGS__)
+#define dutil_clearAlarm(duc, ...)                          \
+    (duc)->vtable.m_dutil_clearAlarm((duc), __VA_ARGS__)
 #define dutil_getRegValues( duc, ... ) \
     (duc)->vtable.m_dutil_getRegValues( (duc), __VA_ARGS__)
 

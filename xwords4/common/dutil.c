@@ -29,6 +29,7 @@
 #include "timersp.h"
 #include "gamemgrp.h"
 #include "dictmgrp.h"
+#include "turnndg.h"
 
 static void
 super_dutil_storeStream( XW_DUtilCtxt* duc, XWEnv xwe, const XP_UCHAR* key,
@@ -71,6 +72,7 @@ dutil_super_init( MPFORMAL XW_DUtilCtxt* dutil, XWEnv xwe )
     tmr_init( dutil );
     gmgr_init( dutil, xwe );
     sts_init( dutil );
+    tng_init( dutil );
 }
 
 void
@@ -79,6 +81,7 @@ dutil_super_cleanup( XW_DUtilCtxt* dutil, XWEnv xwe )
     dmgr_destroy( dutil, xwe );
     tmr_cleanup( dutil, xwe );
     kplr_cleanup( dutil );
+    tng_cleanup( dutil, xwe );
     sts_cleanup( dutil, xwe );
     gmgr_cleanup( dutil, xwe );
     dvc_cleanup( dutil, xwe );

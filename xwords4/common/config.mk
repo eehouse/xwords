@@ -68,6 +68,7 @@ COMMON5 = \
 	$(COMMONOBJDIR)/stats.o \
 	$(COMMONOBJDIR)/timers.o \
 	$(COMMONOBJDIR)/gamemgr.o \
+	$(COMMONOBJDIR)/turnndg.o \
 	$(COMMONOBJDIR)/md5.o \
 
 CJSON = \

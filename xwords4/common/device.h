@@ -90,6 +90,8 @@ void dvc_getPhoniesFor( XW_DUtilCtxt* dutil, XWEnv env, const XP_UCHAR* code,
                         WordCollector proc, void* closure );
 
 void dvc_onTimerFired( XW_DUtilCtxt* dutil, XWEnv env, TimerKey key );
+void dvc_onAlarmFired( XW_DUtilCtxt* dutil, XWEnv env, const XP_UCHAR* name,
+                       const XP_UCHAR* payload );
 
 XP_U8 dvc_getQOS( XW_DUtilCtxt* dutil, XWEnv env );
 

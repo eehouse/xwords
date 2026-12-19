@@ -48,7 +48,8 @@ void onGTKDictGone( LaunchParams* params, GameRef gr, const XP_UCHAR* dictName )
 void informMoveGTK( LaunchParams* params, GameRef gr, XWStreamCtxt* expl,
                     XWStreamCtxt* words );
 void informGameOverGTK( LaunchParams* params, GameRef gr, XP_S16 quitter );
-
+void nudgeUserGTK( LaunchParams* params, GameRef gr, const XP_UCHAR* prevPlayer,
+                   XP_U32 elapsedSeconds, XP_Bool isLast  );
 
 /* Utility functions */
 void removeAllFrom( GtkWidget* container );

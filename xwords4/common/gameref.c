@@ -28,6 +28,7 @@
 #include "dictmgrp.h"
 #include "dbgutil.h"
 #include "utilsp.h"
+#include "turnndg.h"
 
 #define FLAG_HASCOMMS 0x01
 
@@ -2407,6 +2408,7 @@ summarize( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd )
         }
 
         updateSummary( duc, xwe, gd, &sum );
+        tng_update( duc, xwe, gd->gr, &sum );
         gd->sumLoaded = XP_TRUE;
     } else {
         XP_LOGFF( "ctrlr null; skipping" );

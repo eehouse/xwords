@@ -101,6 +101,7 @@ COMMON_SRC_FILES +=        \
 	$(COMMON_PATH)/timers.c     \
 	$(COMMON_PATH)/gamemgr.c    \
 	$(COMMON_PATH)/gameref.c    \
+	$(COMMON_PATH)/turnndg.c    \
 	$(COMMON_PATH)/chatp.c    	\
 	$(COMMON_PATH)/cJSON.c      \
 	$(COMMON_PATH)/cJSON_Utils.c\

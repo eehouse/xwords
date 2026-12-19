@@ -46,4 +46,11 @@ void dvc_postNoSuchGame( XW_DUtilCtxt* dutil, XWEnv xwe, XP_U32 gameID,
    compare */
 int dvc_strcmp( XW_DUtilCtxt* dutil, XWEnv xwe,
                 const XP_UCHAR* str1, const XP_UCHAR* str2 );
+
+typedef void (*TimerHandler)( XWEnv xwe, const XP_UCHAR* name,
+                              const XP_UCHAR* payload, void* closure );
+void dvc_setTimerHandler( XW_DUtilCtxt* dutil, const XP_UCHAR* name,
+                          TimerHandler proc, void* closure );
+XP_Bool dvc_getTimerHandler( XW_DUtilCtxt* dutil, const XP_UCHAR* name,
+                             TimerHandler* proc, void** closure );
 #endif
