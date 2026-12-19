@@ -3355,9 +3355,9 @@ reflectMoveAndInform( CtrlrCtxt* ctrlr, XWEnv xwe, XWStreamCtxt* stream )
                     XP_LOGFF( "oops: prevMoveStream set; combined now: \"%s\"", buf );
 #endif
                 } else {
+                    XP_ASSERT( !ctrlr->nv.prevMoveStream );
                     ctrlr->nv.prevMoveStream = mvStream;
-                    XP_ASSERT( !ctrlr->nv.prevWordsStream );
-                    ctrlr->nv.prevWordsStream = wordsStream;
+                    setOrReplace( &ctrlr->nv.prevWordsStream, wordsStream );
                 }
             }
         } else {
