@@ -31,6 +31,7 @@
 #include "stats.h"
 #include "knownplyr.h"
 #include "gamemgr.h"
+#include "linuxutl.h"
 
 static XP_U32
 castGid( cJSON* obj )
@@ -632,32 +633,8 @@ GSocketService*
 cmds_addCmdListener( const CmdWrapper* wr )
 {
     LOG_FUNC();
-    XP_ASSERT( !!wr && !!wr->params );
-    const XP_UCHAR* cmdsSocket = wr->params->cmdsSocket;
-    GSocketService* service = NULL;
-    if ( !!cmdsSocket ) {
-        service = g_socket_service_new();
-
-        struct sockaddr_un addr = {};
-        addr.sun_family = AF_UNIX;
-        strncpy( addr.sun_path, cmdsSocket, sizeof(addr.sun_path) - 1);
-        GSocketAddress* gsaddr
-            = g_socket_address_new_from_native (&addr, sizeof(addr) );
-        GError* error = NULL;
-        if ( g_socket_listener_add_address( (GSocketListener*)service, gsaddr,
-                                            G_SOCKET_TYPE_STREAM,
-                                            G_SOCKET_PROTOCOL_DEFAULT, NULL, NULL,
-                                            &error ) ) {
-        } else {
-            XP_LOGFF( "g_socket_listener_add_address() failed: %s", error->message );
-        }
-        g_object_unref( gsaddr );
-
-        g_signal_connect( service, "incoming", G_CALLBACK(on_incoming_signal),
-                          (void*)wr );
-    } else {
-        XP_LOGFF( "cmdsSocket not set" );
-    }
-    LOG_RETURNF( "%p", service );
+    GSocketService* service = addService( wr->params->cmdsSocket, false, 
+                                          G_CALLBACK(on_incoming_signal),
+                                          (void*)wr );
     return service;
 }
