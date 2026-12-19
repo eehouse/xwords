@@ -78,6 +78,7 @@
 #include "dllist.h"
 #include "xwarray.h"
 #include "lindmgr.h"
+#include "linalarm.h"
 #include "LocalizedStrIncludes.h"
 
 #define DEFAULT_PORT 10997
@@ -619,6 +620,7 @@ typedef enum {
     CMD_HELP
     ,CMD_LOGFILE
     ,CMD_ALARMNAME
+    ,CMD_ALARMPAYLOAD
     ,CMD_SKIP_GAMEOVER
     ,CMD_NO_SHOW_OTHERSCORES
     ,CMD_SKIP_MQTT
@@ -781,6 +783,7 @@ static CmdInfoRec CmdInfoRecs[] = {
     { CMD_HELP, false, "help", "print this message" }
     ,{ CMD_LOGFILE, false, "log-to-file", "causes logging to happen to file in /tmp" }
     ,{ CMD_ALARMNAME, true, "alarmName", "called by the OS to pass name in firing a timer; DO NOT USE" }
+    ,{ CMD_ALARMPAYLOAD, true, "alarmPayload", "called by the OS to pass payload in firing a timer; DO NOT USE" }
     ,{ CMD_SKIP_GAMEOVER, false, "skip-final", "skip final scores display" }
     ,{ CMD_NO_SHOW_OTHERSCORES, false, "no-show-other", "Don't show robot/remote scores" }
     ,{ CMD_SKIP_MQTT, false, "skip-mqtt-add", "Do not add MQTT to games as they connect" }
@@ -2688,6 +2691,11 @@ testB64Streams( XW_DUtilCtxt* dutil )
 int
 main( int argc, char** argv )
 {
+    fprintf( stderr, "main(): pid: %d", getpid() );
+    if ( larm_relaunched( argc, argv ) ) {
+        return 0;
+    }
+
     XP_LOGFF( "%s starting; ptr size: %zu", argv[0], sizeof(argv) );
 
     /* Make it possible for gdb to attach to this process */
@@ -2852,6 +2860,11 @@ main( int argc, char** argv )
             enableFileLogging();
             break;
         case CMD_ALARMNAME:
+            mainParams.alarmName = os.optarg;
+            break;
+        case CMD_ALARMPAYLOAD:
+            mainParams.alarmPayload = os.optarg;
+            break;
         case CMD_SKIP_GAMEOVER:
             mainParams.skipGameOver = XP_TRUE;
             break;
@@ -3358,13 +3371,18 @@ main( int argc, char** argv )
         }
     }
 
+    int result = 0;
+    GSocketService* alarmService = alrm_setListener( &mainParams );
+    if ( !alarmService ) {
+        goto exit;
+    }
+
 #ifdef XWFEATURE_TESTSORT
     if ( testSort( &mainParams ) ) {
         exit(0);
     }
 #endif
 
-    int result = 0;
     if ( g_str_has_suffix( argv[0], "dawg2dict" ) ) {
         result = dawg2dict( &mainParams, testDicts );
 #ifdef XWFEATURE_TESTPATSTR
@@ -3498,6 +3516,7 @@ main( int argc, char** argv )
             /* } */
         } else {
 #if defined PLATFORM_GTK
+            /* call here to avoid passing arg{c,v} */
             gtk_init( &argc, &argv );
             gtkmain( &mainParams );
 #endif
@@ -3518,7 +3537,9 @@ main( int argc, char** argv )
     if ( !mainParams.skipCleanup ) {
         mempool_dbg_checkall();
     }
-    
+
+    g_object_unref( alarmService );
+ exit:
     XP_LOGFF( "%s exiting, returning %d", argv[0], result );
     return result;
 } /* main */

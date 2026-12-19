@@ -71,4 +71,7 @@ void btr_init( const char* argv0 );
 #  define btr_init(...)
 # endif
 
+GSocketService* addService( const char* path, bool abstract,
+                            void (*proc)(void), void* closure );
+
 #endif

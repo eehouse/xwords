@@ -590,6 +590,49 @@ get_tmp_dir()
     return out;
 }
 
+GSocketService*
+addService( const char* path, bool abstract,
+            void (*proc)(void), void* closure )
+{
+    LOG_FUNC();
+    XP_ASSERT( !!proc );
+    GSocketService* service = NULL;
+    if ( !!path ) {
+        service = g_socket_service_new();
+
+        struct sockaddr_un addr = {};
+        addr.sun_family = AF_UNIX;
+        strncpy( addr.sun_path, path, sizeof(addr.sun_path) - 1);
+        GSocketAddress* gsaddr = abstract
+            ? g_unix_socket_address_new_with_type
+            (path, -1, G_UNIX_SOCKET_ADDRESS_ABSTRACT )
+            : g_socket_address_new_from_native (&addr, sizeof(addr) );
+
+        GError* error = NULL;
+        if ( g_socket_listener_add_address( (GSocketListener*)service, gsaddr,
+                                            G_SOCKET_TYPE_STREAM,
+                                            G_SOCKET_PROTOCOL_DEFAULT, NULL, NULL,
+                                            &error ) ) {
+            g_signal_connect( service, "incoming", G_CALLBACK(proc), closure );
+
+        } else if ( g_error_matches( error, G_IO_ERROR, G_IO_ERROR_ADDRESS_IN_USE) ) {
+            XP_LOGFF( "path %s already in use!!!", path );
+            g_object_unref( service );
+            service = NULL;
+        } else {
+            XP_LOGFF( "g_socket_listener_add_address() failed: code: %d; message: %s",
+                      error->code, error->message );
+            XP_ASSERT(0);
+        }
+        g_error_free( error );
+        g_object_unref( gsaddr );
+    } else {
+        XP_LOGFF( "path not set" );
+    }
+    LOG_RETURNF( "%p", service );
+    return service;
+}
+
 #ifdef TEXT_MODEL
 /* This is broken for UTF-8, even Spanish */
 void

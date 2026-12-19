@@ -267,6 +267,7 @@ OBJ = \
 	$(BUILD_PLAT_DIR)/lindutil.o \
 	$(BUILD_PLAT_DIR)/extcmds.o \
 	$(BUILD_PLAT_DIR)/lindmgr.o \
+	$(BUILD_PLAT_DIR)/linalarm.o \
 	$(CURSES_OBJS) $(GTK_OBJS) $(MAIN_OBJS)
 
 LIBS = -lm -lpthread -luuid -lcurl $(GPROFFLAG)

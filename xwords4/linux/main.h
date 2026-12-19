@@ -64,6 +64,8 @@ typedef struct LinSMSData LinSMSData;
 
 typedef struct _LaunchParams {
 /*     CommPipeCtxt* pipe; */
+    char* alarmName;
+    char* alarmPayload;
     CurGameInfo pgi;
     LinDictMgr* ldm;
     char* fileName;
