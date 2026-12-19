@@ -22,6 +22,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
+import org.eehouse.android.xw4.jni.Device
+
 class OnBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
@@ -36,8 +38,7 @@ class OnBootReceiver : BroadcastReceiver() {
         private val TAG: String = OnBootReceiver::class.java.simpleName
 
         fun startTimers(context: Context) {
-            // should use TimerReceiver too (PENDING)
-            NagTurnReceiver.restartTimer(context)
+            Device.rescheduleNudges(context)
         }
     }
 }

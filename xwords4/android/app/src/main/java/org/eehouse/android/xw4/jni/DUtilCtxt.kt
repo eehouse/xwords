@@ -45,6 +45,7 @@ import org.eehouse.android.xw4.Channels
 import org.eehouse.android.xw4.DBUtils
 import org.eehouse.android.xw4.DictUtils
 import org.eehouse.android.xw4.DupeModeTimer
+import org.eehouse.android.xw4.GRAlarmReceiver
 import org.eehouse.android.xw4.GameUtils
 import org.eehouse.android.xw4.GamesListDelegate
 import org.eehouse.android.xw4.Log
@@ -268,6 +269,12 @@ class DUtilCtxt() {
             }
     }
 
+    fun notifyUserNudge(grval: Long, prevPlayer: String,
+                        secondsSince: Int, isFinal: Boolean) {
+        val gr = GameRef(grval)
+        Utils.postNudgeNotification(mContext, gr, prevPlayer, secondsSince, isFinal)
+    }
+
     // PENDING: channel is ignored here, meaning there can't be two ends of a
     // game in the same app.
     fun haveGame(gameID: Int, channel: Int): Boolean {
@@ -428,6 +435,14 @@ class DUtilCtxt() {
 
         val result = collator.compare(str1, str2)
         return result
+    }
+
+    fun setAlarm(secsFromNow: Int, name: String, payload: String?) {
+        GRAlarmReceiver.setIt(mContext, secsFromNow, name)
+    }
+
+    fun clearAlarm(name: String) {
+        GRAlarmReceiver.clearIt(mContext, name)
     }
 
     // must match enum GameChangeEvent in dutil.h

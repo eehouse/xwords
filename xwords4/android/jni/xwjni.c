@@ -2459,6 +2459,17 @@ Java_org_eehouse_android_xw4_jni_Device_dvc_1onTimerFired
 }
 
 JNIEXPORT void JNICALL
+Java_org_eehouse_android_xw4_jni_Device_dvc_1onAlarmFired
+( JNIEnv* env, jclass C, jlong jniGlobalPtr, jstring jname )
+{
+    DVC_HEADER(jniGlobalPtr);
+    const char* name = (*env)->GetStringUTFChars( env, jname, NULL );
+    dvc_onAlarmFired( globalState->dutil, env, name, NULL );
+    (*env)->ReleaseStringUTFChars( env, jname, name );
+    DVC_HEADER_END();
+}
+
+JNIEXPORT void JNICALL
 Java_org_eehouse_android_xw4_jni_Device_dvc_1onWebSendResult
 ( JNIEnv* env, jclass C, jlong jniGlobalPtr, jint jResultKey,
   jboolean jSucceeded, jstring jResult )

@@ -164,6 +164,17 @@ object Device {
         }
     }
 
+    fun onAlarmFired(name: String) {
+        post {
+            dvc_onAlarmFired(mPtrGlobals, name);
+        }
+    }
+
+    fun rescheduleNudges(context: Context) {
+        Log.d(TAG, "rescheduleNudges() NOT IMPLEMENTED")
+        Utils.notImpl(context)
+    }
+
     fun onWebSendResult(resultKey: Int, succeeded: Boolean, result: String?) {
         post {
             dvc_onWebSendResult(mPtrGlobals, resultKey, succeeded, result);
@@ -299,6 +310,8 @@ object Device {
     private external fun dvc_parseSMSPacket(jniState: Long, fromPhone: String, packet: ByteArray)
     @JvmStatic
     private external fun dvc_onTimerFired(jniState: Long, key: Int)
+    @JvmStatic
+    private external fun dvc_onAlarmFired(jniState: Long, name: String)
     @JvmStatic
     private external fun dvc_onWebSendResult(jniState: Long, resultKey: Int,
                                              succeeded: Boolean, result: String?)

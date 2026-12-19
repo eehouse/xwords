@@ -193,6 +193,10 @@
         </intent-filter>
     </receiver>
 
+    <receiver android:name=".GRAlarmReceiver"
+              android:exported="false"
+              />
+
     <service android:name=".KAService"
              android:enabled="true"
              android:exported="false"

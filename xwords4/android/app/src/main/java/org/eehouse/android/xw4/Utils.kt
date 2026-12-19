@@ -86,6 +86,7 @@ import org.eehouse.android.xw4.Channels.ID
 import org.eehouse.android.xw4.DictUtils.DictAndLoc
 import org.eehouse.android.xw4.Perms23.Perm
 import org.eehouse.android.xw4.jni.CommonPrefs
+import org.eehouse.android.xw4.jni.CurGameInfo.DeviceRole
 import org.eehouse.android.xw4.jni.Device
 import org.eehouse.android.xw4.jni.GameMgr
 import org.eehouse.android.xw4.jni.GameRef
@@ -367,6 +368,81 @@ object Utils {
             context, intent, title, body, id,
             sDefaultChannel, false, null, 0
         )
+    }
+
+    private val s_fmtData = arrayOf(
+        intArrayOf(60 * 60 * 24, R.plurals.nag_days_fmt),
+        intArrayOf(60 * 60, R.plurals.nag_hours_fmt),
+        intArrayOf(60, R.plurals.nag_minutes_fmt),
+    )
+
+    private fun formatSecs(context: Context, seconds: Int): String {
+        var seconds = seconds
+        val results = ArrayList<String?>()
+        for (datum in s_fmtData) {
+            val secs = seconds / datum[0]
+            if (1 <= secs) {
+                results.add(
+                    LocUtils.getQuantityString(
+                        context, datum[1],
+                        secs.toInt(), secs
+                    )
+                )
+                seconds %= datum[0]
+            }
+        }
+        val result = TextUtils.join(", ", results)
+        return result
+    }
+
+    private var s_nagsDisabledNet: Boolean? = null
+    private var s_nagsDisabledSolo: Boolean? = null
+
+    fun resetNudgesDisabled(context: Context) {
+        s_nagsDisabledNet = null
+        s_nagsDisabledSolo = null
+    }
+
+    private fun getNudgesDisabled(context: Context): List<Boolean> {
+        if (null == s_nagsDisabledNet) {
+            s_nagsDisabledNet = XWPrefs.getPrefsBoolean(
+                context, R.string.key_disable_nag, false)
+        }
+        if (null == s_nagsDisabledSolo) {
+            s_nagsDisabledSolo = XWPrefs.getPrefsBoolean(
+                context, R.string.key_disable_nag_solo, true)
+        }
+        return listOf(s_nagsDisabledNet!!, s_nagsDisabledSolo!!)
+    }
+
+    fun postNudgeNotification(context: Context, gr: GameRef, prevPlayer: String,
+                              secondsSince: Int, isLast: Boolean) {
+        val (soloDisabled, netDisabled) = getNudgesDisabled(context)
+        launch {
+            val gi = gr.getGI()
+            gi?.deviceRole?.let { role ->
+                if (soloDisabled && DeviceRole.ROLE_STANDALONE == role) {
+                    // do nothing
+                    Log.d(TAG, "postNudgeNotification(): solo nudges disabled")
+                } else if (netDisabled && DeviceRole.ROLE_STANDALONE != role) {
+                    // do nothing
+                    Log.d(TAG, "postNudgeNotification(): net games nudges disabled")
+                } else {
+                    val msgIntent = GamesListDelegate.makeGamerefIntent(context, gr)
+                    val secs = formatSecs(context, secondsSince)
+
+                    val fmt = LocUtils.getString(context, R.string.nag_body_fmt)
+                    var body = String.format(fmt, prevPlayer, secs)
+                    if (isLast) {
+                        body = LocUtils.getString(context, R.string.nag_warn_last_fmt, body)
+                    }
+                    Log.d(TAG, "postNudgeNotification() calling Utils.postNotification($body)")
+                    Utils.postNotification(context, msgIntent,
+                                           R.string.nag_title, body,
+                                           gr.hashCode())
+                }
+            }
+        }
     }
 
     // fun postOngoingNotification(

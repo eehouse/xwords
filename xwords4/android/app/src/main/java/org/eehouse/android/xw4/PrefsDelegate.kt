@@ -208,7 +208,7 @@ class PrefsDelegate(private val mActivity: XWActivity,
                 R.string.key_default_language -> {}
                 R.string.key_force_radio -> SMSPhoneInfo.reset()
                 R.string.key_disable_nag, R.string.key_disable_nag_solo ->
-                    NagTurnReceiver.resetNagsDisabled(mActivity)
+                    Utils.resetNudgesDisabled(mActivity)
 
                 R.string.key_disable_mqtt -> {
                     val enabled = !sp.getBoolean(key, true)

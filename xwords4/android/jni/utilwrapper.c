@@ -870,6 +870,19 @@ and_dutil_notifyGameOver( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
 }
 
 static void
+and_dutil_notifyUserNudge( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
+                           const XP_UCHAR* prevPlayer,
+                           XP_U32 elapsedSeconds, XP_Bool isFinal )
+{
+    DUTIL_CBK_HEADER( "notifyUserNudge", "(JLjava/lang/String;IZ)V" );
+    jstring jPlayer = (*env)->NewStringUTF( env, prevPlayer );
+    (*env)->CallVoidMethod( env, dutil->jdutil, mid, gr, jPlayer,
+                            elapsedSeconds, isFinal );
+    deleteLocalRef( env, jPlayer );
+    DUTIL_CBK_TAIL();
+}
+
+static void
 and_dutil_onDupTimerChanged( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
                              XP_U32 oldVal, XP_U32 newVal )
 {
@@ -1154,6 +1167,34 @@ and_dutil_strcmp( XW_DUtilCtxt* duc, XWEnv xwe,
     return result;
 }
 
+static void
+and_dutil_setAlarm( XW_DUtilCtxt* duc, XWEnv xwe,
+                    XP_U32 secsFromNow, const XP_UCHAR* name,
+                    const XP_UCHAR* payload )
+{
+    DUTIL_CBK_HEADER( "setAlarm", "(ILjava/lang/String;"
+                      "Ljava/lang/String;)V" );
+    jstring jname = (*env)->NewStringUTF( env, name );
+    jstring jpayload = NULL;
+    if ( !!payload ) {
+        jpayload = (*env)->NewStringUTF( env, payload );
+    }
+    (*env)->CallVoidMethod( env, dutil->jdutil, mid, secsFromNow,
+                            jname, jpayload );
+    deleteLocalRefs( env, jname, jpayload, DELETE_NO_REF );
+    DUTIL_CBK_TAIL();
+}
+
+static void
+and_dutil_clearAlarm( XW_DUtilCtxt* duc, XWEnv xwe, const XP_UCHAR* name )
+{
+    DUTIL_CBK_HEADER( "clearAlarm", "(Ljava/lang/String;)V" );
+    jstring jname = (*env)->NewStringUTF( env, name );
+    (*env)->CallVoidMethod( env, dutil->jdutil, mid, jname );
+    deleteLocalRefs( env, jname, DELETE_NO_REF );
+    DUTIL_CBK_TAIL();
+}
+
 XW_UtilCtxt*
 makeUtil( MPFORMAL JNIEnv* env, jobject jutil, const CurGameInfo* gi,
           XW_DUtilCtxt* dutil, GameRef gr )
@@ -1268,6 +1309,7 @@ makeDUtil( MPFORMAL JNIEnv* env,
     SET_DPROC(notifyPause);
     SET_DPROC(informMove);
     SET_DPROC(notifyGameOver);
+    SET_DPROC(notifyUserNudge);
     SET_DPROC(onDupTimerChanged);
     SET_DPROC(onGroupChanged);
     SET_DPROC(onCtrlReceived);
@@ -1291,6 +1333,8 @@ makeDUtil( MPFORMAL JNIEnv* env,
     SET_DPROC(onGameChanged);
     SET_DPROC(getCommonPrefs);
     SET_DPROC(strcmp);
+    SET_DPROC(setAlarm);
+    SET_DPROC(clearAlarm);
 
 #undef SET_DPROC
 
