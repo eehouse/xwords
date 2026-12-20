@@ -149,13 +149,6 @@ XP_Bool addrsAreSame( XW_DUtilCtxt* dutil, XWEnv xwe, const CommsAddrRec* addr1,
 
 void comms_ackAny( CommsCtxt* comms, XWEnv xwe );
 
-XP_Bool comms_checkIncomingStream( CommsCtxt* comms, XWEnv xwe,
-                                   XWStreamCtxt* stream,
-                                   const CommsAddrRec* addr, 
-                                   CommsMsgState* state,
-                                   const MsgCountState* mcs );
-void comms_msgProcessed( CommsCtxt* comms, CommsMsgState* state,
-                         XP_Bool rejected );
 XP_Bool comms_checkComplete( const CommsAddrRec* const addr );
 
 XP_Bool comms_canChat( const CommsCtxt* comms );

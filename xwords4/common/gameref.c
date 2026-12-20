@@ -20,6 +20,7 @@
 #include "gamerefp.h"
 #include "gamemgrp.h"
 #include "gamep.h"
+#include "commsp.h"
 #include "strutils.h"
 #include "devicep.h"
 #include "gamemgr.h"
@@ -1141,18 +1142,6 @@ gr_setGameName( DUTIL_GR_XWE, const XP_UCHAR* newName )
     GR_HEADER_END();
 }
 
-XP_Bool
-gr_checkIncomingStream( DUTIL_GR_XWE, XWStreamCtxt* stream,
-                        const CommsAddrRec* addr, CommsMsgState* state )
-{
-    XP_ASSERT(0);                  /* am I using this */
-    XP_Bool result = XP_FALSE;
-    GR_HEADER();
-    result = comms_checkIncomingStream( gd->comms, xwe, stream, addr, state, NULL );
-    GR_HEADER_END();
-    return result;
-}
-
 static void
 checkMessageCount(XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd )
 {
@@ -1182,7 +1171,7 @@ gr_onMessageReceived( DUTIL_GR_XWE, const CommsAddrRec* from,
     XWStreamCtxt* stream = dvc_makeStream( duc );
     strm_putBytes( stream, msgBuf, msgLen );
 
-    CommsMsgState commsState;
+    CommsMsgState commsState = {};
     XP_Bool success = comms_checkIncomingStream( gd->comms, xwe, stream, from,
                                                  &commsState, mcs );
     if ( success ) {

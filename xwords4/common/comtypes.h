@@ -362,17 +362,6 @@ typedef struct _XP_Bitmaps {
     XP_Bitmap bmps[2];      /* 2 is private, may change */
 } XP_Bitmaps;
 
-typedef struct _CommsMsgState {
-    struct AddressRecord* rec;
-    XP_U32 msgID;
-    XP_PlayerAddr channelNo;
-    XP_U16 len;
-#ifdef DEBUG
-    const CommsCtxt* comms;
-#endif
-    XP_UCHAR sum[36];
-} CommsMsgState;
-
 #if MAX_ROWS <= 16
 typedef XP_U16 RowFlags;
 #elif MAX_ROWS <= 32

@@ -211,10 +211,6 @@ void gr_setAddrDisabled( DUTIL_GR_XWE, CommsConnType typ,
                          XP_Bool send, XP_Bool disabled );
 XP_Bool gr_getAddrDisabled( DUTIL_GR_XWE, CommsConnType typ, 
                             XP_Bool send );
-XP_Bool gr_checkIncomingStream( DUTIL_GR_XWE,
-                                XWStreamCtxt* stream,
-                                const CommsAddrRec* addr, 
-                                CommsMsgState* state );
 void gr_setQuashed(DUTIL_GR_XWE, XP_Bool set);
 void gr_setDraw( DUTIL_GR_XWE, DrawCtx* dctx, XW_UtilCtxt* util );
 

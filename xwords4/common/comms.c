@@ -22,7 +22,7 @@
 # include <stdio.h>
 #endif
 
-#include "comms.h"
+#include "commsp.h"
 
 #include "util.h"
 #include "dutil.h"
