@@ -94,10 +94,6 @@ class UpdateCheckReceiver : BroadcastReceiver() {
                 if (jobj.has(k_APP)) {
                     val app = jobj.getJSONObject(k_APP)
                     if (app.has(k_URL)) {
-                        val label = m_pm.getApplicationInfo(m_packageName, 0).let {
-                            m_pm.getApplicationLabel(it).toString()
-                        }
-
                         val useBrowser = true
                         val urlParm = app.getString(k_URL)
 
@@ -121,9 +117,12 @@ class UpdateCheckReceiver : BroadcastReceiver() {
                                 Intent(Intent.ACTION_VIEW, Uri.parse(it))
                             }
 
+                            val label = mContext.applicationInfo.loadLabel(m_pm)
                             val title =
                                 app.optString(k_UPGRADE_TITLE, null)
-                                ?: LocUtils.getString( mContext, R.string.new_app_avail_fmt, label)
+                                ?: LocUtils.getString( mContext,
+                                                       R.string.new_app_avail_fmt,
+                                                       label)
                             val body =
                                 app.optString(k_UPGRADE_BODY, null)
                                 ?: LocUtils.getString(mContext, R.string.new_app_avail)
