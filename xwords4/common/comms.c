@@ -174,8 +174,8 @@ struct CommsCtxt {
 
     XP_Bool isServer;
     XP_Bool disableds[COMMS_CONN_NTYPES][2];
-#ifdef DEBUG
     XP_Bool processingMsg;
+#ifdef DEBUG
     const XP_UCHAR* tag;
 #endif
     MPSLOT
@@ -3036,117 +3036,114 @@ comms_checkIncomingStream( CommsCtxt* comms, XWEnv xwe, XWStreamCtxt* stream,
                            CommsMsgState* state, const MsgCountState* mcs )
 {
     XP_Bool messageValid = XP_FALSE;
-    XP_MEMSET( state, 0, sizeof(*state) );
-#ifdef DEBUG
-    state->comms = comms;
     if ( comms->processingMsg ) {
-        COMMS_LOGFF( "processingMsg SET, so dropping message" );
-        return XP_FALSE;
-    }
-    XP_ASSERT( !comms->processingMsg );
-    comms->processingMsg = XP_TRUE;
-    CommsConnType addrType = addr_getType( retAddr );
-#endif
-
-    COMMS_LOGFF( TAGFMT(retAddr.typ=%s), TAGPRMS, ConnType2Str(addrType ) );
-    if ( comms_getAddrDisabled( comms, addrType, XP_FALSE ) ) {
-        COMMS_LOGFF( "dropping message because %s disabled",
-                     ConnType2Str( addrType ) );
-    /* } else if (0 == (comms->selfAddr._conTypes & retAddr->_conTypes)) { */
-    /*     /\* we don't expect messages with that address type; drop it *\/ */
-    /*     XP_LOGF( "%s: not expecting %s messages", __func__,  */
-    /*              ConnType2Str( addrType ) ); */
+        XP_LOGFF( "processingMsg SET, so dropping message" );
     } else {
+        comms->processingMsg = XP_TRUE;
 #ifdef DEBUG
-        if (!!retAddr && 0 == (comms->selfAddr._conTypes & retAddr->_conTypes)) {
-            COMMS_LOGFF( "not expecting %s messages (but proceeding)",
+        CommsConnType addrType = addr_getType( retAddr );
+#endif
+
+        COMMS_LOGFF( TAGFMT(retAddr.typ=%s), TAGPRMS, ConnType2Str(addrType ) );
+        if ( comms_getAddrDisabled( comms, addrType, XP_FALSE ) ) {
+            COMMS_LOGFF( "dropping message because %s disabled",
                          ConnType2Str( addrType ) );
-        }
-#endif
-        XWHostID senderID = 0;      /* unset; default for non-relay cases */
-#ifdef XWFEATURE_RELAY
-        XP_Bool usingRelay = XP_FALSE;
-#endif
-
-        XP_U16 initialLen = strm_getSize( stream );
-
-        if ( !preProcess(
-#ifdef XWFEATURE_RELAY
-                         comms, xwe , stream, &usingRelay, &senderID,
-#endif
-                         retAddr ) ) {
-            state->len = strm_getSize( stream );
-            // strm_getPtr pts at base, but sum excludes relay header
-            const XP_U8* ptr = initialLen - state->len + strm_getPtr( stream );
-            Md5SumBuf sb;
-            dutil_md5sum( comms->dutil, xwe, ptr, state->len, &sb );
-            XP_STRCAT( state->sum, sb.buf );
-            COMMS_LOGFF( TAGFMT() "got message of len %d with sum %s",
-                         TAGPRMS, state->len, state->sum );
-
-            HeaderStuff stuff = {};
-            messageValid = strm_gotU16( stream, &stuff.flags );
-
-            if ( messageValid ) {
-                /* If BEEF is next sender is using old format. Otherwise
-                   assume the bits are flags and BEEF is skipped by newer
-                   code. Should work with anything newer then six years
-                   ago. */
-                if ( HAS_VERSION_FLAG == stuff.flags ) {
-                    messageValid = parseBeefHeader( comms, stream, &stuff );
-                } else if ( COMMS_VERSION == (stuff.flags & VERSION_MASK) ) {
-                    messageValid = parseSmallHeader( comms, stream, &stuff );
-                }
-            }
-
-            if ( messageValid ) {
-                state->msgID = stuff.msgID;
-                // CNO_FMT( cbuf, stuff.channelNo );
-                COMMS_LOGFF( "rcd on %X: msgID=%d, lastMsgRcd=%d ",
-                             stuff.channelNo, stuff.msgID, stuff.lastMsgRcd );
-            } else {
-                COMMS_LOGFF( TAGFMT() "got message to self?", TAGPRMS ); /* firing */
-            }
-
-            AddressRecord* rec = NULL;
-            XP_U16 streamSize = strm_getSize( stream );  /* anything left? */
-            if ( messageValid ) {
-                if ( stuff.connID == CONN_ID_NONE ) {
-                    /* special case: initial message from client or server */
-                    rec = validateInitialMessage( comms, xwe, streamSize > 0, retAddr,
-                                                  senderID, &stuff.channelNo,
-                                                  stuff.flags, stuff.msgID );
-                    state->rec = rec;
-                } else if ( comms->connID == stuff.connID ) {
-                    rec = validateChannelMessage( comms, xwe, retAddr,
-                                                  stuff.channelNo, senderID,
-                                                  stuff.msgID, stuff.lastMsgRcd, mcs );
-                } else {
-                    COMMS_LOGFF( TAGFMT() "unexpected connID (%x vs %x) ; "
-                                 "dropping message", TAGPRMS, comms->connID,
-                                 stuff.connID );
-                }
-            }
-
-            messageValid = messageValid && (NULL != rec)
-                && (0 == rec->lastMsgRcd || rec->lastMsgRcd <= stuff.msgID);
-            if ( messageValid ) {
+            /* } else if (0 == (comms->selfAddr._conTypes & retAddr->_conTypes)) { */
+            /*     /\* we don't expect messages with that address type; drop it *\/ */
+            /*     XP_LOGF( "%s: not expecting %s messages", __func__,  */
+            /*              ConnType2Str( addrType ) ); */
+        } else {
 #ifdef DEBUG
-                XP_U32 now = dutil_getCurSeconds( comms->dutil, xwe );
-                CNO_FMT( cbuf, stuff.channelNo );
-                XP_U32 diff = stuff.msgAge == 0 ? 0 : now - stuff.msgAge;
-#endif
-                COMMS_LOGFF( TAGFMT() "TIMESTAMP: got %s; msgID=%d; len=%d "
-                             "(took %ds to receive)", TAGPRMS, cbuf,
-                             stuff.msgID, streamSize, diff );
-                state->channelNo = stuff.channelNo;
-                comms->lastSaveToken = 0; /* lastMsgRcd no longer valid */
-                strm_setAddress( stream, stuff.channelNo );
-                messageValid = streamSize > 0;
-                resetBackoff( comms );
+            if (!!retAddr && 0 == (comms->selfAddr._conTypes & retAddr->_conTypes)) {
+                COMMS_LOGFF( "not expecting %s messages (but proceeding)",
+                             ConnType2Str( addrType ) );
             }
-        }
+#endif
+            XWHostID senderID = 0;      /* unset; default for non-relay cases */
+#ifdef XWFEATURE_RELAY
+            XP_Bool usingRelay = XP_FALSE;
+#endif
 
+            XP_U16 initialLen = strm_getSize( stream );
+
+            if ( !preProcess(
+#ifdef XWFEATURE_RELAY
+                             comms, xwe , stream, &usingRelay, &senderID,
+#endif
+                             retAddr ) ) {
+                state->len = strm_getSize( stream );
+                // strm_getPtr pts at base, but sum excludes relay header
+                const XP_U8* ptr = initialLen - state->len + strm_getPtr( stream );
+                Md5SumBuf sb;
+                dutil_md5sum( comms->dutil, xwe, ptr, state->len, &sb );
+                XP_STRCAT( state->sum, sb.buf );
+                COMMS_LOGFF( TAGFMT() "got message of len %d with sum %s",
+                             TAGPRMS, state->len, state->sum );
+
+                HeaderStuff stuff = {};
+                messageValid = strm_gotU16( stream, &stuff.flags );
+
+                if ( messageValid ) {
+                    /* If BEEF is next sender is using old format. Otherwise
+                       assume the bits are flags and BEEF is skipped by newer
+                       code. Should work with anything newer then six years
+                       ago. */
+                    if ( HAS_VERSION_FLAG == stuff.flags ) {
+                        messageValid = parseBeefHeader( comms, stream, &stuff );
+                    } else if ( COMMS_VERSION == (stuff.flags & VERSION_MASK) ) {
+                        messageValid = parseSmallHeader( comms, stream, &stuff );
+                    }
+                }
+
+                if ( messageValid ) {
+                    state->msgID = stuff.msgID;
+                    // CNO_FMT( cbuf, stuff.channelNo );
+                    COMMS_LOGFF( "rcd on %X: msgID=%d, lastMsgRcd=%d ",
+                                 stuff.channelNo, stuff.msgID, stuff.lastMsgRcd );
+                } else {
+                    COMMS_LOGFF( TAGFMT() "got message to self?", TAGPRMS ); /* firing */
+                }
+
+                AddressRecord* rec = NULL;
+                XP_U16 streamSize = strm_getSize( stream );  /* anything left? */
+                if ( messageValid ) {
+                    if ( stuff.connID == CONN_ID_NONE ) {
+                        /* special case: initial message from client or server */
+                        rec = validateInitialMessage( comms, xwe, streamSize > 0, retAddr,
+                                                      senderID, &stuff.channelNo,
+                                                      stuff.flags, stuff.msgID );
+                        state->rec = rec;
+                    } else if ( comms->connID == stuff.connID ) {
+                        rec = validateChannelMessage( comms, xwe, retAddr,
+                                                      stuff.channelNo, senderID,
+                                                      stuff.msgID, stuff.lastMsgRcd, mcs );
+                    } else {
+                        COMMS_LOGFF( TAGFMT() "unexpected connID (%x vs %x) ; "
+                                     "dropping message", TAGPRMS, comms->connID,
+                                     stuff.connID );
+                    }
+                }
+
+                messageValid = messageValid && (NULL != rec)
+                    && (0 == rec->lastMsgRcd || rec->lastMsgRcd <= stuff.msgID);
+                if ( messageValid ) {
+#ifdef DEBUG
+                    XP_U32 now = dutil_getCurSeconds( comms->dutil, xwe );
+                    CNO_FMT( cbuf, stuff.channelNo );
+                    XP_U32 diff = stuff.msgAge == 0 ? 0 : now - stuff.msgAge;
+#endif
+                    COMMS_LOGFF( TAGFMT() "TIMESTAMP: got %s; msgID=%d; len=%d "
+                                 "(took %ds to receive)", TAGPRMS, cbuf,
+                                 stuff.msgID, streamSize, diff );
+                    state->channelNo = stuff.channelNo;
+                    comms->lastSaveToken = 0; /* lastMsgRcd no longer valid */
+                    strm_setAddress( stream, stuff.channelNo );
+                    messageValid = streamSize > 0;
+                    resetBackoff( comms );
+                }
+            }
+
+        }
     }
     LOG_RETURNF( "%s (len: %d; sum: %s)", boolToStr(messageValid), state->len, state->sum );
     return messageValid;
@@ -3178,7 +3175,6 @@ comms_msgProcessed( CommsCtxt* comms, CommsMsgState* state, XP_Bool rejected )
     COMMS_LOGFF( "rec: %p; len: %d; sum: %s; id: %d; rejected: %s", state->rec,
                  state->len, state->sum, state->msgID, boolToStr(rejected) );
 
-    XP_ASSERT( comms == state->comms );
     XP_ASSERT( comms->processingMsg );
 
     if ( rejected ) {

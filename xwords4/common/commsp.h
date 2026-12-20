@@ -27,9 +27,6 @@ typedef struct _CommsMsgState {
     XP_U32 msgID;
     XP_PlayerAddr channelNo;
     XP_U16 len;
-#ifdef DEBUG
-    const CommsCtxt* comms;
-#endif
     XP_UCHAR sum[36];
 } CommsMsgState;
 
