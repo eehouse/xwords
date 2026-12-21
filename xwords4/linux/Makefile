@@ -50,7 +50,7 @@ CFLAGS += -g $(GPROFFLAG) -Wall -Wunused-parameter -Wcast-align -Werror -O0
 #CFLAGS += -Os -Werror -Wunused
 endif
 
-CFLAGS += -DGITREV="\"$(shell git describe --tags --dirty)\""
+CFLAGS += -DGITREV="\"$(shell git describe --tags --dirty 2>/dev/null)\""
 
 # Getting ready for gtk 3.x
 CFLAGS += -DGTK_DISABLE_SINGLE_INCLUDES
