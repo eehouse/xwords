@@ -10,14 +10,12 @@ DIR=/tmp/build_$$_dir
 
 KNOWN_HOSTS=("eehouse.org"
 			 "staging"
-			 "eehouse"
 			 "dev"
 			 "pi4.liquidsugar.net"
 			)
 HOSTS=''
 
 KNOWN_SRCS=("github"
-            "eehouse"
             "staging"
             )
 REMOTE=''
@@ -98,9 +96,6 @@ while [ -z "$REMOTE" ]; do
             case "$REMOTE" in
                 "github")
                     REMOTE="https://github.com/eehouse/xwords.git"
-                    ;;
-                "eehouse")
-                    REMOTE="ssh://prod@eehouse/home/prod/repos/xwords"
                     ;;
                 "staging")
                     REMOTE="ssh://prod@staging/home/prod/repos/xwords"

@@ -1623,7 +1623,7 @@ gmgr_addForInvite( XW_DUtilCtxt* duc, XWEnv xwe, GroupRef grp,
         checkDefault( duc, &grp );
         gr = gr_makeForGI( duc, xwe, &grp, &gi, &hostAddr );
     } else {
-        XP_LOGFF( "gid from nli: %X; NOT checking address, so dropping", nli->gameID );
+        XP_LOGFF( "gid from nli: %X; game exists, so dropping", nli->gameID );
         // gr_checkAddr( duc, xwe, gr, nli );
     }
 }

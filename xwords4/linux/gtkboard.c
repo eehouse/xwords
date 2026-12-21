@@ -1296,7 +1296,6 @@ static void
 send_invites( CommonGlobals* cGlobals, XP_U16 nPlayers,
               const CommsAddrRec* destAddr )
 {
-    // CommsCtxt* comms = cGlobals->game.comms;
     CommsAddrRec myAddr = {};
     GameRef gr = cGlobals->gr;
     XW_DUtilCtxt* dutil = cGlobals->params->dutil;
@@ -1322,42 +1321,6 @@ send_invites( CommonGlobals* cGlobals, XP_U16 nPlayers,
 
         gr_invite( dutil, gr, NULL_XWE, &nli, destAddr, XP_TRUE );
     }
-    /* while ( gtkaskm( "Invite how many and how?", infos, VSIZE(infos) ) ) {  */
-    /*     int nPlayers = atoi( countStr ); */
-    /*     if ( 0 >= nPlayers || nPlayers > nMissing ) { */
-    /*         gchar buf[128]; */
-    /*         sprintf( buf, "Please invite between 1 and %d players (inclusive).",  */
-    /*                  nMissing ); */
-    /*         gtktell( globals->window, buf ); */
-    /*         break; */
-    /*     } */
-
-    /*     int port = atoi( portstr ); */
-    /*     if ( 0 == port ) { */
-    /*         gtktell( globals->window, "Port must be a number and not 0." ); */
-    /*         break; */
-    /*     } */
-    /*     int forceChannel = atoi( forceChannelStr ); */
-    /*     if ( 1 > forceChannel || 4 <= forceChannel ) { */
-    /*         gtktell( globals->window, "Channel must be between 1 and the number of client devices." ); */
-    /*         break; */
-    /*     } */
-
-    /*     gchar gameName[64]; */
-    /*     snprintf( gameName, VSIZE(gameName), "Game %d", gi->gameID ); */
-
-    /*     CommsAddrRec addr; */
-    /*     CommsCtxt* comms = globals->cGlobals.game.comms; */
-    /*     XP_ASSERT( comms ); */
-    /*     comms_getAddr( comms, &addr ); */
-
-    /*     linux_sms_invite( globals->cGlobals.params, gi, &addr, gameName, */
-    /*                       nPlayers, forceChannel, phone, port ); */
-    /*     break; */
-    /* } */
-    /* for ( int ii = 0; ii < VSIZE(infos); ++ii ) { */
-    /*     g_free( *infos[ii].result ); */
-    /* } */
 }
 
 static void
