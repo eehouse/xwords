@@ -266,13 +266,13 @@ class GameStatus():
                 if g_SHOW_PARENT: playerIndex -= 1
                 if playerIndex < len(status.players) and not GameStatus.lastPrinted.get(gid, False):
                     player = status.players[playerIndex]
+                    game = Device._devs.get(player).gameFor(gid)
                     if status.isSolo: hostMarker = 's'
-                    elif status.hostName == player: hostMarker = '*'
+                    elif isinstance(game, HostGameInfo): hostMarker = '*'
                     else: hostMarker = ' '
-                    initial = GameStatus._abbrev(player)
-                    dev = Device._devs.get(player)
-                    gameState = dev.gameFor(gid).state
+                    gameState = game.state
                     if gameState:
+                        initial = GameStatus._abbrev(player)
                         if gameState.get('gameOver', False):
                             initial = initial.lower()
                             arg3 = gameState.get('nPending', 0)
