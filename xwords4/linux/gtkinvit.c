@@ -34,7 +34,8 @@ typedef struct _PageData {
     gboolean doUse;
     const char* labelText;
     GtkWidget* label;
-    char okButtonTxt[64];
+    GtkWidget* addRemoveButton;
+    char nickname[16];
 } PageData;
 
 #ifdef XWFEATURE_RELAY
@@ -89,7 +90,7 @@ conTypeToPageNum( const GtkInviteState* state, CommsConnType conType )
     for ( ii = 0; ; ++ii ) {
         const PageData* pageData = &state->pageData[ii];
         CommsConnType thisType = pageData->pageType;
-        if ( thisType == COMMS_CONN_NONE || thisType == conType ) {
+        if ( thisType == conType ) {
             pageNum = ii;
             break;
         }
@@ -114,60 +115,139 @@ checkAddr( GtkInviteState* state )
 #endif
 
 static void
+updateAddRemove( GtkInviteState* state )
+{
+    PageData* pageData = &state->pageData[state->curPage];
+    CommsConnType conType = pageData->pageType;
+    GtkWidget* button = pageData->addRemoveButton;
+    if ( !!button ) {
+        CommsAddrRec* addr = state->addr;
+        if ( addr_hasType( addr, conType ) ) {
+            gtk_button_set_label( GTK_BUTTON(button), "Remove" );
+            switch ( conType ) {
+            case COMMS_CONN_MQTT: {
+                XP_UCHAR buf[32];
+                XP_UCHAR* out = formatMQTTDevID( &addr->u.mqtt.devID, buf, VSIZE(buf) );
+                if ( !!out ) {
+                    gtk_entry_set_text( GTK_ENTRY(state->mqttDevID), out );
+                }
+            }
+                break;
+            case COMMS_CONN_SMS: {
+                gtk_entry_set_text( GTK_ENTRY(state->smsphone), addr->u.sms.phone );
+                XP_UCHAR portBuf[16];
+                snprintf( portBuf, sizeof(portBuf), "%d", addr->u.sms.port );
+                gtk_entry_set_text( GTK_ENTRY(state->smsport), portBuf );
+            }
+                break;
+            default:
+                XP_ASSERT(0);
+            }
+        } else {
+            gtk_button_set_label( GTK_BUTTON(button), "Add" );
+        }
+    }
+}
+
+static void
+updateOKButton( GtkInviteState* state )
+{
+    PageData* pageData = &state->pageData[state->curPage];
+    if ( COMMS_CONN_NONE == pageData->pageType ) {
+        gchar* name =
+            gtk_combo_box_text_get_active_text( GTK_COMBO_BOX_TEXT(state->knownsCombo) );
+        gchar* label = g_strdup_printf( "Invite %s", name );
+        gtk_button_set_label( GTK_BUTTON(state->okButton), label );
+        g_free( label );
+    } else {
+        CommsConnType typ;
+        const gchar* strs[5];
+        gint ii = 0;
+        for ( XP_U32 istate = 0; addr_iter( state->addr, &typ, &istate ); ) {
+            gint indx = conTypeToPageNum( state, typ );
+            PageData* pageData = &state->pageData[indx];
+            XP_ASSERT( pageData->pageType == typ );
+            strs[ii++] = pageData->nickname;
+        }
+        strs[ii] = NULL;
+        gchar* joined = g_strjoinv(", ", (char**)strs);
+        gchar* label = g_strdup_printf( "Invite via [%s]", joined );
+        gtk_button_set_label( GTK_BUTTON(state->okButton), label );
+        g_free( label );
+        g_free( joined );
+    }
+}
+
+static void
+handle_addRemove( GtkWidget* widget, gpointer closure )
+{
+    GtkInviteState* state = (GtkInviteState*)closure;
+    PageData* pageData = &state->pageData[state->curPage];
+    XP_ASSERT( widget == pageData->addRemoveButton );
+    CommsConnType conType = pageData->pageType;
+    XP_Bool haveTyp = addr_hasType( state->addr, conType );
+    bool ok = false;
+    if ( haveTyp) {
+        addr_rmType( state->addr, conType );
+        ok = true;
+    } else {
+        switch ( conType ) {
+        case COMMS_CONN_MQTT: {
+            const gchar* txt = gtk_entry_get_text( GTK_ENTRY(state->mqttDevID) );
+            ok = strToMQTTCDevID( txt, &state->addr->u.mqtt.devID );
+        }
+            break;
+        case COMMS_CONN_SMS: {
+            const gchar* txt = gtk_entry_get_text( GTK_ENTRY(state->smsport) );
+            state->addr->u.sms.port = atoi( txt );
+            txt = gtk_entry_get_text( GTK_ENTRY(state->smsphone) );
+            ok = !!txt && !!txt[0];
+            XP_STRNCPY( state->addr->u.sms.phone, txt,
+                        sizeof(state->addr->u.sms.phone) );
+        }
+            break;
+        default:
+            XP_ASSERT(0);
+        }
+        if ( ok ) {
+            addr_addType( state->addr, conType );
+        }
+    }
+
+    if ( ok ) {
+        updateAddRemove( state );
+        updateOKButton( state );
+    }
+}
+
+static void
+addShowRemoveButton( GtkInviteState* state, GtkWidget* vbox,
+                     PageData* data )
+{
+    GtkWidget* addRemoveButton = makeButton( "<set me>", (GCallback)handle_addRemove,
+                                             state );
+
+    gtk_widget_set_halign(addRemoveButton, GTK_ALIGN_START);
+    gtk_box_pack_start(GTK_BOX(vbox), addRemoveButton, FALSE, FALSE, 0);
+    /* gtk_box_pack_start( GTK_BOX(vbox), data->addRemoveButton, FALSE, TRUE, 0 ); */
+    data->addRemoveButton = addRemoveButton;
+}
+
+static void
 handle_ok( GtkWidget* XP_UNUSED(widget), gpointer closure )
 {
     GtkInviteState* state = (GtkInviteState*)closure;
-    const gchar* txt;
-    guint curPage = state->curPage;
-    PageData* data = &state->pageData[curPage];
-    CommsConnType conType = data->pageType;
+    PageData* pageData = &state->pageData[state->curPage];
     XP_Bool canExit = XP_FALSE;
-
-    if ( COMMS_CONN_NONE == conType ) {
+    if ( COMMS_CONN_NONE == pageData->pageType ) {
         gchar* name =
             gtk_combo_box_text_get_active_text( GTK_COMBO_BOX_TEXT(state->knownsCombo) );
         kplr_getAddr( state->dutil, NULL_XWE, name, state->addr, NULL );
         checkAddr( state );
+        canExit = !addr_isEmpty( state->addr );
     } else {
-        switch ( conType ) {
-#ifdef XWFEATURE_RELAY
-        case COMMS_CONN_RELAY:
-            txt = gtk_entry_get_text( GTK_ENTRY(state->devID) );
-            snprintf( s_devIDBuf, sizeof(s_devIDBuf), "%s", txt );
-            *state->relayDevIDp = atoi( txt );
-            break;
-#endif
-#ifdef XWFEATURE_BLUETOOTH
-        case COMMS_CONN_BT:
-            BTHostPair* hp = &state->hp;
-            // txt = gtk_entry_get_text( GTK_ENTRY(state->bthost) );
-            XP_STRNCPY( state->addr->u.bt.hostName, hp->hostName,
-                        sizeof(state->addr->u.bt.hostName) );
-            state->addr->u.bt.btAddr = hp->btAddr;
-            break;
-#endif
-        case COMMS_CONN_SMS:
-            txt = gtk_entry_get_text( GTK_ENTRY(state->smsport) );
-            state->addr->u.sms.port = atoi( txt );
-            txt = gtk_entry_get_text( GTK_ENTRY(state->smsphone) );
-            canExit = !!txt && !!txt[0];
-            if ( canExit ) {
-                addr_addType( state->addr, COMMS_CONN_SMS );
-                XP_STRNCPY( state->addr->u.sms.phone, txt,
-                            sizeof(state->addr->u.sms.phone) );
-            }
-            break;
-        case COMMS_CONN_MQTT:
-            txt = gtk_entry_get_text( GTK_ENTRY(state->mqttDevID) );
-            canExit = strToMQTTCDevID( txt, &state->addr->u.mqtt.devID );
-            if ( canExit ) {
-                addr_addType( state->addr, COMMS_CONN_MQTT );
-            }
-            break;
-        default:
-            XP_ASSERT( 0 );     /* keep compiler happy */
-            break;
-        }
+        checkAddr( state );
+        canExit = !addr_isEmpty( state->addr );
     }
 
     if ( canExit ) {
@@ -256,7 +336,7 @@ handle_cancel( GtkWidget* XP_UNUSED(widget), void* closure )
 static GtkWidget*
 makeRelayPage( GtkInviteState* state, PageData* data )
 {
-    sprintf( data->okButtonTxt, "Invite via Relay" );
+    sprintf( data->nickname, "Relay" );
 
     GtkWidget* vbox = gtk_box_new( GTK_ORIENTATION_VERTICAL, 0 );
     GtkWidget* hbox;
@@ -275,7 +355,7 @@ makeRelayPage( GtkInviteState* state, PageData* data )
 static GtkWidget*
 makeBTPage( GtkInviteState* state, PageData* data )
 {
-    sprintf( data->okButtonTxt, "Invite via Bluetooth" );
+    sprintf( data->nickname, "Bluetooth" );
 
     GtkWidget* vbox = gtk_box_new( GTK_ORIENTATION_VERTICAL, 0 );
 
@@ -333,7 +413,7 @@ makeBTPage( GtkInviteState* state, PageData* data )
 static GtkWidget*
 makeSMSPage( GtkInviteState* state, PageData* data )
 {
-    sprintf( data->okButtonTxt, "Invite via SMS" );
+    sprintf( data->nickname, "SMS" );
 
     GtkWidget* vbox = gtk_box_new( GTK_ORIENTATION_VERTICAL, 0 );
     XP_Bool hasSMS = addr_hasType( state->addr, data->pageType );
@@ -349,6 +429,8 @@ makeSMSPage( GtkInviteState* state, PageData* data )
     hbox = makeLabeledField( "Invitee port", &state->smsport, port );
     gtk_box_pack_start( GTK_BOX(vbox), hbox, FALSE, TRUE, 0 );
 
+    addShowRemoveButton( state, vbox, data );
+
     gtk_widget_show( vbox );
 
     return vbox;
@@ -359,8 +441,8 @@ static void
 onPageChanged( GtkInviteState* state, guint index )
 {
     state->curPage = index;
-    PageData* pageData = &state->pageData[index];
-    gtk_button_set_label( GTK_BUTTON(state->okButton), pageData->okButtonTxt );
+    updateAddRemove( state );
+    updateOKButton( state );
 }
 
 static void
@@ -369,10 +451,22 @@ on_kpcombo_changed( GtkComboBoxText *combo, gpointer data )
     char* name = gtk_combo_box_text_get_active_text( combo );
     if ( !!name ) {
         GtkInviteState* state = (GtkInviteState*)data;
-        PageData* data = &state->pageData[0];
-        sprintf( data->okButtonTxt, "Invite %s", name );
-        g_free( name );
+        // PageData* data = &state->pageData[0];
+        // sprintf( data->okButtonTxt, "Invite %s", name );
+        // g_free( name );
         onPageChanged( state, state->curPage );
+    }
+}
+
+static void
+handle_copyKP( GtkWidget* XP_UNUSED(widget), gpointer closure )
+{
+    GtkInviteState* state = (GtkInviteState*)closure;
+    gchar* name =
+        gtk_combo_box_text_get_active_text( GTK_COMBO_BOX_TEXT(state->knownsCombo) );
+    if ( !!name && !!name[0] ) {
+        kplr_getAddr( state->dutil, NULL_XWE, name, state->addr, NULL );
+        logAddr( state->dutil, state->addr, __func__ );
     }
 }
 
@@ -400,6 +494,11 @@ makeKnownsPage( GtkInviteState* state )
 
     GtkWidget* vbox = gtk_box_new( GTK_ORIENTATION_VERTICAL, 0 );
     gtk_box_pack_start( GTK_BOX(vbox), hbox, FALSE, TRUE, 0 );
+
+    GtkWidget* button = makeButton( "Copy addresses",
+                                    (GCallback)handle_copyKP, state );
+    gtk_widget_set_halign(button, GTK_ALIGN_START);
+    gtk_box_pack_start( GTK_BOX(vbox), button, FALSE, TRUE, 0 );
     gtk_widget_show( vbox );
 
     return vbox;
@@ -408,7 +507,7 @@ makeKnownsPage( GtkInviteState* state )
 static GtkWidget*
 makeMQTTPage( GtkInviteState* state, PageData* data )
 {
-    sprintf( data->okButtonTxt, "Invite via MQTT" );
+    sprintf( data->nickname, "MQTT" );
 
     GtkWidget* vbox = gtk_box_new( GTK_ORIENTATION_VERTICAL, 0 );
     GtkWidget* hbox;
@@ -418,6 +517,8 @@ makeMQTTPage( GtkInviteState* state, PageData* data )
     gtk_box_pack_start( GTK_BOX(vbox), hbox, FALSE, TRUE, 0 );
 
     gtk_widget_show( vbox );
+
+    addShowRemoveButton( state, vbox, data );
 
     return vbox;
 }
@@ -535,8 +636,7 @@ gtkInviteDlg( GtkGameGlobals* globals, CommsAddrRec* addr, gint* nPlayersP )
 
     /* buttons at the bottom */
     hbox = gtk_box_new( GTK_ORIENTATION_HORIZONTAL, 0 );
-    state.okButton = makeButton( state.pageData[0].okButtonTxt, 
-                                 (GCallback)handle_ok, &state );
+    state.okButton = makeButton( "", (GCallback)handle_ok, &state );
     gtk_box_pack_start( GTK_BOX(hbox), state.okButton, FALSE, TRUE, 0 );
     gtk_box_pack_start( GTK_BOX(hbox),
                         makeButton( "Invite self", (GCallback)handle_self,
@@ -557,6 +657,8 @@ gtkInviteDlg( GtkGameGlobals* globals, CommsAddrRec* addr, gint* nPlayersP )
     gtk_dialog_add_action_widget( GTK_DIALOG(state.dialog), vbox, 0 );
 
     gtk_widget_show_all( state.dialog );
+    updateOKButton( &state );
+
     gtk_main();
     gtk_widget_destroy( state.dialog );
     freeQRThing(&state.qrThing);
