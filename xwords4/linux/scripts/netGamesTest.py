@@ -60,7 +60,7 @@ def log(args, msg):
 # together add to 100 or less: each expresses a percent of the time
 # its tuple should be selected.
 def pickFromRatios(ratios, valsStr):
-    asInts = [int(val) if val else 0 for val in valsStr.split(":")]
+    asInts = [int(val) if val else 0 for val in valsStr.split(':')]
 
     rnum = random.randrange(0, 100)
     result = None
@@ -821,7 +821,7 @@ class Device():
             assert gErr or not self.endTime
 
     def _rematchAllowed(self, game):
-        pcts = [int(val) for val in self.args.REMATCH_PCTS.split(':')]
+        pcts = [int(val) if val else 0 for val in self.args.REMATCH_PCTS.split(':')] # here
         if isinstance(game, HostGameInfo):
             pct = pcts[1]
         elif isinstance(game, GuestGameInfo):
