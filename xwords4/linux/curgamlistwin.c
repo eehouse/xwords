@@ -211,99 +211,101 @@ void
 cgl_draw( CursGameList* cgl )
 {
     WINDOW* win = cgl->window;
-    werase( win );
+    if ( !!win ) {
+        werase( win );
 
-    const int nLines = g_slist_length( cgl->positions );
-    XP_LOGFF( "nLines: %d", nLines );
+        const int nLines = g_slist_length( cgl->positions );
+        XP_LOGFF( "nLines: %d", nLines );
 
-    /* Draw '+' at far right if scrollable */
-    int nBelow = nLines - (cgl->height-2) - cgl->yOffset;
-    XP_LOGF( "%s(): yOffset: %d; nBelow: %d", __func__, cgl->yOffset, nBelow );
-    if ( 0 < nBelow ) {
-        mvwaddstr( win, cgl->height-2, cgl->width - 1, "+" );
-    }
-    if ( 0 < cgl->yOffset ) {
-        mvwaddstr( win, 0, cgl->width-1, "+" );
-    }
+        /* Draw '+' at far right if scrollable */
+        int nBelow = nLines - (cgl->height-2) - cgl->yOffset;
+        XP_LOGF( "%s(): yOffset: %d; nBelow: %d", __func__, cgl->yOffset, nBelow );
+        if ( 0 < nBelow ) {
+            mvwaddstr( win, cgl->height-2, cgl->width - 1, "+" );
+        }
+        if ( 0 < cgl->yOffset ) {
+            mvwaddstr( win, 0, cgl->width-1, "+" );
+        }
 
-    const char* cols[] = {"#", "Name", "Turn", "Lang", "GameID", "Opponents",
-                          "Role", "nTot", "nMoves", "Chats", };
+        const char* cols[] = {"#", "Name", "Turn", "Lang", "GameID", "Opponents",
+                              "Role", "nTot", "nMoves", "Chats", };
 
-    int nShown = nLines <= cgl->height - 2 ? nLines : cgl->height - 2;
-    char* data[nShown + 1][VSIZE(cols)];
+        int nShown = nLines <= cgl->height - 2 ? nLines : cgl->height - 2;
+        char* data[nShown + 1][VSIZE(cols)];
 
-    /* Lay down the column heads (just one, for all games and groups, for
-       now) */
-    for ( int ii = 0; ii < VSIZE(cols); ++ii ) {
-        data[0][ii] = g_strdup(cols[ii]);
-    }
+        /* Lay down the column heads (just one, for all games and groups, for
+           now) */
+        for ( int ii = 0; ii < VSIZE(cols); ++ii ) {
+            data[0][ii] = g_strdup(cols[ii]);
+        }
 
-    int line = 1;
-    LaunchParams* params = cgl->params;
-    for ( int ii = 0; ii < nShown; ++ii ) {
-        GLItemRef ir = (GLItemRef)g_slist_nth_data( cgl->positions, ii + cgl->yOffset );
-        int col = 0;
-        data[line][col++] = g_strdup_printf( "%d", ii + cgl->yOffset + 1 ); /* 1-based */
-        if ( gmgr_isGame( ir) ) {
-            GameRef gr = gmgr_toGame( ir );
-            XP_ASSERT( gr );
-            const CurGameInfo* gi = gr_getGI( params->dutil, gr, NULL_XWE );
-            const GameSummary* sum = gr_getSummary( params->dutil, gr, NULL_XWE );
-            data[line][col++] = g_strdup( gi->gameName );
-            gchar* turnOwner = NULL;
-            if ( 0 <= sum->turn ) {
-                turnOwner = g_strdup( sum->turnIsLocal ? "Local":"Remote" );
+        int line = 1;
+        LaunchParams* params = cgl->params;
+        for ( int ii = 0; ii < nShown; ++ii ) {
+            GLItemRef ir = (GLItemRef)g_slist_nth_data( cgl->positions, ii + cgl->yOffset );
+            int col = 0;
+            data[line][col++] = g_strdup_printf( "%d", ii + cgl->yOffset + 1 ); /* 1-based */
+            if ( gmgr_isGame( ir) ) {
+                GameRef gr = gmgr_toGame( ir );
+                XP_ASSERT( gr );
+                const CurGameInfo* gi = gr_getGI( params->dutil, gr, NULL_XWE );
+                const GameSummary* sum = gr_getSummary( params->dutil, gr, NULL_XWE );
+                data[line][col++] = g_strdup( gi->gameName );
+                gchar* turnOwner = NULL;
+                if ( 0 <= sum->turn ) {
+                    turnOwner = g_strdup( sum->turnIsLocal ? "Local":"Remote" );
+                }
+                data[line][col++] = turnOwner;
+                data[line][col++] = g_strdup( gi->isoCodeStr );
+                data[line][col++] = g_strdup_printf( "%X", gi->gameID );
+                data[line][col++] = g_strdup_printf( "%s", sum->opponents );
+                data[line][col++] = g_strdup_printf( "%d", gi->deviceRole );
+                data[line][col++] = g_strdup_printf( "%d", gi->nPlayers );
+                data[line][col++] = g_strdup_printf( "%d", sum->nMoves );
+                data[line][col++] = g_strdup_printf( "%d", gr_getChatCount(params->dutil,
+                                                                           gr, NULL_XWE ));
+            } else {
+                GroupRef grp = gmgr_toGroup( ir );
+                XP_UCHAR name[36];
+                XP_U16 bufLen = VSIZE(name);
+                gmgr_getGroupName( params->dutil, NULL_XWE, grp, name, bufLen );
+                data[line][col++] = g_strdup_printf( ">%s<", name );
+                XP_U32 count = gmgr_getGroupGamesCount(params->dutil, NULL_XWE, grp);
+                data[line][col++] = g_strdup_printf( ">%d<", count );
             }
-            data[line][col++] = turnOwner;
-            data[line][col++] = g_strdup( gi->isoCodeStr );
-            data[line][col++] = g_strdup_printf( "%X", gi->gameID );
-            data[line][col++] = g_strdup_printf( "%s", sum->opponents );
-            data[line][col++] = g_strdup_printf( "%d", gi->deviceRole );
-            data[line][col++] = g_strdup_printf( "%d", gi->nPlayers );
-            data[line][col++] = g_strdup_printf( "%d", sum->nMoves );
-            data[line][col++] = g_strdup_printf( "%d", gr_getChatCount(params->dutil,
-                                                                       gr, NULL_XWE ));
-        } else {
-            GroupRef grp = gmgr_toGroup( ir );
-            XP_UCHAR name[36];
-            XP_U16 bufLen = VSIZE(name);
-            gmgr_getGroupName( params->dutil, NULL_XWE, grp, name, bufLen );
-            data[line][col++] = g_strdup_printf( ">%s<", name );
-            XP_U32 count = gmgr_getGroupGamesCount(params->dutil, NULL_XWE, grp);
-            data[line][col++] = g_strdup_printf( ">%d<", count );
-        }
-        while ( col < VSIZE(data[line]) ) {
-            data[line][col++] = NULL;
-        }
-        XP_ASSERT( col == VSIZE(data[line]) );
-        ++line;
-    }
-
-    for ( int col = 0, offset = 0; col < VSIZE(data[0]); ++col ) {
-        int maxlen = 0;
-        for ( int line = 0; line < VSIZE(data); ++line ) {
-            char* str = data[line][col];
-            if ( !!str ) {
-                int len = strlen(str);
-                if ( maxlen < len ) {
-                    maxlen = len;
-                }
-                bool highlight = cgl->yOffset + line - 1 == cgl->curSel;
-                if ( highlight ) {
-                    wstandout( win );
-                }
-                mvwaddstr( win, line + 1, offset, str );
-                if ( highlight ) {
-                    wstandend( win );
-                }
-                g_free( str );
+            while ( col < VSIZE(data[line]) ) {
+                data[line][col++] = NULL;
             }
+            XP_ASSERT( col == VSIZE(data[line]) );
+            ++line;
         }
-        offset += maxlen + 2;
-    }
 
-    drawTopLine( cgl, nLines );
-    wrefresh( win );
+        for ( int col = 0, offset = 0; col < VSIZE(data[0]); ++col ) {
+            int maxlen = 0;
+            for ( int line = 0; line < VSIZE(data); ++line ) {
+                char* str = data[line][col];
+                if ( !!str ) {
+                    int len = strlen(str);
+                    if ( maxlen < len ) {
+                        maxlen = len;
+                    }
+                    bool highlight = cgl->yOffset + line - 1 == cgl->curSel;
+                    if ( highlight ) {
+                        wstandout( win );
+                    }
+                    mvwaddstr( win, line + 1, offset, str );
+                    if ( highlight ) {
+                        wstandend( win );
+                    }
+                    g_free( str );
+                }
+            }
+            offset += maxlen + 2;
+        }
+
+        drawTopLine( cgl, nLines );
+        wrefresh( win );
+    }
 }
 
 void
