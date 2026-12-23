@@ -431,7 +431,9 @@ class Device():
         games = self._allGames()
         if games and random.randint(0, 99) < self.args.CHAT_PCT:
             game = random.choice(games)
-            if not isinstance(game, SoloGameInfo):
+            if self.gameOver(game.gid) or isinstance(game, SoloGameInfo):
+                pass
+            else:
                 response = self._sendWaitReply('sendChat', gid=game.gid,
                                                msg=Device.nextChatMsg(self.hostName))
                 success = response.get('success', False)
