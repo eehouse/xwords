@@ -307,6 +307,7 @@ static void readGuestAddrs( CtrlrCtxt* ctrlr, XWStreamCtxt* stream,
 static XP_Bool getRematchInfoImpl( const CtrlrCtxt* ctrlr, XWEnv xwe,
                                    CurGameInfo* newGI, const NewOrder* nop,
                                    RematchInfo** ripp );
+static void setOrReplace( XWStreamCtxt** loc, XWStreamCtxt* stream );
 
 static void ri_fromStream( RematchInfo* rip, XWStreamCtxt* stream,
                            const CtrlrCtxt* ctrlr );
@@ -1379,8 +1380,7 @@ dupe_setupShowMove( CtrlrCtxt* ctrlr, XWEnv xwe, XP_U16* scores )
         lastMax = thisMax;
     }
 
-    XP_ASSERT( !ctrlr->nv.prevMoveStream );
-    ctrlr->nv.prevMoveStream = stream;
+    setOrReplace( &ctrlr->nv.prevMoveStream, stream );
     ctrlr->vol.showPrevMove = XP_TRUE;
 }
 
@@ -1717,10 +1717,15 @@ mkCtrlrStream( const CtrlrCtxt* XP_UNUSED_DBG(ctrlr), XP_U8 version )
 static void
 setOrReplace( XWStreamCtxt** loc, XWStreamCtxt* stream )
 {
+#ifdef DEBUG
     if ( !!*loc ) {
-        XP_LOGFF( "dropping stream -- fix this" );
-        strm_destroy( *loc );
+        const XP_U8* oldStrm = strm_getPtr( *loc );
+        const XP_U8* newStrm = strm_getPtr( stream );
+        XP_LOGFF( "stream -- replacing old: \"%s\" new: \"%s\"",
+                  oldStrm, newStrm );
     }
+#endif
+    strm_destroyp( loc );
     *loc = stream;
 }
 
