@@ -424,6 +424,8 @@ makeGameFromArgs( CmdWrapper* wr, cJSON* args )
 
     tmp = cJSON_GetObjectItem( args, "allowSub7" );
     gi.tradeSub7 = !!tmp && cJSON_IsTrue( tmp );
+    tmp = cJSON_GetObjectItem( args, "dupMode" );
+    gi.inDuplicateMode = !!tmp && cJSON_IsTrue( tmp );
 
     tmp = cJSON_GetObjectItem( args, "isSolo" );
     XP_ASSERT( !!tmp );

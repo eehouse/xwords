@@ -590,6 +590,8 @@ gi_logGI( const CurGameInfo* gi, XP_UCHAR* buf, XP_U16 bufLen,
                                "gameID: %X; created: %d, ", gi->gameID, gi->created );
         offset += XP_SNPRINTF( &buf[offset], bufLen - offset,
                                "role: %d, ", gi->deviceRole );
+        offset += XP_SNPRINTF( &buf[offset], bufLen - offset,
+                               "dup: %s, ", gi->inDuplicateMode? "Y":"n" );
         XP_UCHAR tmp[128];
         logTypeSet( gi->conTypes, tmp, VSIZE(tmp) );
         offset += XP_SNPRINTF( &buf[offset], bufLen - offset,

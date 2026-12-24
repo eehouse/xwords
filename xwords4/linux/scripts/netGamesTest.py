@@ -547,11 +547,12 @@ class Device():
             boardSize = random.choice(range(args.BOARD_SIZE_MIN, args.BOARD_SIZE_MAX+1, 2))
             allowSub7 = random.randint(0, 99) < self.args.SUB7_TRADES_PCT
             timerSeconds = self.args.TIMER_SECS
+            dupMode = random.randint(0, 100) < self.args.DUP_MODE_PCT
             response = self._sendWaitReply('makeGame', nPlayers=nPlayers,
                                            hostPosn=hostPosn, dict=game.wordlist,
                                            boardSize=boardSize, traySize=traySize,
                                            isSolo=isSolo, allowSub7=allowSub7,
-                                           timerSeconds=timerSeconds)
+                                           dupMode=dupMode,timerSeconds=timerSeconds)
             newGid = response.get('newGid')
             if newGid:
                 game.setGid(newGid)
@@ -1120,6 +1121,9 @@ def mkParser():
     parser.add_argument('--trade-pct', dest = 'TRADE_PCT', default = 10, type = int,
                         help='what percent of moves will trade tiles')
     parser.add_argument('--sub7-trades-pct', dest = 'SUB7_TRADES_PCT', default = 10, type=int)
+
+    parser.add_argument('--dup-mode-pct', dest = 'DUP_MODE_PCT', default = 25, type=int,
+                        help='odds of a new game being in duplicate mode')
 
     parser.add_argument('--bad-invite-pct', dest = 'BAD_INVITE_PCT', default = 0, type=int,
                         help='What pct (0..99) of MQTT invitations will be to non-existant devices')

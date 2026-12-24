@@ -123,8 +123,8 @@ typedef struct CtrlrVolatiles {
     GameRef gr;
     TurnChangeListener turnChangeListener;
     void* turnChangeData;
-    TimerChangeListener timerChangeListener;
-    void* timerChangeData;
+    DupTimerChangeListener dupTimerChangeListener;
+    void* dupTimerChangeData;
     GameOverListener gameOverListener;
     void* gameOverData;
     XP_U16 bitsPerTile;
@@ -1174,9 +1174,9 @@ callTurnChangeListener( const CtrlrCtxt* ctrlr, XWEnv xwe )
 static void
 callDupTimerListener( const CtrlrCtxt* ctrlr, XWEnv xwe, XP_S32 oldVal, XP_S32 newVal )
 {
-    if ( ctrlr->vol.timerChangeListener != NULL ) {
-        (*ctrlr->vol.timerChangeListener)( xwe, ctrlr->vol.timerChangeData,
-                                            ctrlr->vol.gi->gameID, oldVal, newVal );
+    if ( ctrlr->vol.dupTimerChangeListener != NULL ) {
+        (*ctrlr->vol.dupTimerChangeListener)( xwe, ctrlr->vol.dupTimerChangeData,
+                                              ctrlr->vol.gi->gameID, oldVal, newVal );
     } else {
         SRVR_LOGFF( "no listener!!" );
     }
@@ -3059,12 +3059,12 @@ ctrl_setTurnChangeListener( CtrlrCtxt* ctrlr, TurnChangeListener tl,
 } /* ctrl_setTurnChangeListener */
 
 void
-ctrl_setTimerChangeListener( CtrlrCtxt* ctrlr, TimerChangeListener tl,
+ctrl_setDupTimerChangeListener( CtrlrCtxt* ctrlr, DupTimerChangeListener tl,
                                void* data )
 {
-    XP_ASSERT( !ctrlr->vol.timerChangeListener );
-    ctrlr->vol.timerChangeListener = tl;
-    ctrlr->vol.timerChangeData = data;
+    XP_ASSERT( !ctrlr->vol.dupTimerChangeListener );
+    ctrlr->vol.dupTimerChangeListener = tl;
+    ctrlr->vol.dupTimerChangeData = data;
 }
 
 void

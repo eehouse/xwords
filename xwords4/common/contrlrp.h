@@ -52,14 +52,14 @@ typedef void (*TurnChangeListener)( XWEnv xwe, void* data );
 void ctrl_setTurnChangeListener( CtrlrCtxt* ctrlr, TurnChangeListener tl,
                                    void* data );
 
-typedef void (*TimerChangeListener)( XWEnv xwe, void* data, GameRef gr,
-                                     XP_S32 oldVal, XP_S32 newVal );
-void ctrl_setTimerChangeListener( CtrlrCtxt* ctrlr, TimerChangeListener tl,
-                                    void* data );
+typedef void (*DupTimerChangeListener)( XWEnv xwe, void* closure, GameRef gr,
+                                        XP_S32 oldVal, XP_S32 newVal );
+void ctrl_setDupTimerChangeListener( CtrlrCtxt* ctrlr, DupTimerChangeListener tl,
+                                     void* closure );
 
 typedef void (*GameOverListener)( XWEnv xwe, void* data, XP_S16 quitter );
 void ctrl_setGameOverListener( CtrlrCtxt* ctrlr, GameOverListener gol,
-                                 void* data );
+                                 void* closure );
 
 /* support random assignment by telling creator of new player what it's
  * number will be */

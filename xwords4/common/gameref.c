@@ -510,31 +510,21 @@ destroyData( XW_DUtilCtxt* XP_UNUSED(duc), XWEnv xwe,
 }
 
 static void
-timerChangeListener( XWEnv xwe, void* closure, GameRef gr,
-                     XP_S32 oldVal, XP_S32 newVal )
+dupTimerChangeListener( XWEnv xwe, void* closure, GameRef gr,
+                        XP_S32 oldVal, XP_S32 newVal )
 {
-    XP_ASSERT(0);
-    XP_USE(xwe);
-    XP_USE(closure);
-    XP_USE(gr);
-    XP_USE(oldVal);
-    XP_USE(newVal);
-    /* GameRef gr = (GameRef)data; */
-    /* XP_ASSERT( gd->util->gameInfo->gameID == gameID ); */
-    /* XP_LOGFF( "(oldVal=%d, newVal=%d, id=%d)", oldVal, newVal, gameID ); */
-    /* dutil_onDupTimerChanged( util_getDevUtilCtxt( gd->util, xwe ), xwe, */
-    /*                          gameID, oldVal, newVal ); */
+    XW_DUtilCtxt* duc = (XW_DUtilCtxt*)closure;
+    dutil_onDupTimerChanged( duc, xwe, gr, oldVal, newVal );
 }
 
 static void
-setListeners( XW_DUtilCtxt* dutil, XWEnv xwe, GameData* gd )
+setListeners( XW_DUtilCtxt* duc, XWEnv xwe, GameData* gd )
 {
     CommonPrefs cp = {};
-    dutil_getCommonPrefs( dutil, xwe, &cp );
+    dutil_getCommonPrefs( duc, xwe, &cp );
     ctrl_prefsChanged( gd->ctrlr, &cp );
     board_prefsChanged( gd->board, xwe, &cp );
-    ctrl_setTimerChangeListener( gd->ctrlr, timerChangeListener,
-                                   (void*)gd );
+    ctrl_setDupTimerChangeListener( gd->ctrlr, dupTimerChangeListener, duc );
 }
 
 static void
