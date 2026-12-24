@@ -3210,6 +3210,24 @@ comms_checkIncomingStream( CommsCtxt* comms, XWEnv xwe, XWStreamCtxt* stream,
     return messageValid;
 } /* comms_checkIncomingStream */
 
+static void
+removeAddrRec( CommsCtxt* comms, AddressRecord* doomed )
+{
+    AddressRecord* prev = NULL;
+    for ( AddressRecord* rec = comms->recs; !!rec; rec = rec->next ) {
+        if ( rec == doomed ) {
+            if ( !!prev ) {
+                prev->next = rec->next;
+            } else {
+                comms->recs = rec->next;
+            }
+            XP_FREE( comms->mpool, rec );
+            break;
+        }
+        prev = rec;
+    }
+}
+
 void
 comms_msgProcessed( CommsCtxt* comms, XWEnv xwe,
                     CommsMsgState* state, XP_Bool rejected )
@@ -3225,10 +3243,15 @@ comms_msgProcessed( CommsCtxt* comms, XWEnv xwe,
 
     if ( rejected ) {
         if ( !!state->rec ) {
-            COMMS_LOGFF( "should I remove rec???; msgID: %d", state->msgID );
-            XP_ASSERT( 1 >= state->msgID );
-            /* this is likely a mistake!!! Why remove it??? */
-            // removeAddrRec( comms, xwe, state->rec );
+            // logAddrComms( comms, &state->rec->addr, __func__ );
+            if ( 0 == state->msgID ) {
+                /* The creation of this rec happened in order to process this
+                   message, which turns out to be bogus. Remove it so that a
+                   second message will be given a chance. This fixes a
+                   frequent hang rematching 3- and 4-device games with more
+                   than one address type (i.e. my test with MQTT and SMS.) */
+                removeAddrRec( comms, state->rec );
+            }
         }
 #ifdef LOG_COMMS_MSGNOS
         COMMS_LOGFF( "msg rejected; NOT upping lastMsgRcd to %d", state->msgID );
