@@ -95,6 +95,7 @@ enum {
 #ifdef XWFEATURE_DEVICE_STORES
     GAMENAME_ITEM,
     GAMEREF_ITEM,
+    DUPMODE_ITEM,
     OPPONENTS_ITEM,
     CREATED_ITEM,
     STATUS_ITEM,
@@ -245,23 +246,24 @@ init_games_list( void* closure )
 #ifdef XWFEATURE_DEVICE_STORES
     addTextColumn( list, "Name", GAMENAME_ITEM );
     addTextColumn( list, "GameRef", GAMEREF_ITEM );
+    addTextColumn( list, "Dup", DUPMODE_ITEM );
     addTextColumn( list, "Opponents", OPPONENTS_ITEM );
     addTextColumn( list, "Status", STATUS_ITEM );
 #else
-    addTextColumn( list, "Row", ROW_ITEM );
-    addTextColumn( list, "Name", NAME_ITEM );
-    addTextColumn( list, "Created", CREATED_ITEM );
-    addTextColumn( list, "Seed", SEED_ITEM );
-    addTextColumn( list, "Role", ROLE_ITEM );
-    addTextColumn( list, "Conn. via", CONN_ITEM );
-    addTextColumn( list, "nPackets", NPACKETS_ITEM );
-    addTextColumn( list, "Ended", OVER_ITEM );
-    addTextColumn( list, "Turn", TURN_ITEM );
-    addTextColumn( list, "Local", LOCAL_ITEM );
-    addTextColumn( list, "NMoves", NMOVES_ITEM );
-    addTextColumn( list, "NMissing", MISSING_ITEM );
-    addTextColumn( list, "LastTurn", LASTTURN_ITEM );
-    addTextColumn( list, "DupTimerFires", DUPTIMER_ITEM );
+    /* addTextColumn( list, "Row", ROW_ITEM ); */
+    /* addTextColumn( list, "Name", NAME_ITEM ); */
+    /* addTextColumn( list, "Created", CREATED_ITEM ); */
+    /* addTextColumn( list, "Seed", SEED_ITEM ); */
+    /* addTextColumn( list, "Role", ROLE_ITEM ); */
+    /* addTextColumn( list, "Conn. via", CONN_ITEM ); */
+    /* addTextColumn( list, "nPackets", NPACKETS_ITEM ); */
+    /* addTextColumn( list, "Ended", OVER_ITEM ); */
+    /* addTextColumn( list, "Turn", TURN_ITEM ); */
+    /* addTextColumn( list, "Local", LOCAL_ITEM ); */
+    /* addTextColumn( list, "NMoves", NMOVES_ITEM ); */
+    /* addTextColumn( list, "NMissing", MISSING_ITEM ); */
+    /* addTextColumn( list, "LastTurn", LASTTURN_ITEM ); */
+    /* addTextColumn( list, "DupTimerFires", DUPTIMER_ITEM ); */
 #endif
     // addTextColumn( list, "GameID", GAMEID_ITEM );
     addTextColumn( list, "Turn", TURN_ITEM );
@@ -283,6 +285,7 @@ init_games_list( void* closure )
 #ifdef XWFEATURE_DEVICE_STORES
                                               G_TYPE_STRING,  /* GAMENAME_ITEM */
                                               G_TYPE_STRING,   /* GAMEREF_ITEM */
+                                              G_TYPE_STRING,   /* DUPMODE_ITEM */
                                               G_TYPE_STRING,   /* OPPONENTS_ITEM */
                                               G_TYPE_STRING,  /* CREATED_ITEM */
                                               G_TYPE_STRING,  /* STATUS_ITEM */
@@ -395,6 +398,7 @@ updateRow( LaunchParams* params, GameRef gr,
                         ROW_THUMB, snap,
                         GAMENAME_ITEM, gi->gameName,
                         GAMEREF_ITEM, grStr,
+                        DUPMODE_ITEM, gi->inDuplicateMode? "Y" : "n",
                         OPPONENTS_ITEM, sum->opponents,
                         CREATED_ITEM, createdStr,
                         STATUS_ITEM, state,
