@@ -800,7 +800,7 @@
 \nMarque la casilla “Mostrar descargable” en la parte superior para ver qué hay disponible.</string>
     <string name="dict_lang_inst_and_avail">(Instalado: %1$d; Disponible: %2$d)</string>
     <string name="slmenu_copy_sel">Copiar al portapapeles</string>
-    <string name="email_body_rev_fmt">(Si es relevante, incluir la versión (“%1$s”) de CrossDbg, la marca/modelo (“%2$s”) y la versión del sistema operativo (%3$s) del teléfono o tablet, y la ID de dispositivo ( %4$s).)</string>
+    <string name="email_body_rev_fmt">(Si es relevante, incluir la versión (“%1$s”) de CrossWords, la marca/modelo (“%2$s”) y la versión del sistema operativo (%3$s) del teléfono o tablet, y la ID de dispositivo ( %4$s).)</string>
     <string name="bt_no_devs">Actualmente no tienes ningún dispositivo Bluetooth conectado (o Bluetooth está desactivado). ¿Le gustaría abrir el Panel de configuración de Android para agregar uno o más\?
 \n
 \n(Es posible que también necesites abrir el panel de Configuración en el dispositivo que deseas emparejar.)</string>
@@ -1220,4 +1220,9 @@
     <string name="ping_result_fmt">Ping Vía %1$s tomó %2$d ms.</string>
     <string name="games_menu_mqttStats">Conexión stats</string>
     <string name="ksconfig_expl">Para la mejor experiencia con juegos en red, CrossWords puede intentar mantenerse activo en la comprobación de antecedentes para los movimientos entrantes. Esto puede reducir la vida de la batería, por lo que Android lo desalienta, y por qué siempre verá una notificación cuando está sucediendo.</string>
+    <plurals name="hours_fmt">
+        <item quantity="one">Una hora</item>
+        <item quantity="many">%1$d horas</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
 </resources>
