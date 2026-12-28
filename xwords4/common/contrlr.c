@@ -1718,7 +1718,7 @@ static void
 setOrReplace( XWStreamCtxt** loc, XWStreamCtxt* stream )
 {
 #ifdef DEBUG
-    if ( !!*loc ) {
+    if ( !!*loc && !!stream ) {
         const XP_U8* oldStrm = strm_getPtr( *loc );
         const XP_U8* newStrm = strm_getPtr( stream );
         XP_LOGFF( "stream -- replacing old: \"%s\" new: \"%s\"",
