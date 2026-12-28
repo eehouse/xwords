@@ -36,7 +36,7 @@ object DictUtils {
     private var s_dirGetter: SafeDirGetter? = null
 
     init {
-        val sdkVersion = Build.VERSION.SDK.toInt()
+        val sdkVersion = Build.VERSION.SDK_INT
         if (8 <= sdkVersion) {
             s_dirGetter = DirGetter()
         }

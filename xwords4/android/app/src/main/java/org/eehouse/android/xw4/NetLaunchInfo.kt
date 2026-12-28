@@ -599,7 +599,7 @@ class NetLaunchInfo : Serializable {
             phone = pi.number
             isGSM = pi.isGSM
 
-            osVers = Build.VERSION.SDK.toInt()
+            osVers = Build.VERSION.SDK_INT
 
             add(CommsConnType.COMMS_CONN_SMS)
         }

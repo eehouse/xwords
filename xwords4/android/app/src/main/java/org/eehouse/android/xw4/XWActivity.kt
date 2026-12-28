@@ -65,7 +65,7 @@ open class XWActivity : FragmentActivity(), Delegator, DlgClickNotify {
                 if (XWPrefs.getIsTablet(this)) {
                     ActivityInfo.SCREEN_ORIENTATION_USER
                 } else {
-                    Assert.assertTrueNR(9 <= Build.VERSION.SDK.toInt())
+                    Assert.assertTrueNR(9 <= Build.VERSION.SDK_INT)
                     ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 }
             if (ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED != orientation) {

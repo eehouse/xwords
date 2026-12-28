@@ -140,6 +140,7 @@ class DUtilCtxt() {
     }
 
     fun phoneNumbersSame(num1: String?, num2: String?): Boolean {
+        @Suppress("DEPRECATION")
         return PhoneNumberUtils.compare(mContext, num1, num2)
     }
 
