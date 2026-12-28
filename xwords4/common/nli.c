@@ -508,9 +508,11 @@ logNLI( const NetLaunchInfo* nli, const char* callerFunc, const int callerLine )
 
     XP_UCHAR buf[1024];
     XP_SNPRINTF( buf, VSIZE(buf), "{ctyps: [%s], nPlayersT: %d, nPlayersH: %d, "
-                 "channel: %d, isoCode: '%s', gameID: %X, gameName: %s",
+                 "channel: %d, isoCode: '%s', gameID: %X, dup: %s, gameName: %s",
                  conTypes, nli->nPlayersT, nli->nPlayersH, nli->forceChannel,
-                 nli->isoCodeStr, nli->gameID, nli->gameName );
+                 nli->isoCodeStr, nli->gameID, nli->inDuplicateMode? "Y":"n",
+                 nli->gameName );
+
     if ( types_hasType( nli->_conTypes, COMMS_CONN_MQTT ) ) {
         XP_UCHAR smallBuf[128];
         XP_SNPRINTF( smallBuf, VSIZE(smallBuf), ", mqttid: %s", nli->mqttDevID );

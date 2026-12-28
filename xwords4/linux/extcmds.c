@@ -180,6 +180,9 @@ newGuestFromArgs( CmdWrapper* wr, cJSON* args )
         .nPlayersH = 1,
     };
 
+    tmp = cJSON_GetObjectItem( args, "dupMode" );
+    nli.inDuplicateMode = !!tmp && cJSON_IsTrue( tmp );
+
     cJSON* addr = cJSON_GetObjectItem( args, "addr" );
     tmp = cJSON_GetObjectItem( addr, "mqtt" );
     if ( !!tmp ) {

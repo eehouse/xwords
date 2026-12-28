@@ -85,14 +85,15 @@ def chooseNames(nPlayers):
     players = g_CONSTS.ROOT_NAMES[:]
     result = []
     for ii in range(nPlayers):
-        indx = random.randint(0, len(players)-1)
+        indx = random.randrange(0, len(players))
         result.append(players.pop(indx))
     return result
 
 class GameInfo():
-    def __init__(self, device, gid, rematchLevel, parent, rematchOrder):
+    def __init__(self, device, gid, rematchLevel, parent, rematchOrder, dupMode):
         self.device = device
         self.gid = gid
+        self.dupMode = dupMode
         self.state = {}
         assert isinstance(rematchLevel, int)
         self.rematchLevel = rematchLevel
@@ -116,13 +117,14 @@ class GameInfo():
         return result
 
 class GuestGameInfo(GameInfo):
-    def __init__(self, device, gid, rematchLevel, parent, rematchOrder):
-        super().__init__(device, gid, rematchLevel, parent, rematchOrder)
+    def __init__(self, device, gid, rematchLevel, parent, rematchOrder, dupMode):
+        super().__init__(device, gid, rematchLevel, parent, rematchOrder, dupMode)
 
 class SoloGameInfo(GameInfo):
     def __init__(self, device, nRobots=0, **kwargs):
         super().__init__(device, kwargs.get('gid'), kwargs.get('rematchLevel'),
-                         kwargs.get('parent'), kwargs.get('rematchOrder'))
+                         kwargs.get('parent'), kwargs.get('rematchOrder'),
+                         kwargs.get('dupMode', False))
         self.nRobots = nRobots  # only matters for creating games, not rematching
         global gGamesMade
         gGamesMade += 1
@@ -130,7 +132,8 @@ class SoloGameInfo(GameInfo):
 class HostGameInfo(GameInfo):
     def __init__(self, device, guestNames, **kwargs):
         super().__init__(device, kwargs.get('gid'), kwargs.get('rematchLevel'),
-                         kwargs.get('parent'), kwargs.get('rematchOrder'))
+                         kwargs.get('parent'), kwargs.get('rematchOrder'),
+                         kwargs.get('dupMode', False))
         self.guestNames = guestNames
         self.needsInvite = kwargs.get('needsInvite', True)
         self.orderedPlayers = None
@@ -362,14 +365,14 @@ class Device():
     def _getApp(self):
         # first time?
         if not self.app:
-            pct = random.randint(0,99)
+            pct = random.randrange(0,100)
             if pct < self.args.OLD_START_PCT:
                 self.app = self.args.APP_OLD
             else:
                 self.app = self.args.APP_NEW
         # upgrade time?
         elif not self.app == self.args.APP_NEW:
-            pct = random.randint(0,99)
+            pct = random.randrange(0,100)
             if pct < self.args.UPGRADE_PCT:
                 self._log('upgrading app')
                 self.app = self.args.APP_NEW
@@ -417,7 +420,7 @@ class Device():
         gids = [game.gid for game in self._allGames() if not self.gameOver(game.gid)]
         random.shuffle(gids)
         for gid in gids:
-            tryTrade = random.randint(0, 99) < self.args.TRADE_PCT
+            tryTrade = random.randrange(0, 100) < self.args.TRADE_PCT
             response = self._sendWaitReply('moveIf', gid=gid, tryTrade=tryTrade)
             moved = response.get('success', False)
             if moved:
@@ -429,7 +432,7 @@ class Device():
     def sendChat(self):
         success = False
         games = self._allGames()
-        if games and random.randint(0, 99) < self.args.CHAT_PCT:
+        if games and random.randrange(0, 100) < self.args.CHAT_PCT:
             game = random.choice(games)
             if self.gameOver(game.gid) or isinstance(game, SoloGameInfo):
                 pass
@@ -441,7 +444,7 @@ class Device():
 
     def postUndo(self):
         success = False
-        if random.randint(0, 999) < self.args.UNDO_PCT:
+        if random.randrange(0, 1000) < self.args.UNDO_PCT:
             gid = self._pickGid()
             if gid:
                 response = self._sendWaitReply('undoMove', gid=gid)
@@ -450,7 +453,7 @@ class Device():
 
     def postResign(self):
         success = False
-        if random.randint(0, 999) < self.args.RESIGN_PCT:
+        if random.randrange(0, 1000) < self.args.RESIGN_PCT:
             gid = self._pickGid()
             if gid:
                 response = self._sendWaitReply('resign', gid=gid)
@@ -542,17 +545,16 @@ class Device():
             game.wordlist = random.choice(args.DICTS)
             isSolo = isinstance(game, SoloGameInfo)
             nPlayers = 1 + (isSolo and game.nRobots or len(game.guestNames))
-            hostPosn = random.randint(0, nPlayers-1)
-            traySize = 0 == args.TRAY_SIZE and random.randint(7, 9) or args.TRAY_SIZE
+            hostPosn = random.randrange(0, nPlayers)
+            traySize = 0 == args.TRAY_SIZE and random.randrange(7, 10) or args.TRAY_SIZE
             boardSize = random.choice(range(args.BOARD_SIZE_MIN, args.BOARD_SIZE_MAX+1, 2))
-            allowSub7 = random.randint(0, 99) < self.args.SUB7_TRADES_PCT
+            allowSub7 = random.randrange(0, 100) < self.args.SUB7_TRADES_PCT
             timerSeconds = self.args.TIMER_SECS
-            dupMode = random.randint(0, 100) < self.args.DUP_MODE_PCT
             response = self._sendWaitReply('makeGame', nPlayers=nPlayers,
                                            hostPosn=hostPosn, dict=game.wordlist,
                                            boardSize=boardSize, traySize=traySize,
                                            isSolo=isSolo, allowSub7=allowSub7,
-                                           dupMode=dupMode,timerSeconds=timerSeconds)
+                                           dupMode=game.dupMode,timerSeconds=timerSeconds)
             newGid = response.get('newGid')
             if newGid:
                 game.setGid(newGid)
@@ -605,18 +607,22 @@ class Device():
             rematchLevel = game.rematchLevel - 1
             assert rematchLevel >= 0 # fired
 
+            dupMode = game.dupMode
             if isinstance(game, SoloGameInfo):
                 newGame = SoloGameInfo(self, rematchLevel=rematchLevel, gid=newGid,
-                                       parent=game, rematchOrder=rematchOrder)
+                                       parent=game, rematchOrder=rematchOrder,
+                                       dupMode=dupMode)
             else:
                 newGame = HostGameInfo(self, guests, needsInvite=False, gid=newGid,
                                        rematchLevel=rematchLevel, parent=game,
-                                       rematchOrder = rematchOrder)
+                                       rematchOrder = rematchOrder,
+                                       dupMode=dupMode)
 
             self.hostedGames.append(newGame)
             for guest in guests:
                 Device.getForPlayer(guest) \
-                      .expectInvite(newGid, rematchLevel, gid, rematchOrder)
+                      .expectInvite(newGid, rematchLevel, gid, rematchOrder,
+                                    dupMode=dupMode)
 
     # inviting means either causing host to send an in-game invitation
     # (the way rematch works) or causing guest to register (as happens
@@ -645,11 +651,13 @@ class Device():
                 invitee = Device.getForPlayer(name)
 
                 invitee.launchIfNot()
-                response = invitee._sendWaitReply('inviteRcvd', gid=game.gid,
+                response = invitee._sendWaitReply('inviteRcvd', gid = game.gid,
                                                   nPlayersT = nPlayersT,
-                                                  dict = game.wordlist, addr = addr)
+                                                  dict = game.wordlist, addr = addr,
+                                                  dupMode = game.dupMode)
                 if response['success']:
-                    invitee.expectInvite(game.gid, game.rematchLevel)
+                    invitee.expectInvite(game.gid, game.rematchLevel,
+                                         dupMode=game.dupMode)
                     gotOne = True
             if not gotOne: gotAll = False
 
@@ -658,7 +666,7 @@ class Device():
     def inviteInApp(self, game):
         remotes = []
         guestDevs = []
-        useRandomDevID = random.randint(0, 100) < self.args.BAD_INVITE_PCT
+        useRandomDevID = random.randrange(0, 100) < self.args.BAD_INVITE_PCT
         for ii in reversed(range(len(game.guestNames))):
             guestDev = Device.getForPlayer(game.guestNames[ii])
             guestDevs.append(guestDev)
@@ -672,7 +680,8 @@ class Device():
                                            remotes=remotes)
             if response['success']:
                 for guestDev in guestDevs:
-                    guestDev.expectInvite(game.gid, game.rematchLevel)
+                    guestDev.expectInvite(game.gid, game.rematchLevel,
+                                          dupMode=game.dupMode)
                 game.needsInvite = useRandomDevID
         else: self._log(f'inviteInApp(): unable to invite for game {game}')
 
@@ -681,7 +690,8 @@ class Device():
                                        kps=game.guestNames)
         if response['success']:
             for name in game.guestNames:
-                Device.getForPlayer(name).expectInvite(game.gid, game.rematchLevel)
+                Device.getForPlayer(name).expectInvite(game.gid, game.rematchLevel,
+                                                       dupMode=game.dupMode)
             game.needsInvite = False
 
     def _mkAddr(self, dev, useRandomDevID=False):
@@ -695,8 +705,10 @@ class Device():
         if self.args.WITH_SMS: addr['sms'] = dev.smsNumber
         return addr
 
-    def expectInvite(self, gid, rematchLevel, parent=None, rematchOrder = None):
-        self.guestGames.append(GuestGameInfo(self, gid, rematchLevel, parent, rematchOrder))
+    def expectInvite(self, gid, rematchLevel, parent=None, rematchOrder = None,
+                     dupMode = False):
+        guest = GuestGameInfo(self, gid, rematchLevel, parent, rematchOrder, dupMode)
+        self.guestGames.append(guest)
         self.launchIfNot()
 
     def figureRematchOrder(self):
@@ -832,7 +844,7 @@ class Device():
         else:
             pct = pcts[0]
 
-        result = random.randint(0, 100) < pct
+        result = random.randrange(0, 100) < pct
         # print('_rematchAllowed({}) => {} (pct={})'.format(game, result, pct))
         return result
 
@@ -969,14 +981,16 @@ class Device():
                 return game
         return None
 
-    def addSoloGame(self, nRobots):
+    def addSoloGame(self, nRobots, dupMode):
         self.hostedGames \
             .append(SoloGameInfo(self, nRobots,
-                                 rematchLevel=self.args.REMATCH_LEVEL))
+                                 rematchLevel=self.args.REMATCH_LEVEL,
+                                 dupMode=dupMode))
 
-    def addGameWith(self, guests):
+    def addGameWith(self, guests, dupMode):
         self.hostedGames.append(HostGameInfo(self, guests, needsInvite=True,
-                                             rematchLevel=self.args.REMATCH_LEVEL))
+                                             rematchLevel=self.args.REMATCH_LEVEL,
+                                             dupMode=dupMode))
         for guest in guests:
             Device.deviceFor(self.args, guest)    # in case this device never hosts
 
@@ -1039,10 +1053,11 @@ def build_devs(args):
         guests = players[1:]
 
         dev = Device.deviceFor(args, host)
-        if random.randint(0, 100) < args.SOLO_PCT:
-            dev.addSoloGame(len(guests))
+        dupMode = random.randrange(0, 100) < args.DUP_MODE_PCT
+        if random.randrange(0, 100) < args.SOLO_PCT:
+            dev.addSoloGame(len(guests), dupMode)
         else:
-            dev.addGameWith(guests)
+            dev.addGameWith(guests, dupMode)
 
     return Device.getAll()
 

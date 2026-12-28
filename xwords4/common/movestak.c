@@ -111,9 +111,8 @@ stack_setBitsPerTile( StackCtxt* stack, XP_U16 bitsPerTile )
 StackCtxt*
 stack_make( MPFORMAL XP_U16 nPlayers, XP_Bool inDuplicateMode )
 {
-    StackCtxt* result = (StackCtxt*)XP_MALLOC( mpool, sizeof( *result ) );
+    StackCtxt* result = (StackCtxt*)XP_CALLOC( mpool, sizeof( *result ) );
     if ( !!result ) {
-        XP_MEMSET( result, 0, sizeof(*result) );
         MPASSIGN(result->mpool, mpool);
         result->nPlayers = nPlayers;
         result->inDuplicateMode = inDuplicateMode;

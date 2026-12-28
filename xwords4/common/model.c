@@ -299,11 +299,12 @@ model_setSize( ModelCtxt* model, XP_U16 nCols )
     }
     XP_MEMSET( vol->tiles, TILE_EMPTY_BIT, TILES_SIZE(model, nCols) );
 
+    const CurGameInfo* gi = vol->gi;
     if ( !!vol->stack ) {
-        stack_init( vol->stack, vol->gi->nPlayers, vol->gi->inDuplicateMode );
+        stack_init( vol->stack, gi->nPlayers, gi->inDuplicateMode );
     } else {
         vol->stack = stack_make( MPPARM(vol->mpool)
-                                 vol->gi->nPlayers, vol->gi->inDuplicateMode );
+                                 gi->nPlayers, gi->inDuplicateMode );
     }
 } /* model_setSize */
 
