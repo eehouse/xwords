@@ -227,7 +227,7 @@ cgl_draw( CursGameList* cgl )
             mvwaddstr( win, 0, cgl->width-1, "+" );
         }
 
-        const char* cols[] = {"#", "Name", "Turn", "Lang", "GameID", "Opponents",
+        const char* cols[] = {"#", "Name", "Dup", "Turn", "Lang", "GameID", "Opponents",
                               "Role", "nTot", "nMoves", "Chats", };
 
         int nShown = nLines <= cgl->height - 2 ? nLines : cgl->height - 2;
@@ -251,6 +251,7 @@ cgl_draw( CursGameList* cgl )
                 const CurGameInfo* gi = gr_getGI( params->dutil, gr, NULL_XWE );
                 const GameSummary* sum = gr_getSummary( params->dutil, gr, NULL_XWE );
                 data[line][col++] = g_strdup( gi->gameName );
+                data[line][col++] = g_strdup(gi->inDuplicateMode ? "Y" : "n");
                 gchar* turnOwner = NULL;
                 if ( 0 <= sum->turn ) {
                     turnOwner = g_strdup( sum->turnIsLocal ? "Local":"Remote" );
@@ -258,7 +259,7 @@ cgl_draw( CursGameList* cgl )
                 data[line][col++] = turnOwner;
                 data[line][col++] = g_strdup( gi->isoCodeStr );
                 data[line][col++] = g_strdup_printf( "%X", gi->gameID );
-                data[line][col++] = g_strdup_printf( "%s", sum->opponents );
+                data[line][col++] = g_strdelimit(g_strdup_printf( "%s", sum->opponents ), "\n", ';');
                 data[line][col++] = g_strdup_printf( "%d", gi->deviceRole );
                 data[line][col++] = g_strdup_printf( "%d", gi->nPlayers );
                 data[line][col++] = g_strdup_printf( "%d", sum->nMoves );
