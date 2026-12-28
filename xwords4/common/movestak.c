@@ -383,10 +383,9 @@ addMove( StackCtxt* stack, XP_U16 turn, const MoveInfo* moveInfo,
 {
     StackEntry move = {.playerNum = (XP_U8)turn,
                        .moveType = MOVE_TYPE,
+                       .u.move.moveInfo = *moveInfo,
+                       .u.move.newTiles = *newTiles,
     };
-
-    XP_MEMCPY( &move.u.move.moveInfo, moveInfo, sizeof(move.u.move.moveInfo));
-    move.u.move.newTiles = *newTiles;
 
     XP_ASSERT( 0 == nScores || stack->inDuplicateMode );
     if ( stack->inDuplicateMode ) {
@@ -418,10 +417,8 @@ stack_addPhony( StackCtxt* stack, XP_U16 turn, const MoveInfo* moveInfo )
 {
     StackEntry move = {.playerNum = (XP_U8)turn,
                        .moveType = PHONY_TYPE,
+                       .u.phony.moveInfo = *moveInfo,
     };
-
-    XP_MEMCPY( &move.u.phony.moveInfo, moveInfo, 
-               sizeof(move.u.phony.moveInfo));
 
     pushEntry( stack, &move );
 } /* stack_addPhony */
@@ -443,10 +440,9 @@ stack_addTrade( StackCtxt* stack, XP_U16 turn,
     XP_ASSERT( oldTiles->nTiles == newTiles->nTiles );
     StackEntry move = { .playerNum = (XP_U8)turn,
                         .moveType = TRADE_TYPE,
+                        .u.trade.oldTiles = *oldTiles,
+                        .u.trade.newTiles = *newTiles,
     };
-
-    move.u.trade.oldTiles = *oldTiles;
-    move.u.trade.newTiles = *newTiles;
 
     pushEntry( stack, &move );
 } /* stack_addTrade */
@@ -456,9 +452,8 @@ stack_addAssign( StackCtxt* stack, XP_U16 turn, const TrayTileSet* tiles )
 {
     StackEntry move = { .playerNum = (XP_U8)turn,
                         .moveType = ASSIGN_TYPE,
+                        .u.assign.tiles = *tiles,
     };
-
-    move.u.assign.tiles = *tiles;
 
     pushEntry( stack, &move );
 } /* stack_addAssign */
