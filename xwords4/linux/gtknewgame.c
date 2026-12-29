@@ -764,24 +764,23 @@ checkAndWarn( GtkNewGameState* state, GtkWidget* dialog )
     }
 }
 
-#ifdef XWFEATURE_DEVICE_STORES
 gboolean
 gtkNewGameDialog( LaunchParams* params, CurGameInfo* gi, CommsAddrRec* addr,
                   XP_Bool isNewGame, XP_Bool fireConnDlg )
 {
-    GtkNewGameState state = {};
-
-    state.params = params;
-    state.gi = gi;
-    state.newGameCtxt = newg_make( isNewGame, params->dutil,
-                                   gtk_newgame_col_enable,
-                                   gtk_newgame_attr_enable,
-                                   gtk_newgame_col_get,
-                                   gtk_newgame_col_set,
-                                   gtk_newgame_attr_set,
-                                   &state );
-    state.isNewGame = isNewGame;
-    state.fireConnDlg = fireConnDlg;
+    GtkNewGameState state = {
+        .params = params,
+        .gi = gi,
+        .newGameCtxt = newg_make( isNewGame, params->dutil,
+                                  gtk_newgame_col_enable,
+                                  gtk_newgame_attr_enable,
+                                  gtk_newgame_col_get,
+                                  gtk_newgame_col_set,
+                                  gtk_newgame_attr_set,
+                                  &state ),
+        .isNewGame = isNewGame,
+        .fireConnDlg = fireConnDlg,
+    };
 
     setDefaults( gi );
 
@@ -835,78 +834,5 @@ gtkNewGameDialog( LaunchParams* params, CurGameInfo* gi, CommsAddrRec* addr,
     }
     return !state.cancelled;
 }
-#else
-gboolean
-gtkNewGameDialog( GtkGameGlobals* globals, CurGameInfo* gi, CommsAddrRec* addr,
-                  XP_Bool isNewGame, XP_Bool fireConnDlg )
-{
-    GtkNewGameState state = {};
-
-    state.globals = globals;
-    state.gi = gi;
-    state.newGameCtxt = newg_make( MPPARM(globals->cGlobals.util->mpool) 
-                                   isNewGame,
-                                   globals->cGlobals.util,
-                                   gtk_newgame_col_enable,
-                                   gtk_newgame_attr_enable,
-                                   gtk_newgame_col_get,
-                                   gtk_newgame_col_set,
-                                   gtk_newgame_attr_set,
-                                   &state );
-    state.isNewGame = isNewGame;
-    state.fireConnDlg = fireConnDlg;
-
-    setDefaults( gi );
-
-    /* returns when button handler calls gtk_main_quit */
-    do {
-        GtkWidget* dialog;
-
-        state.revert = FALSE;
-        state.loaded = XP_FALSE;
-        state.nCols = gi->boardSize;
-        state.nTrayTiles = gi->traySize;
-        state.bingoMin = gi->bingoMin;
-        if ( 0 == state.nCols ) {
-            state.nCols = globals->cGlobals.params->pgi.boardSize;
-        }
-        state.role = gi->deviceRole;
-
-        XP_MEMCPY( &state.addr, addr, sizeof(state.addr) );
-
-        dialog = makeNewGameDialog( &state );
-
-        newg_load( state.newGameCtxt, NULL_XWE, gi );
-        state.loaded = XP_TRUE;
-
-        gtk_main();
-
-        checkAndWarn( &state, dialog );
-        if ( !state.cancelled && !state.revert ) {
-            if ( newg_store( state.newGameCtxt, NULL_XWE, gi, XP_TRUE ) ) {
-                gi->boardSize = state.nCols;
-                gi->traySize = state.nTrayTiles;
-                gi->bingoMin = state.bingoMin;
-                replaceStringIfDifferent( globals->cGlobals.util->mpool,
-                                          &gi->dictName, state.dict );
-                gi->phoniesAction = state.phoniesAction;
-            } else {
-                /* Do it again if we warned user of inconsistency. */
-                state.revert = XP_TRUE;
-            }
-        }
-
-        gtk_widget_destroy( dialog );
-        state.fireConnDlg = XP_FALSE;
-    } while ( state.revert );
-
-    newg_destroy( state.newGameCtxt );
-
-    if ( !state.cancelled ) {
-        XP_MEMCPY( addr, &state.addr, sizeof(state.addr) );
-    }
-    return !state.cancelled;
-} /* newGameDialog */
-#endif
 
 #endif /* PLATFORM_GTK */

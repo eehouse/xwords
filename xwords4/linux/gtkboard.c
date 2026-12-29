@@ -740,24 +740,18 @@ final_scores( GtkWidget* XP_UNUSED(widget), GtkGameGlobals* globals )
 static void
 game_info( GtkWidget* XP_UNUSED(widget), GtkGameGlobals* globals )
 {
-#ifdef XWFEATURE_DEVICE_STORES
-    XP_ASSERT(0);
-    XP_USE(globals);
-#else
-    CommsAddrRec selfAddr;
-    // XWGame* game = gr_getGame(globals->cGlobals.gr );
-    GameRef gr = globals->cGlobals.gr;
-    gr_getSelfAddr( dutil, gr, &selfAddr );
+    CommonGlobals* cGlobals = &globals->cGlobals;
+    XW_DUtilCtxt* dutil = cGlobals->params->dutil;
+    GameRef gr = cGlobals->gr;
 
-    /* Anything to do if OK is clicked?  Changed names etc. already saved.  Try
-       server_do in case one's become a robot. */
-    CurGameInfo* gi = globals->cGlobals.gi;
-    if ( gtkNewGameDialog( globals, gi, &selfAddr, XP_FALSE, XP_FALSE ) ) {
-        if ( gr_do( dutil, gr, NULL_XWE ) ) {
-            gr_draw( dutil, gr, NULL_XWE );
-        }
+    CommsAddrRec selfAddr;
+    gr_getSelfAddr( dutil, gr, NULL_XWE, &selfAddr );
+    CurGameInfo gi = *gr_getGI( dutil, gr, NULL_XWE );
+    if ( gtkNewGameDialog( cGlobals->params, &gi, &selfAddr, XP_FALSE, XP_FALSE ) ) {
+        /* Not sure what to do here. Maybe create a new game with the altered
+         * gi? For now this is just to display the game's info.
+         */
     }
-#endif
 }
 
 static void

@@ -1009,7 +1009,9 @@ void
 gr_getSelfAddr( DUTIL_GR_XWE, CommsAddrRec* addr )
 {
     GR_HEADER_WITH(COMMS);
-    comms_getSelfAddr( gd->comms, addr );
+    if ( !!gd->comms ) {
+        comms_getSelfAddr( gd->comms, addr );
+    }
     GR_HEADER_END();
 }
 
