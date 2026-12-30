@@ -37,7 +37,6 @@ class XWApp : Application() {
         Log.init(this)
         android.util.Log.i(TAG, "onCreate(); git_rev=${BuildConfig.GIT_REV}")
         Log.enable(this)
-        OnBootReceiver.startTimers(this)
         Variants.checkUpdate(this)
         var mustCheck = Utils.firstBootThisVersion(this)
         PrefsDelegate.resetPrefs(this, mustCheck)

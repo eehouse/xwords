@@ -30,15 +30,15 @@ class OnBootReceiver : BroadcastReceiver() {
         Log.d(TAG, "got $action")
         when (action) {
             Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_BOOT_COMPLETED ->
-                startTimers(context)
+                startTimers()
         }
     }
 
     companion object {
         private val TAG: String = OnBootReceiver::class.java.simpleName
 
-        fun startTimers(context: Context) {
-            Device.rescheduleNudges(context)
+        private fun startTimers() {
+            Device.rescheduleNudges()
         }
     }
 }

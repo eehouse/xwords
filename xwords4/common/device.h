@@ -92,6 +92,7 @@ void dvc_getPhoniesFor( XW_DUtilCtxt* dutil, XWEnv env, const XP_UCHAR* code,
 void dvc_onTimerFired( XW_DUtilCtxt* dutil, XWEnv env, TimerKey key );
 void dvc_onAlarmFired( XW_DUtilCtxt* dutil, XWEnv env, const XP_UCHAR* name,
                        const XP_UCHAR* payload );
+void dvc_rescheduleNudges( XW_DUtilCtxt* dutil, XWEnv env );
 
 XP_U8 dvc_getQOS( XW_DUtilCtxt* dutil, XWEnv env );
 

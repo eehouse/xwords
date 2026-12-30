@@ -170,9 +170,10 @@ object Device {
         }
     }
 
-    fun rescheduleNudges(context: Context) {
-        Log.d(TAG, "rescheduleNudges() NOT IMPLEMENTED")
-        Utils.notImpl(context)
+    fun rescheduleNudges() {
+        post {
+            dvc_rescheduleNudges(mPtrGlobals);
+        }
     }
 
     fun onWebSendResult(resultKey: Int, succeeded: Boolean, result: String?) {
@@ -312,6 +313,8 @@ object Device {
     private external fun dvc_onTimerFired(jniState: Long, key: Int)
     @JvmStatic
     private external fun dvc_onAlarmFired(jniState: Long, name: String)
+    @JvmStatic
+    private external fun dvc_rescheduleNudges(jniState: Long)
     @JvmStatic
     private external fun dvc_onWebSendResult(jniState: Long, resultKey: Int,
                                              succeeded: Boolean, result: String?)

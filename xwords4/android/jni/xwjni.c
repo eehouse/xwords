@@ -2470,6 +2470,15 @@ Java_org_eehouse_android_xw4_jni_Device_dvc_1onAlarmFired
 }
 
 JNIEXPORT void JNICALL
+Java_org_eehouse_android_xw4_jni_Device_dvc_1rescheduleNudges
+( JNIEnv* env, jclass C, jlong jniGlobalPtr )
+{
+    DVC_HEADER(jniGlobalPtr);
+    dvc_rescheduleNudges( globalState->dutil, env );
+    DVC_HEADER_END();
+}
+
+JNIEXPORT void JNICALL
 Java_org_eehouse_android_xw4_jni_Device_dvc_1onWebSendResult
 ( JNIEnv* env, jclass C, jlong jniGlobalPtr, jint jResultKey,
   jboolean jSucceeded, jstring jResult )

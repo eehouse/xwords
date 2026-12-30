@@ -26,5 +26,7 @@ void tng_init( XW_DUtilCtxt* duc );
 void tng_cleanup( XW_DUtilCtxt* duc, XWEnv xwe );
 void tng_update( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
                  const GameSummary* sum );
+/* Called by Android on boot since Alarms don't persist */
+void tng_reschedule( XW_DUtilCtxt* duc, XWEnv xwe );
 
 #endif

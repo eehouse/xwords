@@ -273,9 +273,11 @@ findMinTimeProc( void* elem, void* closure, XWEnv XP_UNUSED(xwe) )
 
 /* Walk the list, find the soonest non-0 post time, and post an alarm for
    it. */
-static void
-updatePostTime( XW_DUtilCtxt* duc, XWEnv xwe )
+
+void
+tng_reschedule( XW_DUtilCtxt* duc, XWEnv xwe )
 {
+    LOG_FUNC();
     TurnNudgeState* tnState = loadOnce( duc, xwe );
     XP_ASSERT( !!tnState->nudges );
     MinTimeState mts = { .now = dutil_getCurSeconds( duc, xwe ), };
@@ -346,7 +348,7 @@ tng_update( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
     }
 
     if ( changed ) {
-        updatePostTime( duc, xwe );
+        tng_reschedule( duc, xwe );
         scheduleSave( duc, xwe );
     }
 }
@@ -388,7 +390,7 @@ fireElapsedIdle( XW_DUtilCtxt* duc, XWEnv xwe, void* XP_UNUSED(closure),
     if ( fired ) {
         TurnNudgeState* tnState = loadOnce( duc, xwe );
         arr_map( tnState->nudges, xwe, fireOneIf, duc );
-        updatePostTime( duc, xwe );
+        tng_reschedule( duc, xwe );
         scheduleSave( duc, xwe );
     }
 }

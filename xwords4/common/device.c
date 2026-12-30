@@ -32,6 +32,7 @@
 #include "stats.h"
 #include "dictmgrp.h"
 #include "dvcbtp.h"
+#include "turnndg.h"
 
 #ifdef DEBUG
 # define MAGIC_INITED 0x8283413F
@@ -2098,6 +2099,12 @@ dvc_onAlarmFired( XW_DUtilCtxt* dutil, XWEnv env, const XP_UCHAR* name,
     } else {
         XP_ASSERT(0);
     }
+}
+
+void
+dvc_rescheduleNudges( XW_DUtilCtxt* dutil, XWEnv xwe )
+{
+    tng_reschedule( dutil, xwe );
 }
 
 typedef struct _FindState {
