@@ -1457,11 +1457,13 @@ class BoardDelegate(delegator: Delegator) :
         } else {
             launch {
                 mGR!!.let { gr ->
+                    val gi = gr.getGI()
                     BackMoveResult().also { bmr ->
                         bmr.m_lmi = gr.getPlayersLastScore(turn)
                         val locals = mGi!!.playersLocal()
                         GameUtils.postMoveNotification(mActivity, gr,
-                                                       bmr, locals[turn])
+                                                       bmr, locals[turn],
+                                                       gi?.gameName!!)
                     }
                 }
             }
