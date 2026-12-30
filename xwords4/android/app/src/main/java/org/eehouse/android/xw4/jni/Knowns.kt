@@ -39,10 +39,12 @@ object Knowns {
     }
 
     suspend fun getPlayers(byDate: Boolean = false): Array<String>? {
-        return Device.await {
+        val result = Device.await {
             val jniState = Device.ptrGlobals()
             kplr_getPlayers(jniState, byDate)
-        } as Array<String>?
+        }
+        @Suppress("UNCHECKED_CAST")
+        return result as Array<String>?
     }
 
     suspend fun nameForMqttDev(mqttID: String): String? {

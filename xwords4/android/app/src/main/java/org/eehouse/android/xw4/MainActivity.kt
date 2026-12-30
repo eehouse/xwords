@@ -292,14 +292,13 @@ class MainActivity : XWActivity(), FragmentManager.OnBackStackChangedListener {
             setVisiblePanes()
 
             // If there's a pending on-result call, make it.
-            if (null != m_pendingResult) {
-                val target = m_pendingResult!!.getTarget()
-                if (null != target) {
+            m_pendingResult?.let { pendingResult ->
+                pendingResult.getTarget()?.let { target ->
                     Log.i(TAG, "onBackStackChanged(): calling onActivityResult()")
                     target.onActivityResult(
-                        m_pendingResult!!.m_request,
-                        m_pendingResult!!.m_result,
-                        m_pendingResult!!.m_data
+                        pendingResult.m_request,
+                        pendingResult.m_result,
+                        pendingResult.m_data
                     )
                 }
                 m_pendingResult = null
@@ -311,11 +310,10 @@ class MainActivity : XWActivity(), FragmentManager.OnBackStackChangedListener {
     private val topFragment: XWFragment?
         ////////////////////////////////////////////////////////////////////////
         private get() {
-            var frag: XWFragment? = null
-            val child = m_root!!.getChildAt(m_root!!.childCount - 1)
-            if (null != child) {
-                frag = findFragment(child)
-            }
+            val frag =
+                m_root!!.getChildAt(m_root!!.childCount - 1)?.let {
+                    findFragment(it)
+                }
             return frag
         }
 

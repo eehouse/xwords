@@ -31,9 +31,9 @@ import org.eehouse.android.xw4.jni.Device
 private val TAG: String = GRAlarmReceiver::class.java.simpleName
 
 class GRAlarmReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent?) {
+    override fun onReceive(context: Context, intent: Intent) {
         Log.d(TAG, "onReceive(%s)", intent)
-        intent?.getStringExtra(EXTRA_ALARM_NAME)?.let {
+        intent.getStringExtra(EXTRA_ALARM_NAME)?.let {
             Device.onAlarmFired(it)
         }
     }
