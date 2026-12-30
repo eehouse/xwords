@@ -430,7 +430,7 @@ class BoardDelegate(delegator: Delegator) :
             mView!!.setUtils(BoardUtilCtxt(gr))
             Log.d(TAG, "gameRef: %X", gr.gr)
             noteOpened(mActivity, gr, this)
-            Utils.cancelNotification(mActivity, gr)
+            Utils.cancelGameNotifications(mActivity, gr)
         }
         mOverNotShown = true
     } // init

@@ -97,7 +97,7 @@ object GameUtils {
         if (!skipTell) {
             tellDied(context, gr, informNow)
         }
-        Utils.cancelNotification(context, gr)
+        Utils.cancelGameNotifications(context, gr)
         GameMgr.deleteGame(gr)
     }
 

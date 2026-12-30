@@ -317,9 +317,9 @@ object Utils {
         postNotification(context, intent, title, body, id)
     }
 
-    fun postNotification(
-        context: Context, intent: Intent?,
-        titleId: Int, body: String?, gr: GameRef
+    fun postGameNotification(
+        context: Context, gr: GameRef, intent: Intent?,
+        titleId: Int, body: String?
     ) {
         postNotification(
             context, intent, titleId, body, gr,
@@ -423,10 +423,8 @@ object Utils {
             gi?.deviceRole?.let { role ->
                 if (soloDisabled && DeviceRole.ROLE_STANDALONE == role) {
                     // do nothing
-                    Log.d(TAG, "postNudgeNotification(): solo nudges disabled")
                 } else if (netDisabled && DeviceRole.ROLE_STANDALONE != role) {
                     // do nothing
-                    Log.d(TAG, "postNudgeNotification(): net games nudges disabled")
                 } else {
                     val msgIntent = GamesListDelegate.makeGamerefIntent(context, gr)
                     val secs = formatSecs(context, secondsSince)
@@ -436,10 +434,8 @@ object Utils {
                     if (isLast) {
                         body = LocUtils.getString(context, R.string.nag_warn_last_fmt, body)
                     }
-                    Log.d(TAG, "postNudgeNotification() calling Utils.postNotification($body)")
-                    Utils.postNotification(context, msgIntent,
-                                           R.string.nag_title, body,
-                                           gr.hashCode())
+                    postGameNotification(context, gr, msgIntent,
+                                         R.string.nag_title, body)
                 }
             }
         }
@@ -514,7 +510,7 @@ object Utils {
         cancelNotification(context, id)
     }
 
-    fun cancelNotification(context: Context, gr: GameRef) {
+    fun cancelGameNotifications(context: Context, gr: GameRef) {
         cancelNotification(context, sDefaultChannel, gr)
     }
 

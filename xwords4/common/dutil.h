@@ -114,8 +114,6 @@ typedef struct _DUtilVtable {
     void (*m_dutil_notifyUserNudge)( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
                                      const XP_UCHAR* prevPlayer,
                                      XP_U32 elapsedSeconds, XP_Bool isFinal );
-    /* XP_Bool (*m_dutil_haveGame)( XW_DUtilCtxt* duc, XWEnv xwe, XP_U32 gameID, */
-    /*                              XP_U8 channel ); */
     void (*m_dutil_onDupTimerChanged)( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
                                        XP_U32 oldVal, XP_U32 newVal );
     void (*m_dutil_onGameChanged)( XW_DUtilCtxt* duc, XWEnv xwe, GameRef gr,
@@ -248,11 +246,8 @@ void dutil_super_cleanup( XW_DUtilCtxt* dutil, XWEnv xwe );
     (duc)->vtable.m_dutil_notifyGameOver( (duc), __VA_ARGS__)
 #define dutil_notifyUserNudge( duc, ... )                    \
     (duc)->vtable.m_dutil_notifyUserNudge( (duc), __VA_ARGS__)
-#define dutil_haveGame( duc, ... )                      \
-    (duc)->vtable.m_dutil_haveGame( (duc), __VA_ARGS__)
 #define dutil_getSelfAddr(duc, xwe, addr)                   \
     (duc)->vtable.m_dutil_getSelfAddr((duc), (xwe), (addr))
-
 #define dutil_onDupTimerChanged(duc, ...)                           \
     (duc)->vtable.m_dutil_onDupTimerChanged( (duc), __VA_ARGS__)
 #define dutil_onGameChanged(duc, ...)                        \
